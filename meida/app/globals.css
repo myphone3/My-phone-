@@ -458,9 +458,10 @@ mark { background: #fde68a; color: inherit; border-radius: 3px; padding: 0 1px; 
 .att-name { width: 100%; border: 0; border-bottom: 1px dashed var(--line); background: none; font-weight: 700; font-size: 15px; padding: 2px 0; outline: none; }
 .att-name:focus { border-bottom-color: var(--brand); }
 .att .rm { width: 32px; height: 32px; color: var(--muted); flex: none; }
-.files-view { margin-top: 12px; display: grid; gap: 10px; }
+.files-view { margin-top: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.att-block, .att .grow, .info > * { min-width: 0; }
 .att-block .att { margin-top: 0; }
-.att-video { width: 100%; max-height: 60vh; border-radius: 12px; background: #000; margin-top: 6px; display: block; }
+.att-video { width: 100%; max-width: 100%; max-height: 60vh; border-radius: 12px; background: #000; margin-top: 6px; display: block; }
 .seg.scroll { overflow-x: auto; scrollbar-width: none; }
 .seg.scroll::-webkit-scrollbar { display: none; }
 .seg.scroll button { flex: none; padding: 0 12px; }
@@ -546,3 +547,7 @@ mark { background: #fde68a; color: inherit; border-radius: 3px; padding: 0 1px; 
 .sup-opt.sel.low { border-color: var(--amber); background: var(--amber-soft); }
 .sup-opt.sel.out { border-color: var(--red); background: var(--red-soft); }
 .sup-photo { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; color: var(--brand); flex: none; }
+
+/* iPhone: a wide video/text must never make the page slide sideways */
+body { overflow-x: clip; }
+.page, .sheet { overflow-x: hidden; }

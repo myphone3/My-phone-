@@ -57,11 +57,11 @@ export function CategoryPage({ ctx, catId }) {
   const words = queryWords(q);
   const list = words.length ? all.filter((it) => score(ctx.index.get(it.id), words, q.replace(/\D/g, ''))) : all;
   const byCo = {};
-  const general = [];
-  for (const it of list) { const c = coOf(it, ctx.tagsById); if (c) (byCo[c.id] ||= []).push(it); else general.push(it); }
+  for (const it of list) { const c = coOf(it, ctx.tagsById); if (c) (byCo[c.id] ||= []).push(it); }
   const cos = ctx.companies.filter((c) => byCo[c.id]);
   const summary = (l) => { const sp = l.filter((x) => x.type === 'service').length; return sp ? (sp === 1 ? 'נקודת שירות אחת' : `${sp} נקודות שירות`) : l.length === 1 ? 'פריט אחד' : `${l.length} פריטים`; };
-  general.sort((a, b) => (b.pinned - a.pinned) || (a.title || '').localeCompare(b.title || '', 'he'));
+  // רשימה רגילה של הכל — גם מה שמשויך לחברה (מופיע גם בקוביית החברה)
+  const flat = [...list].sort((a, b) => (b.pinned - a.pinned) || (a.title || '').localeCompare(b.title || '', 'he'));
 
   return (
     <Page onBack={ctx.close} title={`${cat.emoji || '🗂️'} ${cat.name}`}>
@@ -77,9 +77,9 @@ export function CategoryPage({ ctx, catId }) {
           <button key={c.id} className="co" onClick={() => ctx.open({ t: 'co', id: c.id, cat: cat.id })}><CoLogo co={c} /><b>{c.name}</b><span className="n">{summary(byCo[c.id])}</span></button>
         ))}</div>
       </>}
-      {general.length > 0 && <>
-        <div className="h2">{cos.length ? 'כללי' : 'הכל'} ({general.length})</div>
-        {general.map((it) => <ItemRow key={it.id} it={it} ctx={ctx} words={words} hideCat />)}
+      {list.length > 0 && <>
+        <div className="h2">הכל ({list.length})</div>
+        {flat.map((it) => <ItemRow key={it.id} it={it} ctx={ctx} words={words} hideCat />)}
       </>}
       {words.length > 0 && all.length > 0 && !list.length && <div className="empty">לא נמצא "{q}" בקטגוריה הזו</div>}
       <button className="btn dashed block" style={{ marginTop: 14 }} onClick={() => ctx.open({ t: 'edit', draft: { tag_ids: [cat.id] } })}>➕ הוספה ל{cat.name}</button>
