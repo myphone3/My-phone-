@@ -14,6 +14,7 @@ import { CategoryPage, CompanyPage } from './cat';
 import StockTab, { StockReport, Supplier, ArriveSheet, MonthSheet, FOCUS_KEY } from './stock';
 import NotesTab, { NoteEditor } from './notes';
 import { SeenSheet } from '@/components/Seen';
+import BonusTab from './bonus';
 import SuppliesTab, { SupplySheet, SupplyEdit, SupplyCart } from './supplies';
 import { KeysPage, SamvixPage, DeviceSheet, AddDeviceSheet, devKey } from './devices';
 
@@ -52,7 +53,7 @@ function mergeSeen(old, fresh) {
 const TABS = [
   { k: 'home', e: '🏠', label: 'ראשי' },
   { k: 'stock', e: '📦', label: 'מלאי' },
-  { k: 'supplies', e: '🧻', label: 'מצרכים' },
+  { k: 'bonus', e: '💰', label: 'בונוסים' },
   { k: 'notes', e: '📌', label: 'פתוחים' },
   { k: 'asks', e: '💬', label: 'שאלות' },
 ];
@@ -155,6 +156,7 @@ export default function Shop({ params }) {
     else if (sp.has('asks')) setTab('asks');
     else if (sp.has('notes')) setTab('notes');
     else if (sp.has('supplies')) setTab('supplies');
+    else if (sp.has('bonus')) setTab('bonus');
     else if (sp.has('stock')) {
       // מהתראת מלאי: "✓ הגיע" מסמן מיד (ואפשר להוסיף ספק), לחיצה רגילה מדגישה את הפריט
       const arrived = sp.get('arrived'), focus = sp.get('focus');
@@ -261,12 +263,12 @@ export default function Shop({ params }) {
           <div className="hdr">
             {data.shop.logo_url ? <img className="shop-logo" src={data.shop.logo_url} alt="" onClick={() => setTab('home')} />
               : <div className="shop-logo ini" onClick={() => setTab('home')}>{(data.shop.name || '?').charAt(0)}</div>}
-            <h1 className="title grow" onClick={() => setTab('home')}>{TABS.find((t) => t.k === tab && t.k !== 'home')?.label || data.shop.name}</h1>
+            <h1 className="title grow" onClick={() => setTab('home')}>{tab === 'supplies' ? 'מצרכים' : tab === 'bonus' && !ctx.isAdmin ? 'הבונוסים שלי' : TABS.find((t) => t.k === tab && t.k !== 'home')?.label || data.shop.name}</h1>
             <button className="icon-btn line" aria-label="הודעות" onClick={() => open({ t: 'board' })}><MsgIcon />{unread > 0 && <span className="dot">{unread}</span>}</button>
             <button className="icon-btn line" aria-label="הגדרות" onClick={() => open({ t: 'settings' })}><GearIcon />{ctx.isAdmin && data.shop.pending > 0 && <span className="dot">{data.shop.pending}</span>}</button>
           </div>
         </div>
-        {tab === 'stock' ? <StockTab ctx={ctx} /> : tab === 'supplies' ? <SuppliesTab ctx={ctx} /> : tab === 'notes' ? <NotesTab ctx={ctx} /> : tab === 'asks' ? <AsksTab ctx={ctx} /> : <HomeView ctx={ctx} />}
+        {tab === 'stock' ? <StockTab ctx={ctx} /> : tab === 'supplies' ? <SuppliesTab ctx={ctx} /> : tab === 'bonus' ? <BonusTab ctx={ctx} /> : tab === 'notes' ? <NotesTab ctx={ctx} /> : tab === 'asks' ? <AsksTab ctx={ctx} /> : <HomeView ctx={ctx} />}
       </div>
       <nav className="nav">
         <div className="nav-in">
