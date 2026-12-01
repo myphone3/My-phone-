@@ -8,6 +8,7 @@ import { takeShared } from '@/lib/share';
 import { MsgIcon, GearIcon } from '@/components/Icons';
 import dynamic from 'next/dynamic';
 import HomeView from './home';
+import InfoPage from './info';
 import ItemView, { CustomerSend } from './item';
 import AsksTab, { AskNew } from './asks';
 import { CategoryPage, CompanyPage } from './cat';
@@ -282,6 +283,7 @@ export default function Shop({ params }) {
       </nav>
       {stack.map((w, i) => {
         const key = i + w.t;
+        if (w.t === 'info') return <InfoPage key={key} ctx={ctx} />;
         if (w.t === 'item') return <ItemView key={key} ctx={ctx} id={w.id} />;
         if (w.t === 'edit') return <Editor key={key} ctx={ctx} item={w.item} draft={w.draft} auto={w.auto} onDone={w.onDone} />;
         if (w.t === 'import') return <Importer key={key} ctx={ctx} file={w.file} />;

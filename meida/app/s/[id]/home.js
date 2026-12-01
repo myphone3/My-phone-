@@ -14,7 +14,27 @@ import ItemRow from '@/components/ItemRow';
 import CoLogo from '@/components/CoLogo';
 import { api } from '@/lib/api';
 import { itemsInCat } from './cat';
-import { devicesOf, searchDevices } from './devices';
+import { searchDevices } from './devices';
+import { BookOpen, StickyNote, MessagesSquare, Package, Wrench, ShoppingBasket, Coins } from 'lucide-react';
+
+const PLACE_KEY = 'kb-stock-place';
+const stockAt = (place) => (ctx) => { try { localStorage.setItem(PLACE_KEY, place); } catch {} ctx.setTab('stock'); };
+// ריבועי המסך הראשי (חוץ מ"מידע" שתופס שורה שלמה)
+const TILES = [
+  ['notes', StickyNote, 'amber', 'פתקים פתוחים', (ctx) => ctx.setTab('notes')],
+  ['asks', MessagesSquare, 'blue', 'שאלה לצוות', (ctx) => ctx.setTab('asks')],
+  ['shop', Package, 'teal', 'מלאי חנות', stockAt('shop')],
+  ['lab', Wrench, 'slate', 'מלאי מעבדה', stockAt('lab')],
+  ['supplies', ShoppingBasket, 'rose', 'מצרכים לחנות', (ctx) => ctx.setTab('supplies')],
+  ['bonus', Coins, 'green', 'בונוסים', (ctx) => ctx.setTab('bonus')],
+];
+function tileBadge(ctx, k) {
+  if (k === 'notes') return ctx.notesOpen.length;
+  if (k === 'asks') return ctx.asksWaiting.length;
+  if (k === 'shop' || k === 'lab') return ctx.stockOpen.filter((x) => (x.place === 'lab' ? 'lab' : 'shop') === k).length;
+  if (k === 'supplies') return (ctx.supplies || []).filter((x) => x.status !== 'ok').length;
+  return 0;
+}
 
 // הודעה דחופה שעוד לא אישרתי — פס אדום עד שלוחצים "ראיתי"
 export function UrgentBanner({ ctx }) {
@@ -47,7 +67,7 @@ function DealsStrip({ ctx }) {
   const list = ctx.deals.filter((d) => !d.deleted_at && (!d.until || d.until >= today())).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
   const [i, setI] = useState(0);
   const ref = useRef(null);
-  if (!list.length) return <button className="btn dashed block" style={{ marginBottom: 10 }} onClick={() => ctx.open({ t: 'deals' })}>⭐ הוספת מבצע</button>;
+  if (!list.length) return null;
   const onScroll = (e) => { const el = e.currentTarget; setI(Math.round(Math.abs(el.scrollLeft) / (el.clientWidth + 8))); };
   return (
     <>
@@ -72,7 +92,6 @@ function DealsStrip({ ctx }) {
 
 export default function HomeView({ ctx }) {
   const { items, index } = ctx;
-  const supNeed = (ctx.supplies || []).filter((x) => x.status !== 'ok').length;
   const [q, setQ] = useState('');
   const [limit, setLimit] = useState(40);
   const missed = useRef(new Set());
@@ -115,9 +134,6 @@ export default function HomeView({ ctx }) {
   }, [qq, none]); // eslint-disable-line
 
   const coName = (id) => ctx.tagsById[id]?.name;
-  let keysDone = 0, svDone = 0;
-  for (const r of ctx.devs.values()) { if (r.list === 'keys' && r.key) keysDone++; if (r.list === 'samvix' && (r.body || r.video)) svDone++; }
-  const keysAll = devicesOf(ctx, 'keys').length;
   const catCount = (c) => itemsInCat(ctx, c).length;
 
   return (
@@ -134,41 +150,15 @@ export default function HomeView({ ctx }) {
           <UrgentBanner ctx={ctx} />
           <div style={{ height: 10 }} />
           <DealsStrip ctx={ctx} />
-          <div className="actions">
-            <button className="act stock" onClick={() => ctx.open({ t: 'report' })}><span className="e">📦</span><span><b>חסר במלאי</b><span className="s">דיווח מהיר</span></span>{ctx.stockOpen.length > 0 && <span className="dot">{ctx.stockOpen.length}</span>}</button>
-            <button className="act" onClick={() => ctx.setTab('supplies')}><span className="e">🧻</span><span><b>מצרכי חנות</b><span className="s">{supNeed ? `${supNeed} צריך לקנות` : 'טישו, שתייה, כוסות'}</span></span>{supNeed > 0 && <span className="dot">{supNeed}</span>}</button>
-            <button className="act" onClick={() => ctx.open({ t: 'ask-new' })}><span className="e">💬</span><span><b>שאלה לצוות</b><span className="s">מחיר, יש לנו?, כללי</span></span>{ctx.asksWaiting.length > 0 && <span className="dot amber">{ctx.asksWaiting.length}</span>}</button>
-            <button className="act" onClick={() => ctx.open({ t: 'note' })}><span className="e">📌</span><span><b>פתק פתוח</b><span className="s">שלא נשכח</span></span>{ctx.notesOpen.length > 0 && <span className="dot violet">{ctx.notesOpen.length}</span>}</button>
-            <button className="act" onClick={() => ctx.open({ t: 'edit' })}><span className="e">➕</span><span><b>הוספת מידע</b><span className="s">לכל קטגוריה</span></span></button>
-            <button className="act" onClick={() => ctx.open({ t: 'keys' })}><span className="e">🔑</span><span><b>מקש לגירסה</b><span className="s">{keysDone ? `${keysDone} מתוך ${keysAll}` : 'כשרים ותומכי כשר'}</span></span></button>
-            <button className="act wide" onClick={() => ctx.open({ t: 'samvix' })}><span className="e">🎵</span><span><b>גרסאות סמוויקס</b><span className="s">{svDone ? `${svDone} עם הוראות` : 'הוראות וסרטונים'}</span></span></button>
-            <button className="act wide" onClick={() => ctx.open({ t: 'finder' })}><span className="e">🏢</span><span><b>לפי חברה / דגם</b><span className="s">כל מה שיש: מידע, קבצים, מקשים, מי שאל מחיר ומתי, חוסרים</span></span></button>
+          <div className="tiles">
+            <button className="tile main wide" onClick={() => ctx.open({ t: 'info' })}><span className="e"><BookOpen size={30} /></span><b>מידע</b></button>
+            {TILES.map(([k, I, tone, label, go]) => (
+              <button key={k} className={'tile tone-' + tone} onClick={() => go(ctx)}>
+                {tileBadge(ctx, k) > 0 && <span className="dot">{tileBadge(ctx, k)}</span>}
+                <span className="e"><I size={30} /></span><b>{label}</b>
+              </button>
+            ))}
           </div>
-          <div className="h2">🗂️ קטגוריות<button className="more" onClick={() => ctx.open({ t: 'settings', view: 'category' })}>עריכה</button></div>
-          {ctx.categories.length ? (
-            <div className="cats">
-              {ctx.categories.map((c) => {
-                const n = catCount(c);
-                return (
-                  <button key={c.id} className="cat" onClick={() => ctx.open({ t: 'cat', id: c.id })}>
-                    <span className="e">{c.emoji || '🗂️'}</span>
-                    <span className="g"><b>{c.name}</b><span className="n">{n ? (n === 1 ? 'פריט אחד' : n + ' פריטים') : 'ריק'}</span></span>
-                  </button>
-                );
-              })}
-            </div>
-          ) : <div className="empty">עוד אין קטגוריות. <button className="btn sm" onClick={() => ctx.open({ t: 'settings', view: 'category' })}>הוספה</button></div>}
-          {!items.length && (
-            <div className="card pad" style={{ marginTop: 14 }}>
-              <b>👋 איך מתחילים?</b>
-              <div className="muted small" style={{ margin: '6px 0 10px' }}>מוסיפים מידע אחד-אחד, או מעבירים בבת אחת את מה שרשמת בצ'אט בוואטסאפ.</div>
-              <div className="row wrap-row">
-                <button className="btn primary sm" onClick={() => ctx.open({ t: 'edit' })}>➕ הוספת מידע</button>
-                <button className="btn sm" onClick={() => ctx.open({ t: 'import' })}>💬 ייבוא מוואטסאפ</button>
-                {ctx.isAdmin && <button className="btn sm" onClick={() => ctx.open({ t: 'team' })}>👥 הזמנת עובדים</button>}
-              </div>
-            </div>
-          )}
         </>
       ) : (
         <div style={{ marginTop: 8 }}>
