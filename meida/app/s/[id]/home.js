@@ -37,6 +37,10 @@ function tileBadge(ctx, k) {
   return 0;
 }
 
+// מה מחכה בריבוע — מילה ליד המספר
+const WORDS = { notes: ['פתוח', 'פתוחים'], asks: ['מחכה לתשובה', 'מחכות לתשובה'], shop: ['חסר', 'חסרים'], lab: ['חסר', 'חסרים'], supplies: ['לקנות', 'לקנות'] };
+const countWord = (k, n) => (WORDS[k] || ['', ''])[n === 1 ? 0 : 1];
+
 // הודעה דחופה שעוד לא אישרתי — פס אדום עד שלוחצים "ראיתי"
 export function UrgentBanner({ ctx }) {
   const p = ctx.urgentWaiting[0];
@@ -154,9 +158,9 @@ export default function HomeView({ ctx }) {
           <div className="tiles">
             <button className="tile main wide" onClick={() => ctx.open({ t: 'info' })}><span className="e"><BookOpen size={30} /></span><b>מידע</b></button>
             {TILES.map(([k, I, tone, label, go]) => (
-              <button key={k} className={'tile tone-' + tone} onClick={() => go(ctx)}>
-                {tileBadge(ctx, k) > 0 && <span className="dot">{tileBadge(ctx, k)}</span>}
-                <span className="e"><I size={30} /></span><b>{label}</b>
+              <button key={k} className={'tile plain' + (tileBadge(ctx, k) > 0 ? ' has' : '')} onClick={() => go(ctx)}>
+                <span className="e"><I size={34} strokeWidth={1.7} /></span><b>{label}</b>
+                {tileBadge(ctx, k) > 0 && <span className="cnt"><b>{tileBadge(ctx, k)}</b> {countWord(k, tileBadge(ctx, k))}</span>}
               </button>
             ))}
           </div>

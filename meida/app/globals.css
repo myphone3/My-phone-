@@ -606,3 +606,9 @@ body { overflow-x: clip; }
 .cr-arr { display: flex; flex-direction: column; gap: 4px; }
 .cr-arr .btn { height: 30px; min-width: 38px; padding: 0 8px; }
 .cr-lbl { display: block; font-size: 14px; font-weight: 700; margin: 10px 2px 4px; }
+
+/* ריבועי המסך הראשי: שחור-לבן, בלי רקע לאייקון, ומספר עם מילה במקום עיגול אדום */
+.tile.plain .e { background: none; color: var(--ink); width: auto; height: 40px; }
+.tile.plain.has { border-color: color-mix(in srgb, var(--ink) 30%, var(--line)); }
+.tile .cnt { font-weight: 600; font-size: 13.5px; color: var(--ink); background: var(--gray-soft); border-radius: 99px; padding: 2px 10px; white-space: nowrap; margin-top: -4px; }
+.tile .cnt b { font-size: 13.5px; font-weight: 800; }
