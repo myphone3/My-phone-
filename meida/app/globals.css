@@ -610,5 +610,5 @@ body { overflow-x: clip; }
 /* ריבועי המסך הראשי: שחור-לבן, בלי רקע לאייקון, ומספר עם מילה במקום עיגול אדום */
 .tile.plain .e { background: none; color: var(--ink); width: auto; height: 40px; }
 .tile.plain.has { border-color: color-mix(in srgb, var(--ink) 30%, var(--line)); }
-.tile .cnt { font-weight: 600; font-size: 13.5px; color: var(--ink); background: var(--gray-soft); border-radius: 99px; padding: 2px 10px; white-space: nowrap; margin-top: -4px; }
+.tile .cnt { font-weight: 600; font-size: 13.5px; color: #fff; background: #dc2626; border-radius: 99px; padding: 2px 10px; white-space: nowrap; margin-top: -4px; }
 .tile .cnt b { font-size: 13.5px; font-weight: 800; }
