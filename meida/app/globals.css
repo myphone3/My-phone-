@@ -593,3 +593,16 @@ body { overflow-x: clip; }
 .it .ic.tone-green, .it .ic.tone-violet { background: var(--tb); color: var(--tc); }
 .dv-it { align-items: center; }
 .dv-it .s { -webkit-line-clamp: 1; }
+
+/* שליחים */
+.cr-list { display: grid; gap: 10px; margin-top: 10px; }
+.cr { padding: 12px; }
+.cr-av { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: var(--t-violet-b); color: var(--t-violet); flex: none; }
+.cr-nm { display: block; font-size: 17px; }
+.cr-tel { color: var(--muted); font-size: 14.5px; text-align: right; }
+.cr-ds { margin-top: 8px; font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cr-acts { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; margin-top: 10px; }
+.cr-wa { background: var(--green-soft); border-color: transparent; color: var(--green); }
+.cr-arr { display: flex; flex-direction: column; gap: 4px; }
+.cr-arr .btn { height: 30px; min-width: 38px; padding: 0 8px; }
+.cr-lbl { display: block; font-size: 14px; font-weight: 700; margin: 10px 2px 4px; }

@@ -15,7 +15,7 @@ import CoLogo from '@/components/CoLogo';
 import { api } from '@/lib/api';
 import { itemsInCat } from './cat';
 import { searchDevices } from './devices';
-import { BookOpen, StickyNote, MessagesSquare, Package, Wrench, ShoppingBasket, Coins } from 'lucide-react';
+import { BookOpen, StickyNote, MessagesSquare, Package, Wrench, ShoppingBasket, Coins, Truck } from 'lucide-react';
 
 const PLACE_KEY = 'kb-stock-place';
 const stockAt = (place) => (ctx) => { try { localStorage.setItem(PLACE_KEY, place); } catch {} ctx.setTab('stock'); };
@@ -27,6 +27,7 @@ const TILES = [
   ['lab', Wrench, 'slate', 'מלאי מעבדה', stockAt('lab')],
   ['supplies', ShoppingBasket, 'rose', 'מצרכים לחנות', (ctx) => ctx.setTab('supplies')],
   ['bonus', Coins, 'green', 'בונוסים', (ctx) => ctx.setTab('bonus')],
+  ['couriers', Truck, 'violet', 'שליחים', (ctx) => ctx.setTab('couriers')],
 ];
 function tileBadge(ctx, k) {
   if (k === 'notes') return ctx.notesOpen.length;

@@ -17,6 +17,7 @@ import NotesTab, { NoteEditor } from './notes';
 import { SeenSheet } from '@/components/Seen';
 import BonusTab from './bonus';
 import SuppliesTab, { SupplySheet, SupplyEdit, SupplyCart } from './supplies';
+import CouriersTab, { CourierEdit } from './couriers';
 import { KeysPage, SamvixPage, DeviceSheet, AddDeviceSheet, devKey } from './devices';
 
 // מסכים שלא צריך בפתיחה — נטענים אחרי שהאפליקציה כבר על המסך (כדי שהפתיחה תהיה מהירה)
@@ -86,6 +87,13 @@ export default function Shop({ params }) {
   const loadSupplies = useCallback(() => api.supplies(id).then((rows) => setSupplies(rows || [])).catch(() => {}), [id, setSupplies]);
   const applySupply = useCallback((r) => setSupplies((l) => (l.some((x) => x.id === r.id) ? l.map((x) => (x.id === r.id ? r : x)) : [...l, r])), [setSupplies]);
   const removeSupply = useCallback((sid) => setSupplies((l) => l.filter((x) => x.id !== sid)), [setSupplies]);
+
+  // שליחים: נשמר בטלפון, מתעדכן מהשרת כשנכנסים למסך
+  const [couriers, setCouriers0] = useState(() => (typeof window !== 'undefined' ? lsGet('kb_cr_' + id, null) : null));
+  const setCouriers = useCallback((f) => setCouriers0((old) => { const n = typeof f === 'function' ? f(old || []) : f; lsSet('kb_cr_' + id, n); return n; }), [id]);
+  const loadCouriers = useCallback(() => api.couriers(id).then((rows) => setCouriers(rows || [])).catch(() => {}), [id, setCouriers]);
+  const applyCourier = useCallback((r) => setCouriers((l) => (l.some((x) => x.id === r.id) ? l.map((x) => (x.id === r.id ? r : x)) : [...l, r])), [setCouriers]);
+  const removeCourier = useCallback((cid) => setCouriers((l) => l.filter((x) => x.id !== cid)), [setCouriers]);
 
   const toast = useCallback((m) => { setToastMsg(m); clearTimeout(toast.t); toast.t = setTimeout(() => setToastMsg(''), 2400); }, []);
   // מעבר בין מסכים (בלי פס תחתון): מסך פנימי נכנס להיסטוריה, כך ש"חזור" של הטלפון / החץ בכותרת מחזירים לבית
@@ -171,6 +179,7 @@ export default function Shop({ params }) {
     else if (sp.has('asks')) setTab('asks');
     else if (sp.has('notes')) setTab('notes');
     else if (sp.has('supplies')) setTab('supplies');
+    else if (sp.has('couriers')) setTab('couriers');
     else if (sp.has('bonus')) setTab('bonus');
     else if (sp.has('stock')) {
       // מהתראת מלאי: "✓ הגיע" מסמן מיד (ואפשר להוסיף ספק), לחיצה רגילה מדגישה את הפריט
@@ -265,6 +274,7 @@ export default function Shop({ params }) {
     open, close, replace, toast, refresh, apply, applyItem, applyTags, removeItem, ensureTags, setShop, setTab, tab,
     applyPost: (p) => apply('posts', p), applyAsk: (a) => apply('asks', a),
     supplies, loadSupplies, applySupply, removeSupply,
+    couriers, setCouriers, loadCouriers, applyCourier, removeCourier,
     devs, sitePhones, applyDev, removeDev, loadDevs,
     notify: (body) => serverCall('/api/notify', { shop: id, ...body }).catch(() => {}),
     openItem: (it) => { pushList('recent_' + id, it.id, 15); open({ t: 'item', id: it.id }); },
@@ -278,12 +288,12 @@ export default function Shop({ params }) {
             {tab !== 'home' && <button className="icon-btn line back" aria-label="חזרה לבית" onClick={() => setTab('home')}>→</button>}
             {data.shop.logo_url ? <img className="shop-logo" src={data.shop.logo_url} alt="" onClick={() => setTab('home')} />
               : <div className="shop-logo ini" onClick={() => setTab('home')}>{(data.shop.name || '?').charAt(0)}</div>}
-            <h1 className="title grow" onClick={() => setTab('home')}>{tab === 'supplies' ? 'מצרכים' : tab === 'bonus' && !ctx.isAdmin ? 'הבונוסים שלי' : TABS.find((t) => t.k === tab && t.k !== 'home')?.label || data.shop.name}</h1>
+            <h1 className="title grow" onClick={() => setTab('home')}>{tab === 'supplies' ? 'מצרכים' : tab === 'couriers' ? 'שליחים' : tab === 'bonus' && !ctx.isAdmin ? 'הבונוסים שלי' : TABS.find((t) => t.k === tab && t.k !== 'home')?.label || data.shop.name}</h1>
             <button className="icon-btn line" aria-label="הודעות" onClick={() => open({ t: 'board' })}><MsgIcon />{unread > 0 && <span className="dot">{unread}</span>}</button>
             <button className="icon-btn line" aria-label="הגדרות" onClick={() => open({ t: 'settings' })}><GearIcon />{ctx.isAdmin && data.shop.pending > 0 && <span className="dot">{data.shop.pending}</span>}</button>
           </div>
         </div>
-        {tab === 'stock' ? <StockTab ctx={ctx} /> : tab === 'supplies' ? <SuppliesTab ctx={ctx} /> : tab === 'bonus' ? <BonusTab ctx={ctx} /> : tab === 'notes' ? <NotesTab ctx={ctx} /> : tab === 'asks' ? <AsksTab ctx={ctx} /> : <HomeView ctx={ctx} />}
+        {tab === 'stock' ? <StockTab ctx={ctx} /> : tab === 'supplies' ? <SuppliesTab ctx={ctx} /> : tab === 'couriers' ? <CouriersTab ctx={ctx} /> : tab === 'bonus' ? <BonusTab ctx={ctx} /> : tab === 'notes' ? <NotesTab ctx={ctx} /> : tab === 'asks' ? <AsksTab ctx={ctx} /> : <HomeView ctx={ctx} />}
       </div>
       {stack.map((w, i) => {
         const key = i + w.t;
@@ -305,6 +315,7 @@ export default function Shop({ params }) {
         if (w.t === 'supplier') return <Supplier key={key} ctx={ctx} place={w.place} />;
         if (w.t === 'supply') return <SupplySheet key={key} ctx={ctx} id={w.id} />;
         if (w.t === 'supply-edit') return <SupplyEdit key={key} ctx={ctx} id={w.id} cat={w.cat} />;
+        if (w.t === 'courier-edit') return <CourierEdit key={key} ctx={ctx} id={w.id} />;
         if (w.t === 'supply-cart') return <SupplyCart key={key} ctx={ctx} />;
         if (w.t === 'note') return <NoteEditor key={key} ctx={ctx} note={w.note} />;
         if (w.t === 'deals') return <Deals key={key} ctx={ctx} />;
