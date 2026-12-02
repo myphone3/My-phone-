@@ -65,6 +65,8 @@ export default function Shop({ params }) {
   const [data, setData] = useState(() => (typeof window !== 'undefined' ? getCached(id) : null));
   const [fatal, setFatal] = useState('');
   const [stack, setStack] = useState([]);
+  const stackRef = useRef(stack);
+  stackRef.current = stack;
   const [tab, setTabState] = useState(() => { try { return sessionStorage.getItem('kb_tab2') || 'home'; } catch { return 'home'; } });
   const [toastMsg, setToastMsg] = useState('');
   const dataRef = useRef(data);
@@ -86,7 +88,16 @@ export default function Shop({ params }) {
   const removeSupply = useCallback((sid) => setSupplies((l) => l.filter((x) => x.id !== sid)), [setSupplies]);
 
   const toast = useCallback((m) => { setToastMsg(m); clearTimeout(toast.t); toast.t = setTimeout(() => setToastMsg(''), 2400); }, []);
-  const setTab = useCallback((t) => { setTabState(t); try { sessionStorage.setItem('kb_tab2', t); } catch {} window.scrollTo(0, 0); }, []);
+  // מעבר בין מסכים (בלי פס תחתון): מסך פנימי נכנס להיסטוריה, כך ש"חזור" של הטלפון / החץ בכותרת מחזירים לבית
+  const tabRef = useRef(tab);
+  const tabPushed = useRef(false);
+  const showTab = useCallback((t) => { tabRef.current = t; setTabState(t); try { sessionStorage.setItem('kb_tab2', t); } catch {} window.scrollTo(0, 0); }, []);
+  const setTab = useCallback((t) => {
+    if (t === tabRef.current) return window.scrollTo(0, 0);
+    if (t === 'home' && tabPushed.current) return history.back();
+    if (t !== 'home' && !tabPushed.current) { history.pushState({ kb: 'tab' }, ''); tabPushed.current = true; }
+    showTab(t);
+  }, [showTab]);
 
   // ===== סנכרון =====
   const refresh = useCallback(async (full) => {
@@ -134,10 +145,13 @@ export default function Shop({ params }) {
   const close = useCallback(() => history.back(), []);
   const replace = useCallback((w) => setStack((s) => [...s.slice(0, -1), w]), []);
   useEffect(() => {
-    const onPop = () => setStack((s) => s.slice(0, -1));
+    const onPop = () => {
+      if (stackRef.current.length) return setStack((s) => s.slice(0, -1));
+      if (tabPushed.current) { tabPushed.current = false; showTab('home'); }
+    };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
-  }, []);
+  }, [showTab]);
 
   // קישורים מהתראות / שיתוף מוואטסאפ
   useEffect(() => {
@@ -256,12 +270,12 @@ export default function Shop({ params }) {
     openItem: (it) => { pushList('recent_' + id, it.id, 15); open({ t: 'item', id: it.id }); },
   };
 
-  const badge = { supplies: (supplies || []).filter((x) => x.status !== 'ok').length, stock: stockOpen.length, notes: notesOpen.length, asks: asksWaiting.length };
   return (
     <>
       <div className="wrap">
         <div className="top">
           <div className="hdr">
+            {tab !== 'home' && <button className="icon-btn line back" aria-label="חזרה לבית" onClick={() => setTab('home')}>→</button>}
             {data.shop.logo_url ? <img className="shop-logo" src={data.shop.logo_url} alt="" onClick={() => setTab('home')} />
               : <div className="shop-logo ini" onClick={() => setTab('home')}>{(data.shop.name || '?').charAt(0)}</div>}
             <h1 className="title grow" onClick={() => setTab('home')}>{tab === 'supplies' ? 'מצרכים' : tab === 'bonus' && !ctx.isAdmin ? 'הבונוסים שלי' : TABS.find((t) => t.k === tab && t.k !== 'home')?.label || data.shop.name}</h1>
@@ -271,16 +285,6 @@ export default function Shop({ params }) {
         </div>
         {tab === 'stock' ? <StockTab ctx={ctx} /> : tab === 'supplies' ? <SuppliesTab ctx={ctx} /> : tab === 'bonus' ? <BonusTab ctx={ctx} /> : tab === 'notes' ? <NotesTab ctx={ctx} /> : tab === 'asks' ? <AsksTab ctx={ctx} /> : <HomeView ctx={ctx} />}
       </div>
-      <nav className="nav">
-        <div className="nav-in">
-          {TABS.map((t) => (
-            <button key={t.k} className={tab === t.k ? 'on' : ''} onClick={() => setTab(t.k)}>
-              <span className="e">{t.e}</span>{t.label}
-              {badge[t.k] > 0 && <span className={'dot nb-' + t.k}>{badge[t.k]}</span>}
-            </button>
-          ))}
-        </div>
-      </nav>
       {stack.map((w, i) => {
         const key = i + w.t;
         if (w.t === 'info') return <InfoPage key={key} ctx={ctx} />;
