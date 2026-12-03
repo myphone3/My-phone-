@@ -99,7 +99,7 @@ export default function StockTab({ ctx }) {
           return (
             <div key={x.id} id={'st-' + x.id} className={'card srow' + (hl === x.id ? ' hl' : '')}>
               <div className="top2">
-                {placeOf(x) === 'lab' ? <span className="e">{labPart(x.part).e}</span> : co ? <CoLogo co={co} size={32} /> : <span className="e">📦</span>}
+                {x.photo ? <a href={x.photo} target="_blank" rel="noreferrer"><img src={x.photo} alt="" style={{ width: 48, height: 48, objectFit: 'contain', borderRadius: 8, background: '#fff', border: '1px solid #eee' }} /></a> : placeOf(x) === 'lab' ? <span className="e">{labPart(x.part).e}</span> : co ? <CoLogo co={co} size={32} /> : <span className="e">📦</span>}
                 <div className="grow">
                   <b>{x.name}</b>{x.qty ? <span className="qty">{x.qty} יח׳</span> : null}
                   <div className="muted small">{[co?.name, `${x.created_by_name}, ${timeAgo(x.created_at)}`, x.note, x.status === 'arrived' && x.supplier && `הגיע מ: ${x.supplier}`, x.status_by_name && x.status_by_name !== x.created_by_name && `${st.label}: ${x.status_by_name}`].filter(Boolean).join(' · ')}</div>
