@@ -26,18 +26,46 @@ function QtyPicker({ qty, setQty }) {
   );
 }
 
+const orderedWord = (shop) => { const l = stockSt('ordered', shop).label; return l === 'הוזמן' ? 'הזמנתי' : l; };
+
+// רשימה צמודה: שורה דקה לכל מוצר, כפתור מהיר בצד, לחיצה פותחת את כל הפרטים
 export default function StockTab({ ctx }) {
   const [f, setF] = useState('open');
   const place = ctx.stockPlace === 'lab' ? 'lab' : 'shop';
   const [part, setPart] = useState('');
+  const [q, setQ] = useState('');
+  const [openId, setOpenId] = useState('');
   const lab = place === 'lab';
   const mine = useMemo(() => ctx.stock.filter((x) => placeOf(x) === place), [ctx.stock, place]);
   const inF = (x) => (f === 'open' ? OPEN.includes(x.status) : f === 'ordered' ? x.status === 'ordered' : x.status === 'arrived');
-  const list = useMemo(() => mine.filter((x) => inF(x) && (!lab || !part || x.part === part))
-    .sort((a, b) => OPEN.indexOf(a.status) - OPEN.indexOf(b.status) || new Date(b.updated_at) - new Date(a.updated_at)), [mine, f, part]); // eslint-disable-line
+  const w = norm(q);
+  const list = useMemo(() => mine.filter((x) => inF(x) && (!lab || !part || x.part === part) && (!w || norm(x.name).includes(w)))
+    .sort((a, b) => OPEN.indexOf(a.status) - OPEN.indexOf(b.status) || new Date(b.updated_at) - new Date(a.updated_at)), [mine, f, part, w]); // eslint-disable-line
+  // קבוצות: בחנות לפי חברה, במעבדה לפי סוג חלק
+  const groups = useMemo(() => {
+    const g = new Map();
+    for (const x of list) {
+      const k = lab ? labPart(x.part).k : (x.company_id && ctx.tagsById[x.company_id] ? x.company_id : '');
+      if (!g.has(k)) g.set(k, []);
+      g.get(k).push(x);
+    }
+    const keys = [...g.keys()];
+    if (lab) keys.sort((a, b) => LAB_PARTS.findIndex((p) => p.k === a) - LAB_PARTS.findIndex((p) => p.k === b));
+    else keys.sort((a, b) => (a ? 0 : 1) - (b ? 0 : 1) || g.get(b).length - g.get(a).length);
+    return keys.map((k) => [k, g.get(k)]);
+  }, [list, lab, ctx.tagsById]);
   const cnt = (s) => mine.filter((x) => (s === 'open' ? OPEN.includes(x.status) : x.status === s)).length;
   useEffect(() => { ctx.markSeen('stock', ctx.stock.filter((x) => x.status !== 'arrived'), 'created_by'); }, [ctx.stock.length]); // eslint-disable-line
-  // נפתח מהתראה: עוברים לפריט ומדגישים אותו
+  // מעבר בין מלאי חנות למלאי מעבדה מנקה את הסינון (חוץ מכניסה מהתראה)
+  const keepRef = useRef(false);
+  const placeRef = useRef(place); placeRef.current = place;
+  const firstRef = useRef(true);
+  useEffect(() => {
+    if (firstRef.current) { firstRef.current = false; return; }
+    if (keepRef.current) { keepRef.current = false; return; }
+    setOpenId(''); setPart(''); setQ('');
+  }, [place]);
+  // נפתח מהתראה: עוברים לפריט, פותחים ומדגישים אותו
   const [hl, setHl] = useState('');
   const stockRef = useRef(ctx.stock); stockRef.current = ctx.stock;
   useEffect(() => {
@@ -46,9 +74,10 @@ export default function StockTab({ ctx }) {
       const x = id && stockRef.current.find((y) => y.id === id);
       if (!x) return;
       try { sessionStorage.removeItem(FOCUS_KEY); } catch {}
-      ctx.setStockPlace(placeOf(x)); setPart('');
+      if (placeOf(x) !== placeRef.current) { keepRef.current = true; ctx.setStockPlace(placeOf(x)); }
+      setPart(''); setQ('');
       setF(OPEN.includes(x.status) ? 'open' : x.status === 'ordered' ? 'ordered' : 'arrived');
-      setHl(id);
+      setHl(id); setOpenId(id);
       setTimeout(() => document.getElementById('st-' + id)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 80);
       setTimeout(() => setHl(''), 4000);
     };
@@ -58,58 +87,97 @@ export default function StockTab({ ctx }) {
   }, []); // eslint-disable-line
 
   async function set(x, status) {
-    try { const r = await api.saveStock(ctx.shopId, { id: x.id, status }); ctx.apply('stock', r); ctx.toast(status === 'arrived' ? 'סומן שהגיע ✓' : 'סומן שהוזמן'); }
+    try { const r = await api.saveStock(ctx.shopId, { id: x.id, status }); ctx.apply('stock', r); ctx.toast(status === 'arrived' ? 'סומן שהגיע ✓' : status === 'ordered' ? 'סומן שהוזמן' : 'חזר לחסר'); }
     catch (e) { ctx.toast(errText(e)); }
   }
   async function del(x) {
     if (!confirm(`למחוק את "${x.name}" מהרשימה?`)) return;
-    try { await api.deleteStock(ctx.shopId, x.id); ctx.apply('stock', { ...x, deleted_at: new Date().toISOString() }); } catch (e) { ctx.toast(errText(e)); }
+    try { await api.deleteStock(ctx.shopId, x.id); ctx.apply('stock', { ...x, deleted_at: new Date().toISOString() }); setOpenId(''); } catch (e) { ctx.toast(errText(e)); }
   }
+  const quick = (x) => {
+    const stop = (fn) => (e) => { e.stopPropagation(); fn(); };
+    if (OPEN.includes(x.status)) return <button className="sl-qa ord" onClick={stop(() => set(x, 'ordered'))}>{orderedWord(ctx.shop)}</button>;
+    if (x.status === 'ordered') return <button className="sl-qa arr" onClick={stop(() => ctx.open({ t: 'arrive', id: x.id }))}>✓ {stockSt('arrived', ctx.shop).label}</button>;
+    return <button className="sl-qa back" onClick={stop(() => set(x, 'out'))}>↩ חסר</button>;
+  };
+  const groupHead = (k, n) => {
+    if (lab) { const p = labPart(k); return <>{p.e} {p.many} · {n}</>; }
+    const co = ctx.tagsById[k];
+    return co ? <><CoLogo co={co} size={16} /> {co.name} · {n}</> : <>בלי חברה · {n}</>;
+  };
   return (
     <>
-      <div className="row" style={{ gap: 8 }}>
-        <button className="btn primary big" style={{ flex: 2 }} onClick={() => ctx.open({ t: 'report', place })}>➕ {lab ? 'חסר למעבדה' : 'דיווח חוסר'}</button>
-        <button className="btn big" style={{ flex: 1 }} onClick={() => ctx.open({ t: 'supplier', place })}>📤 לספק</button>
+      <div className="sl-bar">
+        <button className="sl-ib" onClick={() => ctx.open({ t: 'month' })}>📊 חודשי</button>
+        <button className="sl-ib" onClick={() => ctx.open({ t: 'supplier', place })}>📤 לספק</button>
+        <span className="grow" />
+        <button className="sl-ib add" onClick={() => ctx.open({ t: 'report', place })}>➕ {lab ? 'חסר למעבדה' : 'דיווח חוסר'}</button>
       </div>
-      <button className="btn sm block" style={{ marginTop: 8 }} onClick={() => ctx.open({ t: 'month' })}>📊 סיכום חודשי</button>
+      <input className="input sl-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔍 חיפוש מוצר…" />
+      <div className="sl-seg">
+        <button className={f === 'open' ? 'on' : ''} onClick={() => setF('open')}>חסר ({cnt('open')})</button>
+        <button className={f === 'ordered' ? 'on' : ''} onClick={() => setF('ordered')}>{stockSt('ordered', ctx.shop).label} ({cnt('ordered')})</button>
+        <button className={f === 'arrived' ? 'on' : ''} onClick={() => setF('arrived')}>{stockSt('arrived', ctx.shop).label} ({cnt('arrived')})</button>
+      </div>
       {lab && (
         <div className="chips" style={{ paddingBottom: 0 }}>
           <button className={'chip' + (!part ? ' on' : '')} onClick={() => setPart('')}>הכל</button>
           {LAB_PARTS.map((p) => { const n = mine.filter((x) => x.part === p.k && inF(x)).length; return <button key={p.k} className={'chip' + (part === p.k ? ' on' : '')} onClick={() => setPart(part === p.k ? '' : p.k)}>{p.e} {p.many}{n > 0 && <span className="n"> {n}</span>}</button>; })}
         </div>
       )}
-      <div className="seg" style={{ marginTop: 10 }}>
-        <button className={f === 'open' ? 'on' : ''} onClick={() => setF('open')}>חסר ({cnt('open')})</button>
-        <button className={f === 'ordered' ? 'on' : ''} onClick={() => setF('ordered')}>{stockSt('ordered', ctx.shop).label} ({cnt('ordered')})</button>
-        <button className={f === 'arrived' ? 'on' : ''} onClick={() => setF('arrived')}>{stockSt('arrived', ctx.shop).label} ({cnt('arrived')})</button>
-      </div>
-      <div className="list" style={{ marginTop: 10 }}>
-        {!list.length && <div className="empty"><div className="e">✅</div>{f === 'open' ? 'שום דבר לא חסר' : 'אין כאן כלום'}</div>}
-        {list.map((x) => {
-          const st = stockSt(x.status, ctx.shop);
-          const co = ctx.tagsById[x.company_id];
-          return (
-            <div key={x.id} id={'st-' + x.id} className={'card srow' + (hl === x.id ? ' hl' : '')}>
-              <div className="top2">
-                {x.photo ? <a href={x.photo} target="_blank" rel="noreferrer"><img src={x.photo} alt="" style={{ width: 48, height: 48, objectFit: 'contain', borderRadius: 8, background: '#fff', border: '1px solid #eee' }} /></a> : placeOf(x) === 'lab' ? <span className="e">{labPart(x.part).e}</span> : co ? <CoLogo co={co} size={32} /> : <span className="e">📦</span>}
-                <div className="grow">
-                  <b>{x.name}</b>{x.qty ? <span className="qty">{x.qty} יח׳</span> : null}
-                  <div className="muted small">{[co?.name, `${x.created_by_name}, ${timeAgo(x.created_at)}`, x.note, x.status === 'arrived' && x.supplier && `הגיע מ: ${x.supplier}`, x.status_by_name && x.status_by_name !== x.created_by_name && `${st.label}: ${x.status_by_name}`].filter(Boolean).join(' · ')}</div>
+      {!list.length && <div className="empty"><div className="e">✅</div>{q ? 'לא נמצא' : f === 'open' ? 'שום דבר לא חסר' : 'אין כאן כלום'}</div>}
+      {groups.map(([k, items]) => (
+        <div key={k || 'none'}>
+          <div className="sl-grp">{groupHead(k, items.length)}</div>
+          <div className="sl-list">
+            {items.map((x) => {
+              const st = stockSt(x.status, ctx.shop);
+              const co = ctx.tagsById[x.company_id];
+              const isOpen = openId === x.id;
+              return (
+                <div key={x.id} id={'st-' + x.id} className={'sl-it' + (isOpen ? ' open' : '') + (hl === x.id ? ' hl' : '')}>
+                  <div className="sl-r" onClick={() => setOpenId(isOpen ? '' : x.id)}>
+                    <span className={'sl-dot ' + st.cls} />
+                    <span className="sl-ic">{x.photo ? <img src={x.photo} alt="" /> : lab ? labPart(x.part).e : '📦'}</span>
+                    <span className="sl-nm">{x.name}</span>
+                    {x.qty ? <span className="sl-q">{x.qty}</span> : null}
+                    {quick(x)}
+                  </div>
+                  {isOpen && (
+                    <div className="sl-det">
+                      {x.photo && <a href={x.photo} target="_blank" rel="noreferrer"><img className="sl-ph" src={x.photo} alt="" /></a>}
+                      <div className="sl-kv">
+                        <span>מצב</span><b><span className={'pill ' + st.cls}>{st.e} {st.label}</span></b>
+                        {co && <><span>חברה</span><b>{co.name}</b></>}
+                        {lab && <><span>סוג</span><b>{labPart(x.part).e} {labPart(x.part).label}</b></>}
+                        {x.qty ? <><span>כמות</span><b>{x.qty} יח׳</b></> : null}
+                        <span>דיווח</span><b>{x.created_by_name}, {timeAgo(x.created_at)}</b>
+                        {x.note && <><span>הערה</span><b>{x.note}</b></>}
+                        {x.status_by_name && x.status_by_name !== x.created_by_name && <><span>{st.label}</span><b>{x.status_by_name}</b></>}
+                        {x.status === 'arrived' && x.supplier && <><span>הגיע מ</span><b>{x.supplier}</b></>}
+                      </div>
+                      <SeenLine ctx={ctx} refType="stock" row={x} authorId={x.created_by} title={x.name} />
+                      {x.status !== 'arrived' ? (
+                        <div className="row wrap-row" style={{ gap: 6, marginTop: 8 }}>
+                          {x.status !== 'ordered' && <button className="btn sm blue" onClick={() => set(x, 'ordered')}>🔵 {orderedWord(ctx.shop)}</button>}
+                          <button className="btn sm ok" onClick={() => ctx.open({ t: 'arrive', id: x.id })}>✓ {stockSt('arrived', ctx.shop).label} למלאי</button>
+                          {x.status === 'ordered' && <button className="btn sm" onClick={() => set(x, 'out')}>↩ שוב חסר</button>}
+                          {(x.created_by === ctx.me || ctx.isAdmin) && <button className="btn sm" onClick={() => del(x)} aria-label="מחיקה">🗑️</button>}
+                        </div>
+                      ) : (
+                        <div className="row wrap-row" style={{ gap: 6, marginTop: 8 }}>
+                          <button className="btn sm" onClick={() => set(x, 'out')}>↩ שוב חסר</button>
+                          <button className="btn sm" onClick={() => ctx.open({ t: 'arrive', id: x.id, already: true })}>✏️ ספק</button>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
-                <span className={'pill ' + st.cls}>{st.label}</span>
-              </div>
-              <SeenLine ctx={ctx} refType="stock" row={x} authorId={x.created_by} title={x.name} />
-              {x.status !== 'arrived' ? (
-                <div className="row" style={{ gap: 8 }}>
-                  {x.status !== 'ordered' && <button className="btn blue grow" onClick={() => set(x, 'ordered')}>🔵 {stockSt('ordered', ctx.shop).label === 'הוזמן' ? 'הזמנתי' : stockSt('ordered', ctx.shop).label}</button>}
-                  <button className="btn ok grow" onClick={() => ctx.open({ t: 'arrive', id: x.id })}>✓ {stockSt('arrived', ctx.shop).label} למלאי</button>
-                  {(x.created_by === ctx.me || ctx.isAdmin) && <button className="btn" onClick={() => del(x)} aria-label="מחיקה">🗑️</button>}
-                </div>
-              ) : <div className="row"><button className="btn sm" onClick={() => set(x, 'out')}>↩ שוב חסר</button></div>}
-            </div>
-          );
-        })}
-      </div>
+              );
+            })}
+          </div>
+        </div>
+      ))}
     </>
   );
 }
