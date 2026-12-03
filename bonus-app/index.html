@@ -1176,6 +1176,8 @@ details.fold .fold-body { display: flex; flex-direction: column; gap: 10px; padd
   // [name, maker, photo, other names it may already be saved under]
   var SITE_IMG = "https://kosher-phone.com/uploads/";
   // devices that came to the site after the first sync (November 2026); added once to existing lists too
+  // December 2026: the new FIG Mini III
+  var SITE_NEW_3 = ["FIG Mini III"];
   var SITE_NEW_2 = ["Nokia 108", "Nokia 125", "Nokia 200-2026", "Nokia 210-2026", "FIG Core שיחות בלבד"];
   var SITE_DEVICES = [
     ["Q3", "QLYX", "1780491236390-lhd1ua.avif", ["qlyx q3", "q3 g4"]],
@@ -1226,6 +1228,7 @@ details.fold .fold-body { display: flex; flex-direction: column; gap: 10px; padd
     ["FIG Bar", "פיג", "1793014602404-ikm4o0.webp", []],
     ["FIG Core", "פיג", "1792881123555-1y8fm8.webp", []],
     ["FIG Core שיחות בלבד", "פיג", "1784226653946-6rcuhm.jpg", ["fig core calls"]],
+    ["FIG Mini III", "פיג", "1795466603312-mpovo4.webp", ["fig mini 3", "fig mini iii", "פיג מיני 3"]],
     ["FIG Mini II", "פיג", "1792881123319-oy7prz.webp", ["fig mini 2"]],
     ["Galaxy A07 וויז", "סמסונג", "1792881149816-77n24g.webp", ["a07", "samsung a07"]],
     ["TIQ Mini M5S", "טיק", "1792881096831-nm4xh3.webp", ["tiq m5s", "m5s"]],
@@ -1260,6 +1263,7 @@ details.fold .fold-body { display: flex; flex-direction: column; gap: 10px; padd
   var builtinCache = {};
   // device makers, in the order their groups are shown when adding a device
   var BRANDS = [
+    ["פיג", ["fig", "פיג"], "https://kosher-phone.com/uploads/1792919431696-th5leg.webp"],
     ["QLYX", ["qlyx", "qlx", "קיוליקס", "q3", "q7", "q8", "d30", "x30"], "https://kosher-phone.com/uploads/1793513191398-6gutxp.webp"],
     ["Escolls", ["escolls", "אסקולס", "s-calls", "scalls", "5x5", "4x4", "flip 2"], "https://kosher-phone.com/uploads/1792919421386-meg944.webp"],
     ["פירסט פון", ["first phone", "פירסט", "pro 30", "f16"], "https://kosher-phone.com/uploads/1792919432560-d9ghdb.webp"],
@@ -1272,7 +1276,6 @@ details.fold .fold-body { display: flex; flex-direction: column; gap: 10px; padd
     ["BRS", ["brs"], "https://kosher-phone.com/uploads/1792919414118-siihfk.webp"],
     ["כשר מובייל", ["kosher mobile", "כשר מובייל", "k46"], "https://kosher-phone.com/uploads/1792919425770-3sjlkh.webp"],
     ["V4U", ["v4u"], ""],
-    ["פיג", ["fig", "פיג"], "https://kosher-phone.com/uploads/1792919431696-th5leg.webp"],
     ["טיק", ["tiq", "טיק"], "https://kosher-phone.com/uploads/1792919425281-nmb2ft.webp"],
     ["יוניהרץ", ["unihertz", "יוניהרץ", "jelly"], "https://kosher-phone.com/uploads/1793513194442-c0wfy7.webp"],
     ["אייפון", ["אייפון", "איפון", "iphone", "apple"], "builtin:אייפון"],
@@ -1579,6 +1582,7 @@ details.fold .fold-body { display: flex; flex-direction: column; gap: 10px; padd
     addModelPack("pack-nokia-2", ["Nokia 225-2024"], "Nokia 225", "דגמי נוקיה");
     syncSiteDevices("pack-site-1");
     syncSiteDevices("pack-site-2", SITE_NEW_2);
+    syncSiteDevices("pack-site-3", SITE_NEW_3);
     dropSiteDevices("pack-site-drop-1", ["Motorola S3001", "Panasonic KX-TGD310", "TabKosher"]);
     dropSiteDevices("pack-site-drop-2", ["Galaxy Tab A11 הדרן"]);
     dropSiteDevices("pack-site-drop-3", ["Galaxy S25 הדרן"]);
