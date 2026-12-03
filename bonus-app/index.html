@@ -1178,6 +1178,8 @@ details.fold .fold-body { display: flex; flex-direction: column; gap: 10px; padd
   // devices that came to the site after the first sync (November 2026); added once to existing lists too
   // December 2026: the new FIG Mini III
   var SITE_NEW_3 = ["FIG Mini III"];
+  // December 2026: the ZTE U10S Pro portable router (netfree-friendly)
+  var SITE_NEW_4 = ["ZTE U10S Pro"];
   var SITE_NEW_2 = ["Nokia 108", "Nokia 125", "Nokia 200-2026", "Nokia 210-2026", "FIG Core שיחות בלבד"];
   var SITE_DEVICES = [
     ["Q3", "QLYX", "1780491236390-lhd1ua.avif", ["qlyx q3", "q3 g4"]],
@@ -1194,6 +1196,7 @@ details.fold .fold-body { display: flex; flex-direction: column; gap: 10px; padd
     ["FOUR-G20", "פירסט פון", "1792881147152-20k9r3.webp", ["g20"]],
     ["פירסט פון Pro 30", "פירסט פון", "1792881148202-ybp5rv.webp", ["pro 30", "פרו 30"]],
     ["ZTE F100", "ZTE", "1792881147766-p28wzc.webp", ["f100"]],
+    ["ZTE U10S Pro", "ZTE", "1792881116396-n16roe.webp", ["u10s pro", "u10s", "zte u10s", "נתב u10s", "ראוטר u10s", "נתב נייד u10s pro zte"]],
     ["I TOP P100", "איי טופ", "1792881148202-77mmha.webp", ["itop", "i top", "p100"]],
     ["Logic B7L", "לוגיק", "1792881140113-zj412b.webp", ["b7l"]],
     ["BRS B1", "BRS", "1792881150635-ry0r6l.webp", []],
@@ -1270,7 +1273,7 @@ details.fold .fold-body { display: flex; flex-direction: column; gap: 10px; padd
     ["שיאומי", ["xiaomi", "שיאומי", "qin", "קין"], "https://kosher-phone.com/uploads/1792919434412-g2pt3b.webp"],
     ["פיג", ["fig", "פיג"], "https://kosher-phone.com/uploads/1792919431696-th5leg.webp"],
     ["קינג", ["king", "קינג"], "https://kosher-phone.com/uploads/1792919433523-tbz7db.webp"],
-    ["ZTE", ["zte"], "https://kosher-phone.com/uploads/1792919420155-0150kv.webp"],
+    ["ZTE", ["zte", "u10s"], "https://kosher-phone.com/uploads/1792919420155-0150kv.webp"],
     ["איי טופ", ["itop", "i top", "איי טופ"], "https://kosher-phone.com/uploads/1792919420662-oqrb6d.webp"],
     ["לוגיק", ["logic", "לוגיק"], "https://kosher-phone.com/uploads/1793513193791-7hb7ov.webp"],
     ["BRS", ["brs"], "https://kosher-phone.com/uploads/1792919414118-siihfk.webp"],
@@ -1583,6 +1586,7 @@ details.fold .fold-body { display: flex; flex-direction: column; gap: 10px; padd
     syncSiteDevices("pack-site-1");
     syncSiteDevices("pack-site-2", SITE_NEW_2);
     syncSiteDevices("pack-site-3", SITE_NEW_3);
+    syncSiteDevices("pack-site-4", SITE_NEW_4);
     dropSiteDevices("pack-site-drop-1", ["Motorola S3001", "Panasonic KX-TGD310", "TabKosher"]);
     dropSiteDevices("pack-site-drop-2", ["Galaxy Tab A11 הדרן"]);
     dropSiteDevices("pack-site-drop-3", ["Galaxy S25 הדרן"]);
