@@ -125,7 +125,7 @@ export default function Finder({ ctx, coId }) {
         })}</div></>}
 
         {show('stock') && <><div className="h2">📦 חוסרים ({res.stock.length})</div><div className="list">{res.stock.map((x) => (
-          <button key={x.id} className="card it" onClick={() => { ctx.close(); ctx.setTab('stock'); }}><div className="ic">📦</div><div className="grow"><div className="t">{x.name}</div><div className="s">{[coName(x.company_id), x.created_by_name, fmtDay(x.created_at)].filter(Boolean).join(' · ')}</div></div><span className={'pill ' + stockSt(x.status, ctx.shop).cls}>{stockSt(x.status, ctx.shop).label}</span></button>
+          <button key={x.id} className="card it" onClick={() => { ctx.close(); ctx.openStock(x.place); }}><div className="ic">📦</div><div className="grow"><div className="t">{x.name}</div><div className="s">{[coName(x.company_id), x.created_by_name, fmtDay(x.created_at)].filter(Boolean).join(' · ')}</div></div><span className={'pill ' + stockSt(x.status, ctx.shop).cls}>{stockSt(x.status, ctx.shop).label}</span></button>
         ))}</div></>}
 
         {show('notes') && <><div className="h2">📌 פתקים ({res.notes.length})</div><div className="list">{res.notes.map((x) => (

@@ -17,8 +17,7 @@ import { itemsInCat } from './cat';
 import { searchDevices } from './devices';
 import { BookOpen, StickyNote, MessagesSquare, Package, Wrench, ShoppingBasket, Coins, Truck } from 'lucide-react';
 
-const PLACE_KEY = 'kb-stock-place';
-const stockAt = (place) => (ctx) => { try { localStorage.setItem(PLACE_KEY, place); } catch {} ctx.setTab('stock'); };
+const stockAt = (place) => (ctx) => ctx.openStock(place);
 // ריבועי המסך הראשי (חוץ מ"מידע" שתופס שורה שלמה)
 const TILES = [
   ['notes', StickyNote, 'amber', 'פתקים פתוחים', (ctx) => ctx.setTab('notes')],
@@ -234,7 +233,7 @@ export default function HomeView({ ctx }) {
             );
           })}</div></>}
           {res.stock.length > 0 && <><div className="h2">📦 מלאי</div><div className="list">{res.stock.map((x) => (
-            <button key={x.id} className="card it" onClick={() => ctx.setTab('stock')}><div className="ic">📦</div><div className="grow"><div className="t">{x.name}</div><div className="s">{coName(x.company_id)}</div></div><span className={'pill ' + stockSt(x.status, ctx.shop).cls}>{stockSt(x.status, ctx.shop).label}</span></button>
+            <button key={x.id} className="card it" onClick={() => ctx.openStock(x.place)}><div className="ic">📦</div><div className="grow"><div className="t">{x.name}</div><div className="s">{coName(x.company_id)}</div></div><span className={'pill ' + stockSt(x.status, ctx.shop).cls}>{stockSt(x.status, ctx.shop).label}</span></button>
           ))}</div></>}
           {none && (
             <div className="empty">

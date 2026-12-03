@@ -28,17 +28,14 @@ function QtyPicker({ qty, setQty }) {
 
 export default function StockTab({ ctx }) {
   const [f, setF] = useState('open');
-  const [place, setPlace0] = useState('lab');
+  const place = ctx.stockPlace === 'lab' ? 'lab' : 'shop';
   const [part, setPart] = useState('');
-  useEffect(() => { try { const v = localStorage.getItem(PLACE_KEY); if (v === 'shop' || v === 'lab') setPlace0(v); } catch {} }, []);
-  const setPlace = (v) => { setPlace0(v); setPart(''); try { localStorage.setItem(PLACE_KEY, v); } catch {} };
   const lab = place === 'lab';
   const mine = useMemo(() => ctx.stock.filter((x) => placeOf(x) === place), [ctx.stock, place]);
   const inF = (x) => (f === 'open' ? OPEN.includes(x.status) : f === 'ordered' ? x.status === 'ordered' : x.status === 'arrived');
   const list = useMemo(() => mine.filter((x) => inF(x) && (!lab || !part || x.part === part))
     .sort((a, b) => OPEN.indexOf(a.status) - OPEN.indexOf(b.status) || new Date(b.updated_at) - new Date(a.updated_at)), [mine, f, part]); // eslint-disable-line
   const cnt = (s) => mine.filter((x) => (s === 'open' ? OPEN.includes(x.status) : x.status === s)).length;
-  const openIn = (p) => ctx.stock.filter((x) => placeOf(x) === p && OPEN.includes(x.status)).length;
   useEffect(() => { ctx.markSeen('stock', ctx.stock.filter((x) => x.status !== 'arrived'), 'created_by'); }, [ctx.stock.length]); // eslint-disable-line
   // נפתח מהתראה: עוברים לפריט ומדגישים אותו
   const [hl, setHl] = useState('');
@@ -49,7 +46,7 @@ export default function StockTab({ ctx }) {
       const x = id && stockRef.current.find((y) => y.id === id);
       if (!x) return;
       try { sessionStorage.removeItem(FOCUS_KEY); } catch {}
-      setPlace0(placeOf(x)); setPart('');
+      ctx.setStockPlace(placeOf(x)); setPart('');
       setF(OPEN.includes(x.status) ? 'open' : x.status === 'ordered' ? 'ordered' : 'arrived');
       setHl(id);
       setTimeout(() => document.getElementById('st-' + id)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 80);
@@ -70,11 +67,6 @@ export default function StockTab({ ctx }) {
   }
   return (
     <>
-      <div className="where">
-        {[['lab', '🔧 מעבדה'], ['shop', '🏪 חנות']].map(([k, t]) => (
-          <button key={k} className={(place === k ? 'on ' : '') + k} onClick={() => setPlace(k)}>{t}{openIn(k) > 0 && <span className="n">{openIn(k)}</span>}</button>
-        ))}
-      </div>
       <div className="row" style={{ gap: 8 }}>
         <button className="btn primary big" style={{ flex: 2 }} onClick={() => ctx.open({ t: 'report', place })}>➕ {lab ? 'חסר למעבדה' : 'דיווח חוסר'}</button>
         <button className="btn big" style={{ flex: 1 }} onClick={() => ctx.open({ t: 'supplier', place })}>📤 לספק</button>

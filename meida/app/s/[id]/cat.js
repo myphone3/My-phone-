@@ -107,7 +107,7 @@ export function CompanyPage({ ctx, coId, catId }) {
         {!here.length && <div className="empty">אין עדיין מידע על {co.name}{cat ? ` ב${cat.name}` : ''}</div>}
         <button className="btn dashed block" onClick={() => ctx.open({ t: 'edit', draft: { tag_ids: [cat?.id, co.id].filter(Boolean), type: cat && /אחריות|תיקונ/.test(cat.name) ? 'service' : undefined } })}>➕ הוספת מידע ל{co.name}</button>
       </div>
-      {stock.length > 0 && <><div className="h2">📦 חסר במלאי מ{co.name}</div>{stock.map((x) => <div key={x.id} className="card it" onClick={() => { ctx.close(); ctx.setTab('stock'); }}><div className="ic">📦</div><div className="grow"><div className="t">{x.name}</div></div></div>)}</>}
+      {stock.length > 0 && <><div className="h2">📦 חסר במלאי מ{co.name}</div>{stock.map((x) => <div key={x.id} className="card it" onClick={() => { ctx.close(); ctx.openStock(x.place); }}><div className="ic">📦</div><div className="grow"><div className="t">{x.name}</div></div></div>)}</>}
       <button className="btn soft block" style={{ marginTop: 14 }} onClick={() => ctx.open({ t: 'finder', co: co.id })}>🏢 כל מה שיש על {co.name} — מקשים, שאלות מחיר, חוסרים…</button>
       {other.length > 0 && <><div className="h2">עוד על {co.name}</div>{other.map((it) => <ItemRow key={it.id} it={it} ctx={ctx} />)}</>}
     </Page>

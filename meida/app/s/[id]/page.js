@@ -97,6 +97,10 @@ export default function Shop({ params }) {
 
   const toast = useCallback((m) => { setToastMsg(m); clearTimeout(toast.t); toast.t = setTimeout(() => setToastMsg(''), 2400); }, []);
   // מעבר בין מסכים (בלי פס תחתון): מסך פנימי נכנס להיסטוריה, כך ש"חזור" של הטלפון / החץ בכותרת מחזירים לבית
+  // מלאי חנות / מלאי מעבדה — שני מסכים נפרדים (כמו בריבועי הבית)
+  const [stockPlace, setStockPlace0] = useState('shop');
+  useEffect(() => { try { const v = localStorage.getItem('kb-stock-place'); if (v === 'shop' || v === 'lab') setStockPlace0(v); } catch {} }, []);
+  const setStockPlace = useCallback((v) => { setStockPlace0(v); try { localStorage.setItem('kb-stock-place', v); } catch {} }, []);
   const tabRef = useRef(tab);
   const tabPushed = useRef(false);
   const showTab = useCallback((t) => { tabRef.current = t; setTabState(t); try { sessionStorage.setItem('kb_tab2', t); } catch {} window.scrollTo(0, 0); }, []);
@@ -271,7 +275,8 @@ export default function Shop({ params }) {
     posts, asks: data.asks || [], stock: data.stock || [], notes: data.notes || [], deals: data.deals || [], products: data.products || [], replies: data.replies || [],
     seen, seenOf, iSaw, markSeen, urgentWaiting, unread, stockOpen, notesOpen, asksWaiting,
     isAdmin: data.shop.role === 'owner' || data.shop.role === 'admin',
-    open, close, replace, toast, refresh, apply, applyItem, applyTags, removeItem, ensureTags, setShop, setTab, tab,
+    open, close, replace, toast, refresh, apply, applyItem, applyTags, removeItem, ensureTags, setShop, setTab, tab, stockPlace, setStockPlace,
+    openStock: (pl) => { if (pl) setStockPlace(pl === 'lab' ? 'lab' : 'shop'); setTab('stock'); },
     applyPost: (p) => apply('posts', p), applyAsk: (a) => apply('asks', a),
     supplies, loadSupplies, applySupply, removeSupply,
     couriers, setCouriers, loadCouriers, applyCourier, removeCourier,
@@ -288,7 +293,7 @@ export default function Shop({ params }) {
             {tab !== 'home' && <button className="icon-btn line back" aria-label="חזרה לבית" onClick={() => setTab('home')}>→</button>}
             {data.shop.logo_url ? <img className="shop-logo" src={data.shop.logo_url} alt="" onClick={() => setTab('home')} />
               : <div className="shop-logo ini" onClick={() => setTab('home')}>{(data.shop.name || '?').charAt(0)}</div>}
-            <h1 className="title grow" onClick={() => setTab('home')}>{tab === 'supplies' ? 'מצרכים' : tab === 'couriers' ? 'שליחים' : tab === 'bonus' && !ctx.isAdmin ? 'הבונוסים שלי' : TABS.find((t) => t.k === tab && t.k !== 'home')?.label || data.shop.name}</h1>
+            <h1 className="title grow" onClick={() => setTab('home')}>{tab === 'stock' ? (stockPlace === 'lab' ? 'מלאי מעבדה' : 'מלאי חנות') : tab === 'supplies' ? 'מצרכים' : tab === 'couriers' ? 'שליחים' : tab === 'bonus' && !ctx.isAdmin ? 'הבונוסים שלי' : TABS.find((t) => t.k === tab && t.k !== 'home')?.label || data.shop.name}</h1>
             <button className="icon-btn line" aria-label="הודעות" onClick={() => open({ t: 'board' })}><MsgIcon />{unread > 0 && <span className="dot">{unread}</span>}</button>
             <button className="icon-btn line" aria-label="הגדרות" onClick={() => open({ t: 'settings' })}><GearIcon />{ctx.isAdmin && data.shop.pending > 0 && <span className="dot">{data.shop.pending}</span>}</button>
           </div>
