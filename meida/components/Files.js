@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import { uploadFile, MAX_FILE, errText } from '@/lib/api';
 import { fileKind, fmtSize, downloadHref, isOwnVideo, isApk, copyText, urlHref } from '@/lib/kb';
+import { DocView, isPdf, isImage } from '@/components/DocView';
 
 const isVideoUrl = (u) => /youtu\.?be|vimeo\.com|tiktok\.com|\.(mp4|mov|webm|m4v)(\?|$)/i.test(u);
 const cleanName = (n) => String(n || '').replace(/\.[A-Za-z0-9]{1,8}$/, '').trim();
@@ -99,10 +100,10 @@ export function FilesView({ it, ctx }) {
               <span className={'ic ' + k.cls}>{k.e}</span>
               <span className="grow"><b>{x.name || k.label}</b><span className="muted small">{[k.label, fmtSize(x.size)].filter(Boolean).join(' · ')}</span></span>
             </div>
+            {(isPdf(x) || isImage(x)) && <DocView x={x} />}
             {x.kind === 'video' && isOwnVideo(x.url) && <video className="att-video" src={x.url} controls playsInline preload="metadata" />}
             <div className="row wrap-row" style={{ marginTop: 6 }}>
               {x.kind === 'file' && <a className="btn primary sm grow" href={href}>{isApk(x) ? '⬇️ הורדה והתקנה' : '⬇️ הורדה'}</a>}
-              {x.kind === 'file' && /pdf|image/i.test(x.mime || '') && <a className="btn sm" href={x.url} target="_blank" rel="noreferrer">👁️ פתיחה</a>}
               {x.kind === 'video' && !isOwnVideo(x.url) && <a className="btn primary sm grow" href={href} target="_blank" rel="noreferrer">▶ צפייה בסרטון</a>}
               {x.kind === 'link' && <a className="btn primary sm grow" href={href} target="_blank" rel="noreferrer">פתיחה ↗</a>}
               <button className="btn sm" onClick={() => send(x)}>📤 שליחה</button>
