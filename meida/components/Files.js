@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import { uploadFile, MAX_FILE, errText } from '@/lib/api';
 import { fileKind, fmtSize, downloadHref, isOwnVideo, isApk, copyText, urlHref } from '@/lib/kb';
-import { DocView, isPdf, isImage } from '@/components/DocView';
+import { DocViewer, isPdf, isImage } from '@/components/DocView';
 
 const isVideoUrl = (u) => /youtu\.?be|vimeo\.com|tiktok\.com|\.(mp4|mov|webm|m4v)(\?|$)/i.test(u);
 const cleanName = (n) => String(n || '').replace(/\.[A-Za-z0-9]{1,8}$/, '').trim();
@@ -82,6 +82,7 @@ export function FilesEdit({ files, onChange, setBusy, busy }) {
 // ===== צפייה =====
 export function FilesView({ it, ctx }) {
   const list = it.files || [];
+  const [view, setView] = useState(null); // הקובץ שפתוח לצפייה
   if (!list.length) return null;
   async function send(x) {
     const k = fileKind(x);
@@ -94,16 +95,17 @@ export function FilesView({ it, ctx }) {
       {list.map((x, i) => {
         const k = fileKind(x);
         const href = x.kind === 'file' ? downloadHref(x) : urlHref(x.url);
+        const canView = isPdf(x) || isImage(x);
         return (
           <div key={x.url + i} className="att-block">
-            <div className="card att">
+            <div className={'card att' + (canView ? ' tap' : '')} onClick={canView ? () => setView(x) : undefined}>
               <span className={'ic ' + k.cls}>{k.e}</span>
               <span className="grow"><b>{x.name || k.label}</b><span className="muted small">{[k.label, fmtSize(x.size)].filter(Boolean).join(' · ')}</span></span>
             </div>
-            {(isPdf(x) || isImage(x)) && <DocView x={x} />}
             {x.kind === 'video' && isOwnVideo(x.url) && <video className="att-video" src={x.url} controls playsInline preload="metadata" />}
             <div className="row wrap-row" style={{ marginTop: 6 }}>
-              {x.kind === 'file' && <a className="btn primary sm grow" href={href}>{isApk(x) ? '⬇️ הורדה והתקנה' : '⬇️ הורדה'}</a>}
+              {canView && <button className="btn primary sm grow" onClick={() => setView(x)}>👁️ צפייה</button>}
+              {x.kind === 'file' && <a className={'btn sm' + (canView ? '' : ' primary grow')} href={href}>{isApk(x) ? '⬇️ הורדה והתקנה' : '⬇️ הורדה'}</a>}
               {x.kind === 'video' && !isOwnVideo(x.url) && <a className="btn primary sm grow" href={href} target="_blank" rel="noreferrer">▶ צפייה בסרטון</a>}
               {x.kind === 'link' && <a className="btn primary sm grow" href={href} target="_blank" rel="noreferrer">פתיחה ↗</a>}
               <button className="btn sm" onClick={() => send(x)}>📤 שליחה</button>
@@ -112,6 +114,7 @@ export function FilesView({ it, ctx }) {
           </div>
         );
       })}
+      {view && <DocViewer x={view} onClose={() => setView(null)} />}
     </div>
   );
 }

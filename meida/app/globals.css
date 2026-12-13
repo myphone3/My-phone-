@@ -455,16 +455,16 @@ mark { background: #fde68a; color: inherit; border-radius: 3px; padding: 0 1px; 
 .files-view { margin-top: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .att-block, .att .grow, .info > * { min-width: 0; }
 .att-block .att { margin-top: 0; }
-.doc-view { margin-top: 6px; height: 62vh; overflow: auto; border-radius: 14px; border: 1px solid var(--line); background: var(--gray-soft); padding: 8px; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y pinch-zoom; }
-.doc-pages { display: grid; gap: 8px; justify-items: center; }
-.doc-pages.zoomed { justify-items: start; }
-.doc-pages canvas, .doc-pages img { display: block; max-width: none; height: auto; background: #fff; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
-.doc-pages:not(.zoomed) canvas, .doc-pages:not(.zoomed) img { max-width: 100%; }
-.doc-msg { display: flex; align-items: center; gap: 8px; justify-content: center; padding: 20px 10px; color: var(--muted); font-size: 14px; text-align: center; }
-.doc-full { position: fixed; inset: 0; z-index: 100; background: var(--bg); display: flex; flex-direction: column; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
-.doc-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.att.tap { cursor: pointer; }
+.doc-full { position: fixed; inset: 0; z-index: 100; background: var(--bg); display: flex; flex-direction: column; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); animation: fade .15s; }
+.doc-bar { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--line); background: var(--card); }
 .doc-bar b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.doc-full .doc-view { margin: 0; height: auto; border: 0; border-radius: 0; flex: 1; }
+.doc-bar .btn.sm { padding: 0 10px; }
+.zoom-pct { min-width: 58px; font-variant-numeric: tabular-nums; }
+.doc-scroll { flex: 1; overflow: auto; background: var(--gray-soft); -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; overscroll-behavior: contain; position: relative; }
+.doc-pages { width: 100%; display: grid; gap: 10px; padding: 10px; }
+.doc-pages canvas, .doc-pages img { display: block; width: 100%; height: auto; background: #fff; border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+.doc-msg { display: flex; align-items: center; gap: 8px; justify-content: center; padding: 30px 10px; color: var(--muted); font-size: 15px; text-align: center; }
 .att-video { width: 100%; max-width: 100%; max-height: 60vh; border-radius: 12px; background: #000; margin-top: 6px; display: block; }
 .seg.scroll { overflow-x: auto; scrollbar-width: none; }
 .seg.scroll::-webkit-scrollbar { display: none; }
