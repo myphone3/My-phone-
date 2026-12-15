@@ -167,3 +167,5 @@
 .g-invite { background: #ffffff1a; border-radius: 18px; padding: 16px 18px; width: 100%; backdrop-filter: blur(8px); animation: g-in .6s ease; }
 .g-invite b { display: block; font-size: 22px; margin-bottom: 4px; }
 .g-ph.call { padding: 0; }
+.g-vch .logo.card { width: 24cqi; height: 24cqi; border-radius: 2cqi; background: #fbf6ea; box-shadow: 0 0 0 .4cqi #c9a45c, 0 1.5cqi 3cqi #0008; transform: rotate(-3deg); }
+.g-vch .logo.card img { object-fit: cover; }

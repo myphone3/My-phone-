@@ -6,8 +6,9 @@ export default function Voucher({ g, names, big }) {
     <div className={'g-vch' + (big ? ' big' : '')}>
       <div className="frame" />
       <div className="side">
-        <div className="logo">{g.logo ? <img src={g.logo} alt="" /> : <span>{mono}</span>}</div>
-        <div className="salon">{g.salon}</div>
+        {g.logo
+          ? <div className="logo card"><img src={g.logo} alt={g.salon} /></div>
+          : <><div className="logo"><span>{mono}</span></div><div className="salon">{g.salon}</div></>}
       </div>
       <div className="main">
         <div className="kicker">באהבה, ל{names?.[0] || 'אודיה'}</div>
