@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getKitchen } from '@/lib/api';
 import { useCast } from '@/lib/cast';
+import { supabase } from '@/lib/supabase';
 import { getKitchenId, setKitchenId } from '@/lib/local';
 import { KEY, moveFocus, focusFirst } from '@/lib/spatial';
 import { flatSteps } from '@/lib/recipe';
@@ -30,6 +31,13 @@ export default function TvApp() {
   const noticeT = useRef();
 
   useKeepAwake(true);
+  // משחק יום השנה: הטלפון של דניאל שולח "go" והטלוויזיה עוברת למשחק
+  useEffect(() => {
+    const c = supabase.channel('rc-game-open', { config: { broadcast: { self: false } } });
+    c.on('broadcast', { event: 'go' }, () => { location.href = '/game'; });
+    c.subscribe();
+    return () => { supabase.removeChannel(c); };
+  }, []);
   const say = (m) => { setNotice(m); clearTimeout(noticeT.current); noticeT.current = setTimeout(() => setNotice(''), 3000); };
   const poke = () => { lastAct.current = Date.now(); setIdle(false); };
 

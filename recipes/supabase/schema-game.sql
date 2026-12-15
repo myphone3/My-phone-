@@ -29,3 +29,7 @@ on conflict (id) do nothing;
 drop policy if exists "rc game upload" on storage.objects;
 create policy "rc game upload" on storage.objects for insert to anon, authenticated
   with check (bucket_id = 'rc-game');
+
+-- סרטונים בתחנות (עד 50MB)
+update storage.buckets set file_size_limit = 52428800, allowed_mime_types = array['image/jpeg','image/png','image/webp','audio/mpeg','audio/mp4','audio/aac','audio/x-m4a','audio/m4a','audio/ogg','audio/webm','audio/wav','audio/opus','video/mp4','video/quicktime','video/webm','video/3gpp'] where id = 'rc-game';
+-- "מטבח" קבוע למשחק (GAME_ID ב-lib/game/data.js) נוצר עם: select public.rc_create_kitchen('משחק 3 שנים');

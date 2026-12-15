@@ -99,3 +99,44 @@
 .g-ed .row2 .btn { flex: 1; }
 .g-ed audio { width: 100%; margin-top: 8px; }
 .g-ed .rec { background: var(--red); color: #fff; border-color: var(--red); }
+
+/* פתיחה מונפשת */
+.g-film { position: fixed; inset: 0; z-index: 12; background: radial-gradient(80% 80% at 50% 50%, #1a1020, #000); overflow: hidden; color: #fff; font-family: Rubik, system-ui, sans-serif; }
+.g-film .cap { position: absolute; inset: 0; display: grid; place-items: center; font-size: 7vh; font-weight: 300; animation: g-cap 2.6s ease both; text-align: center; padding: 0 5vw; }
+.g-film .cap.big { font-size: 16vh; font-weight: 900; letter-spacing: .02em; }
+.g-film .cap.grad { background: linear-gradient(90deg, #ff4f7b, #ffd23f); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.g-film .cap.low { place-items: end center; padding-bottom: 6vh; animation: g-in 1s ease both; text-shadow: 0 .5vh 2vh #000; }
+@keyframes g-cap { 0% { opacity: 0; transform: scale(.94); filter: blur(8px); } 20%, 80% { opacity: 1; transform: none; filter: none; } 100% { opacity: 0; transform: scale(1.04); } }
+.g-film .g-pol.fly { position: absolute; width: 30vh; padding: 1.4vh 1.4vh 5vh; animation: g-fly .8s cubic-bezier(.2, .9, .3, 1.2) both; transform: rotate(var(--r)); }
+@keyframes g-fly { from { opacity: 0; transform: translateY(40vh) rotate(0) scale(.6); } }
+
+/* תחנה */
+.g-stop { display: flex; align-items: center; gap: 6vh; max-width: 92vw; text-align: start; }
+.g-stop .media { width: 70vh; flex: none; background: #fff; padding: 2vh 2vh 6vh; transform: rotate(-2deg); box-shadow: 0 2vh 5vh #000a; }
+.g-stop .media .im { aspect-ratio: 4/3; overflow: hidden; background: #000; }
+.g-stop .media img, .g-stop .media video, .g-stop .media svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+.g-stop .media.vid { width: 100vh; transform: none; padding: 1.5vh; }
+.g-stop .media.vid .im { aspect-ratio: 16/9; }
+.g-stop .media.vid video { object-fit: contain; }
+.g-stop .num { font-size: 2.6vh; opacity: .7; margin-bottom: 1vh; }
+.g-stop h2 { font-size: 8vh; }
+.g-stop .go { margin-top: 4vh; font-size: 2.4vh; opacity: .7; }
+.g-env { font-size: 26vh; animation: g-shake 1.2s ease-in-out infinite; display: inline-block; }
+@keyframes g-shake { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-8deg) scale(1.05); } 40% { transform: rotate(8deg); } 60% { transform: rotate(-4deg); } }
+
+/* שובר */
+.g-vch { position: relative; width: 100%; aspect-ratio: 16/9; border-radius: 3cqi; overflow: hidden; display: grid; grid-template-columns: 32% 1fr; color: #f6e7c1; background: radial-gradient(120% 90% at 0% 0%, #3a2f22, #141110 60%), #141110; box-shadow: 0 2vh 5vh #000a; container-type: inline-size; font-family: Rubik, system-ui, sans-serif; text-align: center; animation: g-in .8s ease; }
+.g-vch.big { width: 120vh; max-width: 90vw; }
+.g-vch .frame { position: absolute; inset: 3cqi; border: .4cqi solid #c9a45c; border-radius: 2cqi; pointer-events: none; }
+.g-vch .frame::after { content: ''; position: absolute; inset: 1cqi; border: .15cqi solid #c9a45c88; border-radius: 1.5cqi; }
+.g-vch .side { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2cqi; border-inline-end: .2cqi dashed #c9a45c88; padding: 6cqi 3cqi; }
+.g-vch .logo { width: 17cqi; height: 17cqi; border-radius: 50%; background: #f6e7c1; display: grid; place-items: center; overflow: hidden; box-shadow: 0 0 0 .5cqi #c9a45c; }
+.g-vch .logo img { width: 100%; height: 100%; object-fit: contain; }
+.g-vch .logo span { font-size: 9cqi; font-weight: 900; color: #141110; }
+.g-vch .salon { font-size: 2.8cqi; font-weight: 700; letter-spacing: .05em; }
+.g-vch .main { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 6cqi 5cqi; gap: 1.6cqi; }
+.g-vch .kicker { font-size: 2.6cqi; color: #c9a45c; }
+.g-vch .ttl { font-size: 8.5cqi; font-weight: 900; line-height: 1; background: linear-gradient(180deg, #fff3d0, #d8b064 55%, #a67c2e); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.g-vch .svc { font-size: 3.6cqi; font-weight: 700; color: #fff; }
+.g-vch .note { font-size: 2.8cqi; font-style: italic; opacity: .85; }
+.g-vch .meta { display: flex; flex-wrap: wrap; gap: .6cqi 2.4cqi; justify-content: center; font-size: 2.1cqi; color: #c9a45c; margin-top: 1cqi; }

@@ -3,16 +3,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import { supabase } from '@/lib/supabase';
-import { getKitchenId, setKitchenId, read, write } from '@/lib/local';
+import { read, write } from '@/lib/local';
 import { useKeepAwake } from '@/lib/awake';
-import { N, LADDERS, SNAKES, SECRET_SQ, DUEL_SQ, COLORS, merge, loadGame, roomOf, xy, boardSvg } from '@/lib/game/data';
+import { N, LADDERS, SNAKES, SECRET_SQ, DUEL_SQ, STOPS, stopKey, COLORS, GAME_ID, merge, loadGame, roomOf, xy, boardSvg } from '@/lib/game/data';
 import * as sfx from '@/lib/game/sfx';
 import Call, { Pic } from './Call';
+import Voucher from './Voucher';
+import Intro from './Intro';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const START = { phase: 'lobby', turn: 0, pos: [1, 1], card: null, duel: null, winner: null, prize: -1, cards: 0 };
+const START = { phase: 'lobby', turn: 0, pos: [1, 1], card: null, duel: null, winner: null, prize: -1, cards: 0, seen: [], stop: null, giftOpen: false, endFor: null };
 const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 const rnd = () => 1 + Math.floor(Math.random() * 6);
+const KID = GAME_ID;
 
 function Die({ v }) {
   return (
@@ -23,14 +26,13 @@ function Die({ v }) {
 }
 
 export default function GameTv() {
-  const [kid, setKid] = useState(null);
   const [c, setC] = useState(() => merge());
   const [st, setSt] = useState(START);
   const [joined, setJoined] = useState([false, false]);
   const [ov, setOv] = useState(null);
   const [die, setDie] = useState(1);
   const [rolling, setRolling] = useState(false);
-  const [slide, setSlide] = useState(-1);
+  const [slide, setSlide] = useState(false);
   const [status, setStatus] = useState('');
   const [qr, setQr] = useState(['', '']);
   const [hint, setHint] = useState(false);
@@ -40,46 +42,40 @@ export default function GameTv() {
   const board = useMemo(() => boardSvg(), []);
   const name = (p) => C.current.names[p];
 
-  // מטבח (כמו בטלוויזיה של המתכונים), תוכן ומצב שמור
   useEffect(() => {
     document.documentElement.classList.add('tv');
-    const k = new URLSearchParams(location.search).get('k');
-    if (k && /^[0-9a-f-]{36}$/i.test(k)) setKitchenId(k);
-    const id = getKitchenId();
-    setKid(id);
     window.__tvBack = () => { location.href = '/tv'; return true; };
-    if (!id) return;
-    const cached = read('rc_game_c_' + id, null);
+    const cached = read('rc_game_c', null);
     if (cached) setC(merge(cached));
-    loadGame(id).then((d) => { setC(merge(d)); write('rc_game_c_' + id, d); }).catch(() => {});
-    let saved = read('rc_game_s_' + id, null);
+    const refresh = () => loadGame(KID).then((d) => { setC(merge(d)); write('rc_game_c', d); }).catch(() => {});
+    refresh();
+    let saved = read('rc_game_s', null);
     if (saved) {
       if (['moving', 'duel', 'secret', 'intro'].includes(saved.phase)) saved = { ...saved, phase: 'roll', card: null, duel: null };
       if (saved.phase === 'won') saved = { ...saved, phase: 'ending' };
       S.current = { ...START, ...saved };
       setSt(S.current);
     }
-    const base = location.origin + '/game/p?r=' + roomOf(id) + '&w=';
+    const base = location.origin + '/game/p?r=' + roomOf(KID) + '&w=';
     Promise.all([0, 1].map((w) => QRCode.toDataURL(base + w, { margin: 1, width: 420 }))).then(setQr).catch(() => {});
   }, []);
 
-  const send = () => ch.current?.send({ type: 'broadcast', event: 'state', payload: { ...S.current, names: C.current.names, prizes: C.current.prizes, photos: C.current.photos } });
+  const send = () => ch.current?.send({ type: 'broadcast', event: 'state', payload: { ...S.current, names: C.current.names, prizes: C.current.prizes, photos: C.current.photos, gift: C.current.gift } });
   const commit = (patch, quiet) => {
     S.current = { ...S.current, ...patch };
     setSt(S.current);
-    if (kid) write('rc_game_s_' + kid, S.current);
+    write('rc_game_s', S.current);
     if (!quiet) send();
   };
 
   // ערוץ חי עם הטלפונים
   useEffect(() => {
-    if (!kid) return;
-    const room = roomOf(kid);
-    const chan = supabase.channel('rc-game-' + room, { config: { broadcast: { self: false }, presence: { key: 'tv' } } });
+    const chan = supabase.channel('rc-game-' + roomOf(KID), { config: { broadcast: { self: false }, presence: { key: 'tv' } } });
     ch.current = chan;
     chan.on('broadcast', { event: 'act' }, ({ payload }) => act.current(payload || {}));
     chan.on('broadcast', { event: 'hello' }, () => send());
     chan.on('broadcast', { event: 'reset' }, () => act.current({ a: 'reset' }));
+    chan.on('broadcast', { event: 'content' }, () => loadGame(KID).then((d) => { setC(merge(d)); write('rc_game_c', d); }).catch(() => {}));
     chan.on('presence', { event: 'sync' }, () => {
       const ps = chan.presenceState();
       const j = [!!ps.p0?.length, !!ps.p1?.length];
@@ -89,9 +85,8 @@ export default function GameTv() {
     chan.subscribe((s) => { if (s === 'SUBSCRIBED') { chan.track({ role: 'tv' }); send(); } });
     const iv = setInterval(send, 4000);
     return () => { clearInterval(iv); supabase.removeChannel(chan); ch.current = null; };
-  }, [kid]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // צלצול בזמן שיחה נכנסת
   useEffect(() => {
     if (st.phase === 'call' || st.phase === 'ending') sfx.ringStart(); else sfx.ringStop();
     return () => sfx.ringStop();
@@ -108,20 +103,35 @@ export default function GameTv() {
     send();
   }
   async function slideTo(p, to) {
-    setSlide(p);
+    setSlide(true);
     const pos = [...S.current.pos]; pos[p] = to;
     commit({ pos });
     await wait(1150);
-    setSlide(-1);
+    setSlide(false);
+  }
+  // התחנה הבאה שעוד לא הוצגה ושמישהו כבר הגיע אליה
+  const pending = (all) => {
+    const far = Math.max(...S.current.pos);
+    return STOPS.find((s) => !S.current.seen.includes(stopKey(s)) && (all || s.sq <= far));
+  };
+  function showStop(s) {
+    sfx.card();
+    commit({ phase: 'stop', stop: { key: stopKey(s), gift: !!s.gift, i: s.i ?? null }, seen: [...S.current.seen, stopKey(s)], giftOpen: false });
+    setStatus(s.gift ? '💌 פתק הפתעה!' : '⭐ תחנה בדרך');
+  }
+  function turnOver() {
+    const t = 1 - S.current.turn;
+    commit({ phase: 'roll', turn: t, card: null, duel: null, stop: null });
+    setStatus(`התור של ${name(t)}`);
   }
   function next() {
-    const t = 1 - S.current.turn;
-    commit({ phase: 'roll', turn: t, card: null, duel: null });
-    setStatus(`התור של ${name(t)}`);
+    const s = pending();
+    if (s) return showStop(s);
+    turnOver();
   }
   async function end(p) {
     sfx.win();
-    commit({ phase: 'won', winner: p });
+    commit({ phase: 'won', winner: p, endFor: null, stop: null });
     setStatus(`${name(p)} הגיע/ה ל-100!`);
     setOv({ kind: 'text', title: `🏆 ${name(p)} ניצח/ה!`, text: 'רגע… יש שיחה נכנסת' });
     await wait(4000);
@@ -130,16 +140,19 @@ export default function GameTv() {
   }
   async function land(p) {
     const i = S.current.pos[p];
-    if (i >= N) return end(p);
+    if (i >= N) {
+      const s = pending(true);
+      if (s) { commit({ endFor: p }); return showStop(s); }
+      return end(p);
+    }
     const li = LADDERS.findIndex(([a]) => a === i), si = SNAKES.findIndex(([a]) => a === i);
     if (li >= 0 || si >= 0) {
-      const up = li >= 0, k = up ? li : si, to = up ? LADDERS[k][1] : SNAKES[k][1];
-      const item = up ? C.current.ladders[k] : C.current.snakes[k];
+      const up = li >= 0, to = up ? LADDERS[li][1] : SNAKES[si][1];
       up ? sfx.up() : sfx.down();
-      setOv({ kind: 'memo', up, item, k, to });
-      await wait(item.text ? 6500 : 4500);
-      setOv(null);
+      setStatus(up ? `🪜 סולם! ${name(p)} עולה ל-${to}` : `🐍 אוי, נחש! ${name(p)} יורד/ת ל-${to}`);
+      await wait(700);
       await slideTo(p, to);
+      await wait(500);
       return next();
     }
     if (SECRET_SQ.includes(i)) {
@@ -160,14 +173,8 @@ export default function GameTv() {
   act.current = async ({ a, w, t, i }) => {
     const s = S.current;
     if (a === 'reset') { audio.current?.pause(); setOv(null); setHint(false); busy.current = false; commit({ ...START, phase: joined[0] && joined[1] ? 'call' : 'lobby' }); setStatus(''); return; }
-    if (a === 'answer' && s.phase === 'call' && w === 1) {
-      commit({ phase: 'intro', pos: [1, 1], turn: 0, winner: null, prize: -1 });
-      setOv({ kind: 'text', title: '17.12.2023', text: 'הכול התחיל בשיחת טלפון אחת.\n3 שנים אחר כך — מי מגיע ראשון ל-100?' });
-      await wait(4500);
-      setOv(null);
-      commit({ phase: 'roll', turn: 0 });
-      setStatus(`התור של ${name(0)}`);
-    }
+    if (a === 'answer' && s.phase === 'call' && w === 1) commit({ ...START, phase: 'intro' });
+    if (a === 'skip' && s.phase === 'intro') introDone();
     if (a === 'roll' && s.phase === 'roll' && w === s.turn && !busy.current) {
       busy.current = true;
       commit({ phase: 'moving' });
@@ -187,14 +194,19 @@ export default function GameTv() {
       const card = s.card;
       commit({ phase: 'moving', card: null });
       if (card.kind === 'swap') {
-        setSlide(0);
+        setSlide(true);
         commit({ pos: [s.pos[1], s.pos[0]] });
         setStatus('החלפתם מקומות!');
-        await wait(1200); setSlide(-1);
+        await wait(1200); setSlide(false);
         return next();
       }
       if (card.kind === 'fwd' && card.n) { await move(w, Math.min(N, s.pos[w] + Number(card.n))); return land(w); }
       next();
+    }
+    if (a === 'giftopen' && s.phase === 'stop' && s.stop?.gift && w === 0) { sfx.up(); commit({ giftOpen: true }); }
+    if (a === 'cont' && s.phase === 'stop' && (!s.stop?.gift || s.giftOpen)) {
+      if (s.endFor != null) { const nx = pending(true); return nx ? showStop(nx) : end(s.endFor); }
+      turnOver();
     }
     if (a === 'stop' && s.phase === 'duel' && s.duel && s.duel.stop[w] == null) {
       const stop = [...s.duel.stop]; stop[w] = Number(t) || 0;
@@ -207,8 +219,7 @@ export default function GameTv() {
         await wait(4000);
         setOv(null);
         await move(win, Math.min(N, S.current.pos[win] + 5));
-        if (S.current.pos[win] >= N) return end(win);
-        next();
+        return land(win);
       }
     }
     if (a === 'final' && s.phase === 'ending' && w === 0) {
@@ -220,39 +231,63 @@ export default function GameTv() {
         audio.current = au;
         au.onended = () => setHint(true);
         au.onerror = () => setTimeout(() => setHint(true), 6000);
-        await wait(1500);
+        await wait(2000);
         au.play().catch(() => setTimeout(() => setHint(true), 6000));
       } else setTimeout(() => setHint(true), 7000);
     }
     if (a === 'prize' && (s.phase === 'final' || s.phase === 'ending') && w === s.winner) commit({ prize: Number(i) });
     if (a === 'again' && s.phase === 'final') { audio.current?.pause(); setHint(false); commit({ ...START, phase: 'call' }); setStatus(''); }
   };
-
-  if (!kid) return <div className="g-tv" style={{ display: 'grid', placeItems: 'center', gridTemplateColumns: '1fr' }}><p style={{ fontSize: '4vh' }}>קודם מחברים את הטלוויזיה לאפליקציית המתכונים</p></div>;
+  function introDone() {
+    if (S.current.phase !== 'intro') return;
+    commit({ phase: 'roll', turn: 0 });
+    setStatus(`התור של ${name(0)}`);
+  }
 
   const tok = (p) => {
     const [x, y] = xy(st.pos[p]);
     return (
-      <g key={p} className={'g-tok' + (slide === p || slide === 0 && st.phase === 'moving' ? ' slide' : '')} style={{ transform: `translate(${x + (p ? 18 : -18)}px, ${y + 12}px)` }}>
+      <g key={p} className={'g-tok' + (slide ? ' slide' : '')} style={{ transform: `translate(${x + (p ? 18 : -18)}px, ${y + 12}px)` }}>
         <ellipse cx="0" cy="22" rx="20" ry="7" fill="#0005" /><circle r="22" fill={COLORS[p]} stroke="#fff" strokeWidth="5" />
       </g>
     );
   };
   const playing = !['lobby', 'call'].includes(st.phase);
   const winnerName = st.winner != null ? c.names[st.winner] : '';
+  const pols = c.stops.map((s) => s.photo).concat(c.photos).filter(Boolean).slice(0, 6);
+  while (pols.length < 6) pols.push('');
 
   let layer = null;
   if (ov?.kind === 'text') layer = <div className="g-ov"><div><h2>{ov.title}</h2><p style={{ whiteSpace: 'pre-line' }}>{ov.text}</p></div></div>;
-  else if (ov?.kind === 'memo') layer = (
-    <div className="g-ov"><div className="g-memo">
-      <div className="g-pol"><div className="im"><Pic src={ov.item.photo} k={ov.k} /></div><div className="cap">{ov.item.title}</div></div>
-      <div>
-        <h2>{ov.up ? '🪜 ' : '🐍 '}{ov.item.title}</h2>
-        {ov.item.text && <p style={{ marginBottom: '3vh', whiteSpace: 'pre-line' }}>{ov.item.text}</p>}
-        <p style={{ fontWeight: 700 }}>{ov.up ? `עולים בסולם למשבצת ${ov.to}!` : `אופס… הנחש מחזיר למשבצת ${ov.to}`}</p>
-      </div>
+  else if (st.phase === 'intro') layer = <Intro c={c} onDone={introDone} />;
+  else if (st.phase === 'stop' && st.stop?.gift) layer = (
+    <div className="g-ov"><div>
+      {!st.giftOpen ? <>
+        <div className="g-env">💌</div>
+        <h2>פתק הפתעה ל{c.names[0]}!</h2>
+        <p>פתחי את הפתק בטלפון שלך…</p>
+      </> : <>
+        <Voucher g={c.gift} names={c.names} big />
+        <p className="go" style={{ marginTop: '4vh', fontSize: '2.4vh', opacity: .7 }}>▶ ממשיכים מהטלפון</p>
+      </>}
     </div></div>
   );
+  else if (st.phase === 'stop' && st.stop) {
+    const it = c.stops[st.stop.i] || {};
+    layer = (
+      <div className="g-ov"><div className="g-stop">
+        <div className={'media' + (it.video ? ' vid' : '')}><div className="im">
+          {it.video ? <video src={it.video} autoPlay playsInline controls={false} /> : <Pic src={it.photo} k={st.stop.i} />}
+        </div></div>
+        <div>
+          <div className="num">⭐ תחנה {st.stop.i + 1} מתוך 6</div>
+          <h2>{it.title}</h2>
+          {it.text && <p style={{ whiteSpace: 'pre-line' }}>{it.text}</p>}
+          <div className="go">▶ ממשיכים מהטלפון</div>
+        </div>
+      </div></div>
+    );
+  }
   else if (st.phase === 'lobby') layer = (
     <div className="g-ov"><div>
       <h2>סולמות וחבלים · 3 שנים שלנו</h2>
@@ -286,7 +321,7 @@ export default function GameTv() {
   return (
     <>
       <div className="g-tv">
-        <div className="g-side"><div className="g-pols">{c.polaroids.map((src, i) => <div key={i} className="g-pol"><div className="im"><Pic src={src} k={i} /></div></div>)}</div></div>
+        <div className="g-side"><div className="g-pols">{pols.map((src, i) => <div key={i} className="g-pol"><div className="im"><Pic src={src} k={i} /></div></div>)}</div></div>
         <div className="g-board">
           <svg viewBox="0 0 1000 1000"><g dangerouslySetInnerHTML={{ __html: board }} />{tok(0)}{tok(1)}</svg>
         </div>
@@ -305,11 +340,12 @@ export default function GameTv() {
             </div>
           )}
           <div className="g-rules">
-            <div><i style={{ background: '#a0662b' }} />סולם = רגע יפה שלנו, עולים למעלה</div>
-            <div><i style={{ background: '#3aa34a' }} />נחש = פדיחה מצחיקה, יורדים למטה</div>
+            <div><i style={{ background: '#a0662b' }} />סולם = עולים למעלה · נחש = יורדים</div>
+            <div><i style={{ background: '#ffd23f' }} />כוכב = תחנה מ-3 השנים שלנו</div>
+            <div><i style={{ background: '#e63946' }} />מתנה = פתק הפתעה</div>
             <div><i style={{ background: '#fff' }} />מעטפה = כרטיס סודי בטלפון</div>
             <div><i style={{ background: '#111' }} />ברק = דו-קרב</div>
-            <div><i style={{ background: '#ffd23f' }} />מי שמגיע ראשון ל-100 מנצח</div>
+            <div><i style={{ background: '#3aa34a' }} />מי שמגיע ראשון ל-100 מנצח</div>
           </div>
         </div>
       </div>

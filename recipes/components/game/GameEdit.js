@@ -1,9 +1,11 @@
 'use client';
-// דף עריכה (רק לדניאל): תמונות, טקסטים, הקלטה ורמז. נשמר בענן ומופיע מיד בטלוויזיה.
+// דף עריכה (רק לדניאל): תמונות, סרטונים, טקסטים, השובר, ההקלטה והרמז. נשמר בענן ומופיע מיד בטלוויזיה.
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { getKitchenId } from '@/lib/local';
-import { DEFAULTS, merge, loadGame, saveGame, uploadFile, roomOf } from '@/lib/game/data';
+import { DEFAULTS, GAME_ID, merge, loadGame, saveGame, uploadFile, roomOf } from '@/lib/game/data';
+import Voucher from './Voucher';
+
+const KID = GAME_ID;
 
 async function shrink(file, max = 1600) {
   const url = URL.createObjectURL(file);
@@ -17,8 +19,14 @@ async function shrink(file, max = 1600) {
   } finally { URL.revokeObjectURL(url); }
 }
 
+async function broadcast(channel, event, payload) {
+  const chan = supabase.channel(channel, { config: { broadcast: { self: false } } });
+  await new Promise((res) => { const t = setTimeout(res, 4000); chan.subscribe((s) => { if (s === 'SUBSCRIBED') { clearTimeout(t); res(); } }); });
+  for (let i = 0; i < 3; i++) { chan.send({ type: 'broadcast', event, payload }); await new Promise((r) => setTimeout(r, 400)); }
+  supabase.removeChannel(chan);
+}
+
 export default function GameEdit() {
-  const [kid, setKid] = useState(undefined);
   const [c, setC] = useState(null);
   const [busy, setBusy] = useState({});
   const [msg, setMsg] = useState('');
@@ -28,16 +36,13 @@ export default function GameEdit() {
   C.current = c;
 
   useEffect(() => {
-    const id = getKitchenId();
-    setKid(id);
-    if (id) loadGame(id).then((d) => setC({ ...merge(d), secrets: d.secrets?.length ? d.secrets : DEFAULTS.secrets, prizes: d.prizes?.length ? d.prizes : DEFAULTS.prizes })).catch((e) => setMsg('שגיאה בטעינה: ' + e.message));
+    loadGame(KID).then((d) => setC({ ...merge(d), secrets: d.secrets?.length ? d.secrets : DEFAULTS.secrets, prizes: d.prizes?.length ? d.prizes : DEFAULTS.prizes })).catch((e) => setMsg('שגיאה בטעינה: ' + e.message));
   }, []);
 
   const say = (m) => { setMsg(m); setTimeout(() => setMsg((x) => (x === m ? '' : x)), 3500); };
   const save = async (next = C.current) => {
-    try { await saveGame(kid, next); setDirty(false); say('✓ נשמר'); } catch (e) { say('לא נשמר: ' + e.message); }
+    try { await saveGame(KID, next); setDirty(false); say('✓ נשמר'); broadcast('rc-game-' + roomOf(KID), 'content', {}); } catch (e) { say('לא נשמר: ' + e.message); }
   };
-  // set('ladders.2.title', 'x')
   const set = (path, value, autosave) => {
     const next = structuredClone(C.current);
     const keys = path.split('.');
@@ -46,11 +51,22 @@ export default function GameEdit() {
     setC(next); setDirty(true);
     if (autosave) save(next);
   };
-  const photo = async (path, file) => {
+  const up = async (path, file, kind) => {
     if (!file) return;
     setBusy((b) => ({ ...b, [path]: 1 }));
-    try { const blob = await shrink(file); const url = await uploadFile(kid, blob, 'jpg', 'image/jpeg'); set(path, url, true); }
-    catch (e) { say('ההעלאה נכשלה: ' + e.message); }
+    try {
+      let url;
+      if (kind === 'video' || (kind === 'media' && file.type.startsWith('video'))) {
+        if (file.size > 50 * 1024 * 1024) throw new Error('הסרטון גדול מדי (מעל 50MB). שלח אותו לעצמך בוואטסאפ ושמור משם — זה מקטין אותו');
+        const ext = (file.name.split('.').pop() || 'mp4').toLowerCase();
+        url = await uploadFile(KID, file, ext, file.type || 'video/mp4');
+        if (kind === 'media') { const base = path.replace(/\.media$/, ''); const next = structuredClone(C.current); const o = base.split('.').reduce((a, k) => a[k], next); o.video = url; o.photo = o.photo || ''; setC(next); await save(next); setBusy((b) => ({ ...b, [path]: 0 })); return; }
+      } else {
+        url = await uploadFile(KID, await shrink(file), 'jpg', 'image/jpeg');
+        if (kind === 'media') { const base = path.replace(/\.media$/, ''); const next = structuredClone(C.current); const o = base.split('.').reduce((a, k) => a[k], next); o.photo = url; setC(next); await save(next); setBusy((b) => ({ ...b, [path]: 0 })); return; }
+      }
+      set(path, url, true);
+    } catch (e) { say('ההעלאה נכשלה: ' + e.message); }
     setBusy((b) => ({ ...b, [path]: 0 }));
   };
   const audioUpload = async (blob, type) => {
@@ -58,7 +74,7 @@ export default function GameEdit() {
     try {
       const t = (type || 'audio/mp4').split(';')[0];
       const ext = t.includes('mpeg') ? 'mp3' : t.includes('ogg') || t.includes('opus') ? 'ogg' : t.includes('webm') ? 'webm' : t.includes('wav') ? 'wav' : 'm4a';
-      const url = await uploadFile(kid, blob, ext, t === 'audio/x-m4a' || t === 'audio/m4a' ? 'audio/mp4' : t);
+      const url = await uploadFile(KID, blob, ext, t === 'audio/x-m4a' || t === 'audio/m4a' ? 'audio/mp4' : t);
       set('audio', url, true);
     } catch (e) { say('ההעלאה נכשלה: ' + e.message); }
     setBusy((b) => ({ ...b, audio: 0 }));
@@ -73,92 +89,69 @@ export default function GameEdit() {
       mr.start(); setRec(mr);
     } catch { say('אין גישה למיקרופון'); }
   };
-  const broadcast = async (channel, event, payload) => {
-    const chan = supabase.channel(channel, { config: { broadcast: { self: false } } });
-    await new Promise((res) => { const t = setTimeout(res, 4000); chan.subscribe((s) => { if (s === 'SUBSCRIBED') { clearTimeout(t); res(); } }); });
-    for (let i = 0; i < 3; i++) { chan.send({ type: 'broadcast', event, payload }); await new Promise((r) => setTimeout(r, 500)); }
-    supabase.removeChannel(chan);
-  };
-  const openTv = async () => { await save(); await broadcast('rc-k-' + kid, 'notice', { go: 'game' }); say('📺 נשלח לטלוויזיה'); };
-  const reset = async () => { await broadcast('rc-game-' + roomOf(kid), 'reset', {}); say('🔄 המשחק התחיל מחדש'); };
+  const openTv = async () => { if (dirty) await save(); await broadcast('rc-game-open', 'go', {}); say('📺 נשלח לטלוויזיה'); };
+  const reset = async () => { await broadcast('rc-game-' + roomOf(KID), 'reset', {}); say('🔄 המשחק התחיל מחדש'); };
 
-  if (kid === undefined) return null;
-  if (!kid) return <div className="g-ed"><h1>🎲 המשחק</h1><p>צריך לפתוח את הדף הזה בטלפון שבו מותקנת אפליקציית המתכונים (המחוברת לטלוויזיה).</p></div>;
   if (!c) return <div className="g-ed"><p>טוען…</p>{msg && <p>{msg}</p>}</div>;
 
-  const Ph = ({ path, url, label = 'תמונה' }) => (
+  const Ph = (path, url, label = 'תמונה', accept = 'image/*', kind) => (
     <label className={'ph' + (busy[path] ? ' busy' : '')}>
       {url ? <img src={url} alt="" /> : <span>＋ {label}</span>}
-      <input type="file" accept="image/*" onChange={(e) => photo(path, e.target.files?.[0])} />
+      <input type="file" accept={accept} onChange={(e) => up(path, e.target.files?.[0], kind)} />
     </label>
-  );
-  const Moments = ({ k, title, hint }) => (
-    <>
-      <h2>{title}</h2><p className="hint">{hint}</p>
-      {c[k].map((it, i) => (
-        <div key={i} className="item">
-          <Ph path={`${k}.${i}.photo`} url={it.photo} />
-          <div className="fields">
-            <input value={it.title} placeholder="כותרת קצרה" onChange={(e) => set(`${k}.${i}.title`, e.target.value)} />
-            <input value={it.text} placeholder="שורה אחת (לא חובה)" onChange={(e) => set(`${k}.${i}.text`, e.target.value)} />
-          </div>
-        </div>
-      ))}
-    </>
   );
 
   return (
     <div className="g-ed">
       <h1>🎲 סולמות וחבלים · עריכה</h1>
-      <p className="hint">כל מה שתעלה כאן מופיע בטלוויזיה. תמונות נשמרות מיד, טקסטים — בלחיצה על "שמירה". בלי תמונה מופיע ציור במקומה.</p>
+      <p className="hint">כל מה שתעלה כאן מופיע בטלוויזיה. תמונות וסרטונים נשמרים מיד, טקסטים — בלחיצה על "שמירה". מה שלא תמלא — יש לו ברירת מחדל יפה.</p>
       <div className="row2">
         <button className="btn primary" onClick={openTv}>📺 לפתוח בטלוויזיה</button>
-        <a className="btn" href={`/game?k=${kid}`} target="_blank" rel="noreferrer">👀 תצוגה כאן</a>
+        <a className="btn" href="/game" target="_blank" rel="noreferrer">👀 תצוגה כאן</a>
         <button className="btn" onClick={reset}>🔄 משחק חדש</button>
       </div>
 
-      <h2>1. השמות והתמונות לשיחה</h2>
-      <p className="hint">בהתחלה מופיעה שיחה נכנסת ממנה (17.12.2023), ובסוף שיחה ממך.</p>
+      <h2>1. שמות ותמונות לשיחה הנכנסת</h2>
+      <p className="hint">בהתחלה מצלצלת שיחה ממנה (17.12.2023) ואתה עונה. בסוף מצלצלת שיחה ממך והיא עונה.</p>
       {[0, 1].map((p) => (
         <div key={p} className="item">
-          <Ph path={`photos.${p}`} url={c.photos[p]} label={p ? 'תמונה שלך' : 'תמונה שלה'} />
+          {Ph(`photos.${p}`, c.photos[p], p ? 'תמונה שלך' : 'תמונה שלה')}
           <div className="fields"><input value={c.names[p]} onChange={(e) => set(`names.${p}`, e.target.value)} /></div>
         </div>
       ))}
 
-      <h2>2. פולארואידים ליד הלוח</h2>
-      <p className="hint">6 תמונות יפות שלכם, ריבועיות זה הכי טוב.</p>
-      <div className="grid6">{c.polaroids.map((u, i) => <Ph key={i} path={`polaroids.${i}`} url={u} />)}</div>
-
-      {Moments({ k: 'ladders', title: '3. סולמות — רגעים יפים 🪜', hint: 'מהראשון (משבצת 4) עד האחרון (74). כדאי לפי הסדר של הזמן.' })}
-      {Moments({ k: 'snakes', title: '4. נחשים — פדיחות מצחיקות 🐍', hint: 'רגעים מצחיקים שמחזירים אחורה. בלי תמונה — יופיע ציור.' })}
-
-      <h2>5. כרטיסים סודיים 💌</h2>
-      <p className="hint">מופיעים רק בטלפון של מי שנחת על המעטפה. אפשר גם כרטיס שמקדם או מחליף מקומות.</p>
-      {c.secrets.map((s, i) => (
-        <div key={i} className="item" style={{ gridTemplateColumns: '1fr' }}>
-          <textarea value={s.text} style={{ minHeight: 60 }} onChange={(e) => set(`secrets.${i}.text`, e.target.value)} />
-          <div className="row2">
-            <select value={s.kind} onChange={(e) => set(`secrets.${i}.kind`, e.target.value)} style={{ flex: 2 }}>
-              <option value="msg">רק הודעה</option><option value="fwd">הודעה + קדימה</option><option value="swap">החלפת מקומות</option>
-            </select>
-            {s.kind === 'fwd' && <input type="number" min="1" max="10" value={s.n || 2} style={{ flex: 1 }} onChange={(e) => set(`secrets.${i}.n`, Number(e.target.value))} />}
-            <button className="btn" onClick={() => set('secrets', c.secrets.filter((_, j) => j !== i))}>🗑</button>
+      <h2>2. 6 תחנות בדרך ⭐</h2>
+      <p className="hint">כשמישהו מגיע לכוכב, המשחק עוצר ומראה את הרגע על המסך הגדול. אפשר תמונה <b>או</b> סרטון קצר (עד דקה, הכי טוב מוואטסאפ). לפי סדר הזמן.</p>
+      {c.stops.map((it, i) => (
+        <div key={i} className="item">
+          <label className={'ph' + (busy[`stops.${i}.media`] ? ' busy' : '')}>
+            {it.video ? <video src={it.video} muted playsInline style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : it.photo ? <img src={it.photo} alt="" /> : <span>＋ תמונה<br />או סרטון</span>}
+            <input type="file" accept="image/*,video/*" onChange={(e) => up(`stops.${i}.media`, e.target.files?.[0], 'media')} />
+          </label>
+          <div className="fields">
+            <input value={it.title} placeholder="כותרת קצרה" onChange={(e) => set(`stops.${i}.title`, e.target.value)} />
+            <textarea value={it.text} placeholder="שורה-שתיים (לא חובה)" style={{ minHeight: 56 }} onChange={(e) => set(`stops.${i}.text`, e.target.value)} />
+            {it.video && <button className="btn" onClick={() => set(`stops.${i}.video`, '', true)}>להסיר את הסרטון</button>}
           </div>
         </div>
       ))}
-      <button className="btn" onClick={() => set('secrets', [...c.secrets, { text: '', kind: 'msg', n: 0 }])}>＋ כרטיס</button>
 
-      <h2>6. פרסים למנצח 🏆</h2>
-      {c.prizes.map((p, i) => (
-        <div key={i} className="row2" style={{ marginBottom: 8 }}>
-          <input value={p} style={{ flex: 4 }} onChange={(e) => set(`prizes.${i}`, e.target.value)} />
-          <button className="btn" onClick={() => set('prizes', c.prizes.filter((_, j) => j !== i))}>🗑</button>
+      <h2>3. פתק ההפתעה — השובר 💌</h2>
+      <p className="hint">מופיע באמצע המשחק (משבצת 47, המתנה האדומה). אודיה פותחת אותו בטלפון ואז הוא מופיע גדול בטלוויזיה.</p>
+      <Voucher g={c.gift} names={c.names} />
+      <div className="item" style={{ marginTop: 10 }}>
+        {Ph('gift.logo', c.gift.logo, 'לוגו')}
+        <div className="fields">
+          <input value={c.gift.salon} placeholder="שם המספרה" onChange={(e) => set('gift.salon', e.target.value)} />
+          <input value={c.gift.title} placeholder="כותרת" onChange={(e) => set('gift.title', e.target.value)} />
+          <input value={c.gift.service} placeholder="מה כולל" onChange={(e) => set('gift.service', e.target.value)} />
+          <input value={c.gift.details} placeholder="פרטים (תאריך, שעה, טלפון)" onChange={(e) => set('gift.details', e.target.value)} />
+          <input value={c.gift.valid} placeholder="בתוקף עד" onChange={(e) => set('gift.valid', e.target.value)} />
+          <input value={c.gift.note} placeholder="משפט קטן" onChange={(e) => set('gift.note', e.target.value)} />
         </div>
-      ))}
-      <button className="btn" onClick={() => set('prizes', [...c.prizes, ''])}>＋ פרס</button>
+      </div>
 
-      <h2>7. הסוף 🎁</h2>
+      <h2>4. הסוף 🎁</h2>
       <p className="hint">אחרי שאודיה עונה לשיחה ממך: המשפט הגדול, ההקלטה שלך מתנגנת, ובסוף מופיע הרמז למתנה.</p>
       <label className="f">המשפט הגדול</label>
       <input value={c.finalTitle} onChange={(e) => set('finalTitle', e.target.value)} />
@@ -166,12 +159,48 @@ export default function GameEdit() {
       <textarea value={c.finalText} onChange={(e) => set('finalText', e.target.value)} />
       <label className="f">ההקלטה שלך</label>
       <div className="row2">
-        <button className={'btn' + (rec ? ' rec' : '')} onClick={record} disabled={busy.audio}>{rec ? '⏹ לעצור ולשמור' : '🎙️ להקליט עכשיו'}</button>
+        <button className={'btn' + (rec ? ' rec' : '')} onClick={record} disabled={!!busy.audio}>{rec ? '⏹ לעצור ולשמור' : '🎙️ להקליט עכשיו'}</button>
         <label className="btn" style={{ position: 'relative' }}>📎 לבחור קובץ<input type="file" accept="audio/*,.m4a,.mp3,.ogg,.opus,.wav" style={{ position: 'absolute', inset: 0, opacity: 0 }} onChange={(e) => e.target.files?.[0] && audioUpload(e.target.files[0], e.target.files[0].type || 'audio/mp4')} /></label>
       </div>
       {busy.audio ? <p className="hint">מעלה…</p> : c.audio && <audio controls src={c.audio} />}
       <label className="f">הרמז למתנה</label>
       <input value={c.hint} placeholder="למשל: תסתכלי בארון בכניסה, במדף העליון" onChange={(e) => set('hint', e.target.value)} />
+
+      <h2>5. סרטון פתיחה (לא חובה) 🎬</h2>
+      <p className="hint">אחרי שאתה עונה לשיחה יש פתיחה מונפשת עם התמונות של התחנות. אם תעלה כאן סרטון — הוא יתנגן קודם.</p>
+      <div className="item">
+        <label className={'ph' + (busy.introVideo ? ' busy' : '')}>
+          {c.introVideo ? <video src={c.introVideo} muted playsInline style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <span>＋ סרטון</span>}
+          <input type="file" accept="video/*" onChange={(e) => up('introVideo', e.target.files?.[0], 'video')} />
+        </label>
+        <div className="fields">{c.introVideo && <button className="btn" onClick={() => set('introVideo', '', true)}>להסיר</button>}</div>
+      </div>
+
+      <details style={{ marginTop: 24 }}>
+        <summary style={{ fontWeight: 700, fontSize: 17 }}>6. כרטיסים סודיים ופרסים (כבר מוכנים, אפשר לשנות)</summary>
+        <h2>כרטיסים סודיים 💌</h2>
+        {c.secrets.map((s, i) => (
+          <div key={i} className="item" style={{ gridTemplateColumns: '1fr' }}>
+            <textarea value={s.text} style={{ minHeight: 60 }} onChange={(e) => set(`secrets.${i}.text`, e.target.value)} />
+            <div className="row2">
+              <select value={s.kind} onChange={(e) => set(`secrets.${i}.kind`, e.target.value)} style={{ flex: 2 }}>
+                <option value="msg">רק הודעה</option><option value="fwd">הודעה + קדימה</option><option value="swap">החלפת מקומות</option>
+              </select>
+              {s.kind === 'fwd' && <input type="number" min="1" max="10" value={s.n || 2} style={{ flex: 1 }} onChange={(e) => set(`secrets.${i}.n`, Number(e.target.value))} />}
+              <button className="btn" onClick={() => set('secrets', c.secrets.filter((_, j) => j !== i))}>🗑</button>
+            </div>
+          </div>
+        ))}
+        <button className="btn" onClick={() => set('secrets', [...c.secrets, { text: '', kind: 'msg', n: 0 }])}>＋ כרטיס</button>
+        <h2>פרסים למנצח 🏆</h2>
+        {c.prizes.map((p, i) => (
+          <div key={i} className="row2" style={{ marginBottom: 8 }}>
+            <input value={p} style={{ flex: 4 }} onChange={(e) => set(`prizes.${i}`, e.target.value)} />
+            <button className="btn" onClick={() => set('prizes', c.prizes.filter((_, j) => j !== i))}>🗑</button>
+          </div>
+        ))}
+        <button className="btn" onClick={() => set('prizes', [...c.prizes, ''])}>＋ פרס</button>
+      </details>
 
       <div className="bar">
         <button className="btn primary" onClick={() => save()} disabled={!dirty}>{dirty ? '💾 שמירה' : '✓ שמור'}</button>

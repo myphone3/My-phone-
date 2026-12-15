@@ -9,26 +9,25 @@ export const SECRET_SQ = [8, 22, 37, 58, 71, 85];
 export const DUEL_SQ = [18, 77];
 export const COLORS = ['#ff4f7b', '#2f7df6'];
 
+// המשחק לא תלוי באפליקציית המתכונים: "מטבח" קבוע שנוצר במיוחד למשחק
+export const GAME_ID = '88f7a9dd-c57b-4a0f-bd3e-effaede8af17';
+// תחנות: כשמישהו מגיע/עובר את המשבצת — המשחק עוצר לזיכרון (תמונה/סרטון). 'gift' = פתק הפתעה
+export const STOPS = [{ sq: 11, i: 0 }, { sq: 24, i: 1 }, { sq: 38, i: 2 }, { sq: 47, gift: true }, { sq: 52, i: 3 }, { sq: 68, i: 4 }, { sq: 83, i: 5 }];
+export const stopKey = (s) => (s.gift ? 'gift' : 's' + s.i);
+
 export const DEFAULTS = {
   names: ['אודיה ❤️', 'דניאל'],
   photos: ['', ''], // [שלה, שלי] — לעיגול בשיחה הנכנסת
-  polaroids: ['', '', '', '', '', ''],
-  ladders: [
-    { title: 'הדייט הראשון', text: '', photo: '' },
-    { title: 'הטיול לצפון', text: '', photo: '' },
-    { title: 'יום ההולדת המפתיע', text: '', photo: '' },
-    { title: 'ההצעה', text: '', photo: '' },
-    { title: 'הדירה שלנו', text: '', photo: '' },
-    { title: 'החופשה', text: '', photo: '' },
+  introVideo: '',
+  stops: [
+    { title: 'השיחה הראשונה', text: '', photo: '', video: '' },
+    { title: 'הדייט הראשון', text: '', photo: '', video: '' },
+    { title: 'הרגע שידעתי', text: '', photo: '', video: '' },
+    { title: 'החתונה', text: '', photo: '', video: '' },
+    { title: 'הבית שלנו', text: '', photo: '', video: '' },
+    { title: 'והיום', text: '', photo: '', video: '' },
   ],
-  snakes: [
-    { title: 'הפדיחה הגדולה', text: '', photo: '' },
-    { title: 'הלכנו לאיבוד', text: '', photo: '' },
-    { title: 'הריב על השלט', text: '', photo: '' },
-    { title: 'העוגה שנשרפה', text: '', photo: '' },
-    { title: 'הפנצ׳ר בדרך', text: '', photo: '' },
-    { title: 'שכחתי משהו חשוב…', text: '', photo: '' },
-  ],
+  gift: { salon: 'המספרה בהרב קוק', logo: '', title: 'שובר מתנה', service: 'החלקה · גוונים · טיפוח', details: '', valid: '', note: 'כי מגיע לך להרגיש מלכה' },
   secrets: [
     { text: 'דקה אחרי שניתקנו בשיחה הראשונה כבר רציתי להתקשר שוב.', kind: 'msg', n: 0 },
     { text: 'נגעת לי בלב. מתקדמים 3 משבצות!', kind: 'fwd', n: 3 },
@@ -51,9 +50,8 @@ export function merge(c) {
     ...DEFAULTS, ...c,
     names: fill(c.names, DEFAULTS.names).map((n, i) => n || DEFAULTS.names[i]),
     photos: fill(c.photos, DEFAULTS.photos),
-    polaroids: fill(c.polaroids, DEFAULTS.polaroids),
-    ladders: fill(c.ladders, DEFAULTS.ladders),
-    snakes: fill(c.snakes, DEFAULTS.snakes),
+    stops: fill(c.stops, DEFAULTS.stops),
+    gift: { ...DEFAULTS.gift, ...(c.gift || {}) },
     secrets: (c.secrets?.length ? c.secrets : DEFAULTS.secrets).filter((s) => s.text || s.kind !== 'msg'),
     prizes: (c.prizes?.length ? c.prizes : DEFAULTS.prizes).filter(Boolean),
   };
@@ -97,6 +95,10 @@ export function boardSvg() {
     const [x, y] = xy(i), r = Math.floor((i - 1) / 10), col = (i + r) % 5;
     s += `<rect x="${x - 50}" y="${y - 50}" width="100" height="100" fill="${SQ[col]}"/><text x="${x - 42}" y="${y - 26}" font-weight="800" font-size="24" fill="${col === 4 || col === 1 ? '#333' : '#fff'}" direction="ltr">${i}</text>`;
     if (SECRET_SQ.includes(i)) s += `<g transform="translate(${x - 20} ${y - 6})"><rect width="40" height="28" rx="3" fill="#fff" stroke="#c0392b" stroke-width="3"/><path d="M0 2l20 14 20-14" fill="none" stroke="#c0392b" stroke-width="3"/></g>`;
+    const stp = STOPS.find((x) => x.sq === i);
+    if (stp) s += stp.gift
+      ? `<g transform="translate(${x - 22} ${y - 14})"><rect y="12" width="44" height="30" rx="3" fill="#e63946" stroke="#7a0f1a" stroke-width="3"/><rect x="18" y="12" width="8" height="30" fill="#ffd23f"/><rect x="-3" y="4" width="50" height="10" rx="2" fill="#c62f3b" stroke="#7a0f1a" stroke-width="3"/><path d="M22 4c-8-12-20-4-10 0M22 4c8-12 20-4 10 0" fill="none" stroke="#ffd23f" stroke-width="4"/></g>`
+      : `<path transform="translate(${x - 20} ${y - 18})" d="M20 0l6 13 14 2-10 10 2 14-12-7-12 7 2-14L0 15l14-2z" fill="#ffd23f" stroke="#a07800" stroke-width="2.5"/>`;
     if (DUEL_SQ.includes(i)) s += `<path transform="translate(${x - 14} ${y - 18})" d="M17 0L0 24h11l-3 18 18-26H15z" fill="#111"/>`;
   }
   const [ex, ey] = xy(N);

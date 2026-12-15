@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { COLORS } from '@/lib/game/data';
 import Call from './Call';
+import Voucher from './Voucher';
 
 export default function GamePhone() {
   const [room, setRoom] = useState('');
@@ -129,6 +130,13 @@ export default function GamePhone() {
     </> : <p style={{ fontSize: 20 }}>מסתכלים על הטלוויזיה ❤️</p>}
     <button className="g-btn gh" style={{ marginTop: 20 }} onClick={() => send('again')}>לשחק שוב</button>
   </>;
+  else if (ph === 'intro') m = <><p style={{ fontSize: 20 }}>📺 תסתכלו על הטלוויזיה…</p>{w === 1 && <button className="g-btn gh" onClick={() => send('skip')}>דלג על הפתיחה</button>}</>;
+  else if (ph === 'stop' && st.stop?.gift) m = w === 0
+    ? (!st.giftOpen
+      ? <><div className="g-env" style={{ fontSize: 120 }}>💌</div><h2 style={{ margin: 0 }}>פתק הפתעה בשבילך!</h2><button className="g-btn" style={{ background: col, minHeight: 64 }} onClick={() => send('giftopen')}>לפתוח את הפתק ❤️</button></>
+      : <><Voucher g={st.gift || {}} names={names} /><p className="note">אפשר לצלם מסך ולשמור 📸</p><button className="g-btn" style={{ background: col }} onClick={() => send('cont')}>תודה! ממשיכים ▶</button></>)
+    : (!st.giftOpen ? <p className="note" style={{ fontSize: 18 }}>💌 {names[0]} פותחת פתק הפתעה…</p> : <button className="g-btn" style={{ background: col }} onClick={() => send('cont')}>ממשיכים ▶</button>);
+  else if (ph === 'stop') m = <><p style={{ fontSize: 20 }}>⭐ תחנה בדרך — תסתכלו על הטלוויזיה</p><button className="g-btn" style={{ background: col }} onClick={() => send('cont')}>ממשיכים לשחק ▶</button></>;
   else if (ph === 'roll') m = <p className="note" style={{ fontSize: 18 }}>התור של {names[st.turn]}</p>;
   else m = <p className="note" style={{ fontSize: 18 }}>מסתכלים על הטלוויזיה 👀</p>;
 
