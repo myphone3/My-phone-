@@ -71,6 +71,7 @@ export default function TvApp() {
     if (ev === 'musicCmd') musicCmd.current(payload?.cmd, payload?.arg);
     if (ev === 'musicInfo') setRemoteInfo(payload);
     if (ev === 'notice') {
+      if (payload?.go === 'game') { location.href = '/game'; return; }
       if (payload?.chef) { setChef(payload.chef); poke(); }
       else if (payload?.text) say(payload.text);
     }
