@@ -69,24 +69,24 @@ export default function GameEdit() {
     } catch (e) { say('ההעלאה נכשלה: ' + e.message); }
     setBusy((b) => ({ ...b, [path]: 0 }));
   };
-  const audioUpload = async (blob, type) => {
-    setBusy((b) => ({ ...b, audio: 1 }));
+  const audioUpload = async (blob, type, path = 'audio') => {
+    setBusy((b) => ({ ...b, [path]: 1 }));
     try {
       const t = (type || 'audio/mp4').split(';')[0];
       const ext = t.includes('mpeg') ? 'mp3' : t.includes('ogg') || t.includes('opus') ? 'ogg' : t.includes('webm') ? 'webm' : t.includes('wav') ? 'wav' : 'm4a';
       const url = await uploadFile(KID, blob, ext, t === 'audio/x-m4a' || t === 'audio/m4a' ? 'audio/mp4' : t);
-      set('audio', url, true);
+      set(path, url, true);
     } catch (e) { say('ההעלאה נכשלה: ' + e.message); }
-    setBusy((b) => ({ ...b, audio: 0 }));
+    setBusy((b) => ({ ...b, [path]: 0 }));
   };
-  const record = async () => {
+  const record = async (path = 'audio') => {
     if (rec) { rec.stop(); return; }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const mr = new MediaRecorder(stream); const parts = [];
       mr.ondataavailable = (e) => parts.push(e.data);
-      mr.onstop = () => { stream.getTracks().forEach((t) => t.stop()); setRec(null); audioUpload(new Blob(parts, { type: mr.mimeType }), mr.mimeType); };
-      mr.start(); setRec(mr);
+      mr.onstop = () => { stream.getTracks().forEach((t) => t.stop()); setRec(null); audioUpload(new Blob(parts, { type: mr.mimeType }), mr.mimeType, path); };
+      mr.start(); mr.path = path; setRec(mr);
     } catch { say('אין גישה למיקרופון'); }
   };
   const openTv = async () => { if (dirty) await save(); await broadcast('rc-game-open', 'go', {}); say('📺 נשלח לטלוויזיה'); };
@@ -112,13 +112,22 @@ export default function GameEdit() {
       </div>
 
       <h2>1. שמות ותמונות לשיחה הנכנסת</h2>
-      <p className="hint">בהתחלה מצלצלת שיחה ממנה (17.12.2023) ואתה עונה. בסוף מצלצלת שיחה ממך והיא עונה.</p>
+      <p className="hint">התמונה שלך מופיעה בשיחות שמצלצלות לה (בהתחלה ובסוף).</p>
       {[0, 1].map((p) => (
         <div key={p} className="item">
           {Ph(`photos.${p}`, c.photos[p], p ? 'תמונה שלך' : 'תמונה שלה')}
           <div className="fields"><input value={c.names[p]} onChange={(e) => set(`names.${p}`, e.target.value)} /></div>
         </div>
       ))}
+
+      <h3 style={{ margin: '18px 0 4px' }}>📞 ההזמנה למשחק</h3>
+      <p className="hint">כשאודיה סורקת את הקוד — הטלפון שלה מצלצל ("{c.names[1]}" מתקשר). כשהיא עונה מופיע מסך "בשיחה" עם ההזמנה, ואם הקלטת — היא שומעת אותך.</p>
+      <textarea value={c.inviteText} style={{ minHeight: 60 }} onChange={(e) => set('inviteText', e.target.value)} />
+      <div className="row2" style={{ marginTop: 8 }}>
+        <button className={'btn' + (rec?.path === 'inviteAudio' ? ' rec' : '')} onClick={() => record('inviteAudio')} disabled={!!busy.inviteAudio || (rec && rec.path !== 'inviteAudio')}>{rec?.path === 'inviteAudio' ? '⏹ לעצור ולשמור' : '🎙️ להקליט הזמנה'}</button>
+        <label className="btn" style={{ position: 'relative' }}>📎 קובץ<input type="file" accept="audio/*,.m4a,.mp3,.ogg,.opus,.wav" style={{ position: 'absolute', inset: 0, opacity: 0 }} onChange={(e) => e.target.files?.[0] && audioUpload(e.target.files[0], e.target.files[0].type || 'audio/mp4', 'inviteAudio')} /></label>
+      </div>
+      {busy.inviteAudio ? <p className="hint">מעלה…</p> : c.inviteAudio && <audio controls src={c.inviteAudio} />}
 
       <h2>2. 6 תחנות בדרך ⭐</h2>
       <p className="hint">כשמישהו מגיע לכוכב, המשחק עוצר ומראה את הרגע על המסך הגדול. אפשר תמונה <b>או</b> סרטון קצר (עד דקה, הכי טוב מוואטסאפ). לפי סדר הזמן.</p>
@@ -159,7 +168,7 @@ export default function GameEdit() {
       <textarea value={c.finalText} onChange={(e) => set('finalText', e.target.value)} />
       <label className="f">ההקלטה שלך</label>
       <div className="row2">
-        <button className={'btn' + (rec ? ' rec' : '')} onClick={record} disabled={!!busy.audio}>{rec ? '⏹ לעצור ולשמור' : '🎙️ להקליט עכשיו'}</button>
+        <button className={'btn' + (rec?.path === 'audio' ? ' rec' : '')} onClick={() => record('audio')} disabled={!!busy.audio || (rec && rec.path !== 'audio')}>{rec?.path === 'audio' ? '⏹ לעצור ולשמור' : '🎙️ להקליט עכשיו'}</button>
         <label className="btn" style={{ position: 'relative' }}>📎 לבחור קובץ<input type="file" accept="audio/*,.m4a,.mp3,.ogg,.opus,.wav" style={{ position: 'absolute', inset: 0, opacity: 0 }} onChange={(e) => e.target.files?.[0] && audioUpload(e.target.files[0], e.target.files[0].type || 'audio/mp4')} /></label>
       </div>
       {busy.audio ? <p className="hint">מעלה…</p> : c.audio && <audio controls src={c.audio} />}

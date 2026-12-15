@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { COLORS } from '@/lib/game/data';
-import Call from './Call';
+import Call, { InCall } from './Call';
+import { unlockRing, ring } from '@/lib/game/ringtone';
 import Voucher from './Voucher';
 
 export default function GamePhone() {
@@ -14,7 +15,7 @@ export default function GamePhone() {
   const [online, setOnline] = useState(false);
   const [gen, setGen] = useState(0);
   const [tick, setTick] = useState(0);
-  const ch = useRef(null), S = useRef(null), duelT0 = useRef({ id: 0, t: 0 }), lastShake = useRef(0), stopped = useRef({});
+  const callAt = useRef(0), inv = useRef(null), ch = useRef(null), S = useRef(null), duelT0 = useRef({ id: 0, t: 0 }), lastShake = useRef(0), stopped = useRef({});
 
   useEffect(() => {
     const p = new URLSearchParams(location.search);
@@ -76,7 +77,17 @@ export default function GamePhone() {
     return () => cancelAnimationFrame(raf);
   }, [st?.phase]);
 
+  // הטלפון של אודיה מצלצל בשיחות
+  const ph0 = st?.phase;
+  useEffect(() => {
+    if (!ready) return;
+    ring(w === 0 && (ph0 === 'call' || ph0 === 'ending'));
+    if (ph0 === 'invite' && !callAt.current) callAt.current = Date.now();
+    if (ph0 !== 'invite') callAt.current = 0;
+  }, [ph0, ready, w]);
+  useEffect(() => () => ring(false), []);
   const join = async () => {
+    unlockRing();
     try { if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) await DeviceMotionEvent.requestPermission(); } catch {}
     setReady(true);
   };
@@ -96,12 +107,22 @@ export default function GamePhone() {
   );
 
   const ph = st?.phase;
-  if (ph === 'call' && w === 1) return <div className="g-ph" style={{ padding: 0 }}><Call phone name={names[0]} date="17 בדצמבר 2023" photo={st.photos?.[0]} onAccept={() => send('answer')} /></div>;
-  if (ph === 'ending' && w === 0) return <div className="g-ph" style={{ padding: 0 }}><Call phone name={names[1]} date="17 בדצמבר 2026" photo={st.photos?.[1]} onAccept={() => send('final')} /></div>;
-
+  const answer = (a) => {
+    ring(false);
+    if (a === 'answer' && st.inviteAudio) { try { inv.current = new Audio(st.inviteAudio); inv.current.play().catch(() => {}); } catch {} }
+    send(a);
+  };
+  if ((ph === 'call' || ph === 'ending') && w === 0) return <div className="g-ph call"><Call phone name={names[1]} photo={st.photos?.[1]} onAccept={() => answer(ph === 'call' ? 'answer' : 'final')} /></div>;
+  if (ph === 'call' && w === 1) return <div className="g-ph call"><InCall phone name={names[0]} photo={st.photos?.[0]} status="מחייג…"><p style={{ opacity: .8 }}>מחכים שהיא תענה 🤫</p></InCall></div>;
+  if (ph === 'invite') return (
+    <div className="g-ph call"><InCall phone name={w ? names[0] : names[1]} photo={st.photos?.[w ? 0 : 1]} since={callAt.current || Date.now()}>
+      <div className="g-invite" style={{ whiteSpace: 'pre-line' }}><b>הוזמנת למשחק! 🎲</b>{st.inviteText}</div>
+      <button className="g-btn" style={{ background: '#34c759' }} onClick={() => { inv.current?.pause(); send('start'); }}>יאללה, משחקים!</button>
+    </InCall></div>
+  );
   let m;
   if (!st || !online) m = <p className="note">מתחברים לטלוויזיה…</p>;
-  else if (ph === 'lobby') m = <><div style={{ fontSize: 48 }}>✓</div><p>מחובר/ת! מחכים לשחקן השני…</p></>;
+  else if (ph === 'lobby') m = w === 0 ? <><div style={{ fontSize: 56 }}>🎁</div><p style={{ fontSize: 20 }}>משהו מחכה לך…</p><p className="note">תשאירי את הטלפון פתוח ולידך</p></> : <><div style={{ fontSize: 48 }}>✓</div><p>מחובר! כשאודיה תסרוק — הטלפון שלה יצלצל</p></>;
   else if (ph === 'roll' && st.turn === w) m = <>
     <button className="g-btn roll" style={{ background: col }} onClick={() => send('roll')}>
       <svg viewBox="0 0 30 30"><rect width="30" height="30" rx="6" fill="#fff" /><circle cx="8" cy="8" r="2.7" fill="#111" /><circle cx="15" cy="15" r="2.7" fill="#111" /><circle cx="22" cy="22" r="2.7" fill="#111" /></svg>

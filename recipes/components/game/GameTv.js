@@ -7,7 +7,7 @@ import { read, write } from '@/lib/local';
 import { useKeepAwake } from '@/lib/awake';
 import { N, LADDERS, SNAKES, SECRET_SQ, DUEL_SQ, STOPS, stopKey, COLORS, GAME_ID, merge, loadGame, roomOf, xy, boardSvg } from '@/lib/game/data';
 import * as sfx from '@/lib/game/sfx';
-import Call, { Pic } from './Call';
+import Call, { Pic, InCall } from './Call';
 import Voucher from './Voucher';
 import Intro from './Intro';
 
@@ -60,7 +60,7 @@ export default function GameTv() {
     Promise.all([0, 1].map((w) => QRCode.toDataURL(base + w, { margin: 1, width: 420 }))).then(setQr).catch(() => {});
   }, []);
 
-  const send = () => ch.current?.send({ type: 'broadcast', event: 'state', payload: { ...S.current, names: C.current.names, prizes: C.current.prizes, photos: C.current.photos, gift: C.current.gift } });
+  const send = () => ch.current?.send({ type: 'broadcast', event: 'state', payload: { ...S.current, names: C.current.names, prizes: C.current.prizes, photos: C.current.photos, gift: C.current.gift, inviteText: C.current.inviteText, inviteAudio: C.current.inviteAudio } });
   const commit = (patch, quiet) => {
     S.current = { ...S.current, ...patch };
     setSt(S.current);
@@ -88,7 +88,7 @@ export default function GameTv() {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (st.phase === 'call' || st.phase === 'ending') sfx.ringStart(); else sfx.ringStop();
+    sfx.ringStop(); // הצלצול עכשיו בטלפון של אודיה
     return () => sfx.ringStop();
   }, [st.phase]);
 
@@ -173,7 +173,8 @@ export default function GameTv() {
   act.current = async ({ a, w, t, i }) => {
     const s = S.current;
     if (a === 'reset') { audio.current?.pause(); setOv(null); setHint(false); busy.current = false; commit({ ...START, phase: joined[0] && joined[1] ? 'call' : 'lobby' }); setStatus(''); return; }
-    if (a === 'answer' && s.phase === 'call' && w === 1) commit({ ...START, phase: 'intro' });
+    if (a === 'answer' && s.phase === 'call' && w === 0) commit({ ...START, phase: 'invite' });
+    if (a === 'start' && s.phase === 'invite') commit({ phase: 'intro' });
     if (a === 'skip' && s.phase === 'intro') introDone();
     if (a === 'roll' && s.phase === 'roll' && w === s.turn && !busy.current) {
       busy.current = true;
@@ -303,8 +304,9 @@ export default function GameTv() {
       </div>
     </div></div>
   );
-  else if (st.phase === 'call') layer = <div className="g-ov"><Call name={c.names[0]} date="17 בדצמבר 2023" photo={c.photos[0]} /></div>;
-  else if (st.phase === 'ending') layer = <div className="g-ov"><Call name={c.names[1]} date="17 בדצמבר 2026" photo={c.photos[1]} /></div>;
+  else if (st.phase === 'call') layer = <div className="g-ov"><div><Call name={c.names[1]} photo={c.photos[1]} /></div></div>;
+  else if (st.phase === 'invite') layer = <div className="g-ov"><InCall name={c.names[1]} photo={c.photos[1]} since={Date.now()} status="בשיחה"><div className="g-invite" style={{ fontSize: '2.4vh' }}><b style={{ fontSize: '3.4vh' }}>הוזמנת למשחק! 🎲</b>{c.inviteText}</div></InCall></div>;
+  else if (st.phase === 'ending') layer = <div className="g-ov"><div><Call name={c.names[1]} photo={c.photos[1]} /></div></div>;
   else if (st.phase === 'final') layer = (
     <div className="g-ov g-final"><div style={{ maxWidth: '80vw' }}>
       {c.photos[1] && <img className="av" src={c.photos[1]} alt="" />}

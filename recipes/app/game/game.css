@@ -140,3 +140,30 @@
 .g-vch .svc { font-size: 3.6cqi; font-weight: 700; color: #fff; }
 .g-vch .note { font-size: 2.8cqi; font-style: italic; opacity: .85; }
 .g-vch .meta { display: flex; flex-wrap: wrap; gap: .6cqi 2.4cqi; justify-content: center; font-size: 2.1cqi; color: #c9a45c; margin-top: 1cqi; }
+
+/* אייפון — פרטים */
+.g-call { background: linear-gradient(180deg, #4b4f58, #2c2f36 45%, #17181c); padding-top: 14vh; }
+.g-call.ph { padding-top: 84px; }
+.g-call .ava { order: -1; }
+.g-call .nm { font-weight: 400; letter-spacing: .01em; }
+.g-call .opt { width: 84%; margin-bottom: 5vh; opacity: 1; }
+.g-call.ph .opt { margin-bottom: 36px; }
+.g-call .opt .o { display: flex; flex-direction: column; align-items: center; gap: .8vh; font-size: 1.6vh; }
+.g-call.ph .opt .o { gap: 6px; font-size: 13px; }
+.g-call .opt .oi { width: 5vh; height: 5vh; border-radius: 50%; background: #ffffff26; display: grid; place-items: center; }
+.g-call.ph .opt .oi { width: 46px; height: 46px; }
+.g-call .opt .oi svg { width: 55%; }
+.g-call .btns { width: 84%; }
+.g-call.incall { padding-top: 8vh; }
+.g-call.ph.incall { padding-top: 64px; }
+.g-call .inv { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; width: 100%; text-align: center; padding: 2vh 0; }
+.g-call .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.4vh 3vh; width: 84%; margin-bottom: 4vh; }
+.g-call.ph .grid { gap: 18px 22px; margin-bottom: 30px; }
+.g-call .gb { display: flex; flex-direction: column; align-items: center; gap: .8vh; font-size: 1.5vh; }
+.g-call.ph .gb { gap: 6px; font-size: 12px; }
+.g-call .gb .c { width: 7vh; height: 7vh; border-radius: 50%; background: #ffffff2b; display: grid; place-items: center; backdrop-filter: blur(10px); }
+.g-call.ph .gb .c { width: 68px; height: 68px; }
+.g-call .gb svg { width: 42%; }
+.g-invite { background: #ffffff1a; border-radius: 18px; padding: 16px 18px; width: 100%; backdrop-filter: blur(8px); animation: g-in .6s ease; }
+.g-invite b { display: block; font-size: 22px; margin-bottom: 4px; }
+.g-ph.call { padding: 0; }
