@@ -29,7 +29,7 @@ export const DEFAULTS = {
     { title: 'הבית שלנו', text: '', photo: '', video: '' },
     { title: 'והיום', text: '', photo: '', video: '' },
   ],
-  gift: { salon: 'פאות מיכל · מיכל פרץ', logo: '', title: 'שובר מתנה', service: 'החלקה · גוונים · טיפוח', details: '', valid: '', note: 'כי מגיע לך להרגיש מלכה' },
+  gift: { salon: 'פאות מיכל פרץ', addr: 'הרב קוק 8, בני ברק', logo: '', title: 'שובר מתנה', service: 'החלקה · גוונים · טיפוח', details: '', valid: '', note: 'כי מגיע לך להרגיש מלכה' },
   secrets: [
     { text: 'דקה אחרי שניתקנו בשיחה הראשונה כבר רציתי להתקשר שוב.', kind: 'msg', n: 0 },
     { text: 'נגעת לי בלב. מתקדמים 3 משבצות!', kind: 'fwd', n: 3 },

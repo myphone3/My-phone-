@@ -125,21 +125,6 @@
 @keyframes g-shake { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-8deg) scale(1.05); } 40% { transform: rotate(8deg); } 60% { transform: rotate(-4deg); } }
 
 /* שובר */
-.g-vch { position: relative; width: 100%; aspect-ratio: 16/9; border-radius: 3cqi; overflow: hidden; display: grid; grid-template-columns: 32% 1fr; color: #f6e7c1; background: radial-gradient(120% 90% at 0% 0%, #3a2f22, #141110 60%), #141110; box-shadow: 0 2vh 5vh #000a; container-type: inline-size; font-family: Rubik, system-ui, sans-serif; text-align: center; animation: g-in .8s ease; }
-.g-vch.big { width: 120vh; max-width: 90vw; }
-.g-vch .frame { position: absolute; inset: 3cqi; border: .4cqi solid #c9a45c; border-radius: 2cqi; pointer-events: none; }
-.g-vch .frame::after { content: ''; position: absolute; inset: 1cqi; border: .15cqi solid #c9a45c88; border-radius: 1.5cqi; }
-.g-vch .side { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2cqi; border-inline-end: .2cqi dashed #c9a45c88; padding: 6cqi 3cqi; }
-.g-vch .logo { width: 17cqi; height: 17cqi; border-radius: 50%; background: #f6e7c1; display: grid; place-items: center; overflow: hidden; box-shadow: 0 0 0 .5cqi #c9a45c; }
-.g-vch .logo img { width: 100%; height: 100%; object-fit: contain; }
-.g-vch .logo span { font-size: 9cqi; font-weight: 900; color: #141110; }
-.g-vch .salon { font-size: 2.8cqi; font-weight: 700; letter-spacing: .05em; }
-.g-vch .main { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 6cqi 5cqi; gap: 1.6cqi; }
-.g-vch .kicker { font-size: 2.6cqi; color: #c9a45c; }
-.g-vch .ttl { font-size: 8.5cqi; font-weight: 900; line-height: 1; background: linear-gradient(180deg, #fff3d0, #d8b064 55%, #a67c2e); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.g-vch .svc { font-size: 3.6cqi; font-weight: 700; color: #fff; }
-.g-vch .note { font-size: 2.8cqi; font-style: italic; opacity: .85; }
-.g-vch .meta { display: flex; flex-wrap: wrap; gap: .6cqi 2.4cqi; justify-content: center; font-size: 2.1cqi; color: #c9a45c; margin-top: 1cqi; }
 
 /* אייפון — פרטים */
 .g-call { background: linear-gradient(180deg, #4b4f58, #2c2f36 45%, #17181c); padding-top: 14vh; }
@@ -167,5 +152,36 @@
 .g-invite { background: #ffffff1a; border-radius: 18px; padding: 16px 18px; width: 100%; backdrop-filter: blur(8px); animation: g-in .6s ease; }
 .g-invite b { display: block; font-size: 22px; margin-bottom: 4px; }
 .g-ph.call { padding: 0; }
-.g-vch .logo.card { width: 24cqi; height: 24cqi; border-radius: 2cqi; background: #fbf6ea; box-shadow: 0 0 0 .4cqi #c9a45c, 0 1.5cqi 3cqi #0008; transform: rotate(-3deg); }
-.g-vch .logo.card img { object-fit: cover; }
+
+@font-face { font-family: 'Frank'; src: url(/fonts/frank-ruhl-libre-hebrew-500-normal.woff2) format('woff2'); font-weight: 400 600; unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; font-display: swap; }
+@font-face { font-family: 'Frank'; src: url(/fonts/frank-ruhl-libre-hebrew-900-normal.woff2) format('woff2'); font-weight: 700 900; unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; font-display: swap; }
+@font-face { font-family: 'Frank'; src: url(/fonts/frank-ruhl-libre-latin-500-normal.woff2) format('woff2'); font-weight: 400 900; unicode-range: U+0000-00FF, U+2116, U+2013-2014, U+2022; font-display: swap; }
+.g-vch { --ink: #5b463a; --gold: #b48a43; --gold2: #d8b46a; --rose: #c98787; position: relative; width: 100%; border-radius: 2.4cqi; overflow: hidden; container-type: inline-size; color: var(--ink); font-family: 'Frank', 'Times New Roman', serif; text-align: center; box-shadow: 0 .4cqi 0 #e9dcc2, 0 2vh 5vh #0007; animation: g-in .8s ease; display: grid; isolation: isolate; }
+.g-vch { width: 100%; max-width: 520px; margin: 0 auto; aspect-ratio: 1.586; grid-template-columns: 40% auto 1fr; align-items: center; padding: 5cqi 4.5cqi; border-radius: 4cqi; }
+.g-vch.big { width: 120vh; max-width: 90vw; }
+.g-vch .paper { position: absolute; inset: 0; z-index: -1; background: radial-gradient(70% 60% at 85% 15%, #fffdf8, transparent 70%), radial-gradient(80% 70% at 10% 100%, #f5e9d8, transparent 70%), linear-gradient(135deg, #fcf8f0, #f7efe2); }
+.g-vch .paper::after { content: ''; position: absolute; inset: 0; opacity: .35; background-image: repeating-linear-gradient(45deg, #e8d9bf22 0 1px, transparent 1px 6px); }
+.g-vch .frame { position: absolute; inset: 2.6cqi; border: .25cqi solid var(--gold); border-radius: 1.6cqi; pointer-events: none; }
+.g-vch .frame::after { content: ''; position: absolute; inset: .9cqi; border: .12cqi solid #b48a4377; border-radius: 1cqi; }
+.g-vch .cn { position: absolute; width: 8cqi; height: 8cqi; color: var(--gold); pointer-events: none; }
+.g-vch .cn.tl { top: 1.9cqi; left: 1.9cqi; }
+.g-vch .cn.tr { top: 1.9cqi; right: 1.9cqi; transform: scaleX(-1); }
+.g-vch .cn.bl { bottom: 1.9cqi; left: 1.9cqi; transform: scaleY(-1); }
+.g-vch .cn.br { bottom: 1.9cqi; right: 1.9cqi; transform: scale(-1, -1); }
+.g-vch .shine { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 35%, #ffffffaa 48%, transparent 60%); background-size: 260% 100%; animation: g-vch-sh 5s ease-in-out 1s infinite; mix-blend-mode: soft-light; }
+@keyframes g-vch-sh { 0% { background-position: 130% 0; } 45%, 100% { background-position: -130% 0; } }
+.g-vch .brand { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.g-vch .logo { display: block; width: 100%; max-width: 32cqi; max-height: 50cqi; object-fit: contain; filter: drop-shadow(0 .3cqi .4cqi #b48a4333); }
+.g-vch .mono { width: 18cqi; height: 18cqi; border-radius: 50%; border: .3cqi solid var(--gold); display: grid; place-items: center; font-size: 10cqi; font-weight: 900; color: var(--gold); }
+.g-vch .salon { font-size: 3cqi; font-weight: 900; margin-top: 1.5cqi; }
+.g-vch .sep { display: flex; flex-direction: column; align-items: center; gap: 1cqi; color: var(--gold); height: 70%; align-self: center; }
+.g-vch .sep i { flex: 1; width: .15cqi; background: linear-gradient(transparent, var(--gold), transparent); }
+.g-vch .sep b { font-size: 2cqi; font-weight: 400; }
+.g-vch .body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.6cqi; padding-inline: 3cqi 1cqi; }
+.g-vch .eyebrow { font-size: 2cqi; letter-spacing: .55em; color: var(--rose); font-weight: 500; margin-inline-start: .55em; }
+.g-vch .ttl { font-size: 10.5cqi; font-weight: 900; line-height: 1.05; background: linear-gradient(180deg, #e6c47e, #b48a43 50%, #8a6328); -webkit-background-clip: text; background-clip: text; color: transparent; padding: 0 .1em; }
+.g-vch .svc { font-size: 3.5cqi; font-weight: 500; color: var(--ink); letter-spacing: .04em; }
+.g-vch .note { font-size: 3.1cqi; font-style: italic; color: #8a6a5a; margin-top: .6cqi; }
+.g-vch .foot { display: flex; flex-wrap: wrap; justify-content: center; gap: .4cqi 1.4cqi; font-size: 2.15cqi; color: #8d7364; margin-top: 2cqi; font-family: Rubik, sans-serif; }
+.g-vch .foot span + span::before { content: '·'; margin-inline-end: 1.4cqi; color: var(--gold); }
+.g-vch .foot .no { color: var(--gold); letter-spacing: .1em; }
