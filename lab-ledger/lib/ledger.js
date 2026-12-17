@@ -1,5 +1,6 @@
 // כל המסכים של קופת המעבדה. נבנה מהתצוגה המקדימה שאושרה, ורץ בדפדפן בלבד.
 import * as api from './api';
+import { getUser, userName, signIn, signOut, touchAccount } from './account';
 
 const KINDS={
  stock:{icon:"📦",name:"מלאי וחלקים",short:"קונים שוב ושוב",desc:"חלקים שמרכיבים אצל לקוחות (מסכים, סוללות, שקעים) ואביזרים למכירה. נכנסים למלאי, ויורדים ממנו בכל תיקון. זה כסף שחוזר אליך כשהחלק נמכר.",cats:["מסכים","סוללות","שקעים","חלקים אחרים","אביזרים למכירה","מתכלים"]},
@@ -41,7 +42,7 @@ function stock(){ // every "stock" expense becomes a shelf item; repairs and man
   data.tx.filter(t=>t.type==="in").forEach(t=>(t.use||[]).forEach(u=>{const o=it[norm(u.k)];if(o){o.used+=u.qty;o.uses.push(t)}}));
   data.adj.forEach(a=>{const o=it[norm(a.k)];if(o){o.lost+=a.qty;o.adjs.push(a)}});
   return Object.values(it).map(o=>{o.buys.sort((a,b)=>b.date.localeCompare(a.date));o.last=o.buys[0];o.best=o.buys.reduce((a,b)=>unit(b)<unit(a)?b:a);
-    o.left=o.bought-o.used-o.lost;o.avg=o.cost/o.bought;o.value=Math.max(0,o.left)*o.avg;o.min=data.min[o.k]??2;
+    o.left=o.bought-o.used-o.lost;const priced=o.buys.filter(t=>!t.np),pn=priced.reduce((s,t)=>s+(t.qty||1),0);o.avg=pn?o.cost/pn:0;if(priced.length)o.best=priced.reduce((a,b)=>unit(b)<unit(a)?b:a);o.value=Math.max(0,o.left)*o.avg;o.min=data.min[o.k]??2;
     o.state=o.left<=0?"out":o.left<=o.min?"low":"ok";return o}).sort((a,b)=>({out:0,low:1,ok:2}[a.state]-{out:0,low:1,ok:2}[b.state])||a.name.localeCompare(b.name));
 }
 
@@ -59,6 +60,7 @@ function home(){
   const by={};KORDER.forEach(k=>by[k]=sum(outs.filter(t=>t.kind===k)));
   const run=by.stock+by.fixed+by.other, profit=inc-run;
   const pill=profit>=0?`<span class="pill good">▲ ברווח</span>`:`<span class="pill bad">▼ בהפסד</span>`;
+  const noPrice=data.tx.filter(t=>t.np);
   const st=stock(),shelf=st.reduce((s,o)=>s+o.value,0),alerts=st.filter(o=>o.state!=="ok");
   // payback
   const setupAll=sum(data.tx.filter(t=>t.type==="out"&&t.kind==="setup"));
@@ -86,6 +88,9 @@ function home(){
   ${missing.length?`<section class="card alert-warn"><h2>🔁 חסרות הוצאות קבועות החודש</h2>
     ${missing.map(t=>`<div class="split"><span>${esc(t.cat)}</span>${N(t.amount)}</div>`).join("")}
     <button class="primary sm" id="copyFixed">הוסף את כולן כמו בחודש שעבר</button></section>`:""}
+
+  ${noPrice.length?`<section class="card alert-warn"><h2>🔧 הגיעו מהמעבדה, חסר מחיר</h2><div class="hint">החלקים כבר במלאי. כמה שילמת עליהם?</div>
+    ${noPrice.map(t=>`<div class="split" data-open="${t.id}" role="button" tabindex="0" style="min-height:44px"><span>${esc(t.desc)}${t.qty>1?` ×<span class="num">${t.qty}</span>`:""}</span><span class="link">הוספת מחיר ›</span></div>`).join("")}</section>`:""}
 
   ${alerts.length?`<section class="card alert-warn" data-go="stock" role="button" tabindex="0"><div class="split" style="color:var(--ink)"><h2>📦 ${alerts.length} חלקים צריך להזמין</h2><span class="hint">למלאי ›</span></div>
     ${alerts.slice(0,3).map(o=>`<div class="split"><span>${esc(o.name)}</span><span class="pill ${o.state==="out"?"bad":"mid"}">${o.state==="out"?"נגמר":`נשארו <span class="num">${o.left}</span>`}</span></div>`).join("")}</section>`:""}
@@ -278,7 +283,7 @@ function toast(m){const d=document.createElement("div");d.className="toast";d.te
 function addSheet(edit,prefill){
   const uploads=new Set();
   const st=edit?{...edit,photos:[...(edit.photos||[])],use:(edit.use||[]).map(u=>({...u}))}:prefill?{...prefill}:{type:"out",kind:null,pay:"אשראי",date:today(),photos:[],use:[]};
-  st.use=st.use||[];
+  st.use=st.use||[];if(st.np)st.amount=null;
   if(!edit&&!prefill&&key()!==st.date.slice(0,7))st.date=key()+"-15";
   const draw=()=>{
     const isIn=st.type==="in",K=st.kind&&KINDS[st.kind];
@@ -362,6 +367,7 @@ function addSheet(edit,prefill){
       if(!st.desc)st.desc=st.cat;
       if(st.type==="out"){delete st.parts;delete st.use;delete st.device;if(st.kind!=="stock")delete st.qty}else{delete st.kind;delete st.supplier;delete st.link;delete st.qty}
       if(st.amount!=null)st.amount=Math.round(st.amount*100)/100;
+      delete st.np;
       let saved;if(edit){const t=data.tx.find(t=>t.id===edit.id);Object.keys(t).forEach(k=>delete t[k]);Object.assign(t,st,{id:edit.id});saved=t}else{saved={...st,id:uid()};data.tx.push(saved)}
       persist(api.saveTx(saved));close();const d=st.date.split("-");cur={y:+d[0],m:+d[1]-1};render();toast(edit?"נשמר":"נוסף ✓")};
     $("#fDel")&&($("#fDel").onclick=()=>{$("#fDel").outerHTML=`<button class="primary" id="fDel2" style="background:var(--out)">כן, למחוק</button>`;
@@ -392,7 +398,7 @@ function persist(p) {
 }
 function apply(res) {
   const b = res.book;
-  data = { name: b.name, budget: +b.budget || 0, min: b.min || {}, adj: b.adj || [], tx: (res.tx || []).map(t => ({ photos: [], ...t })) };
+  data = { name: b.name, budget: +b.budget || 0, min: b.min || {}, adj: b.adj || [], tx: (res.tx || []).filter(t => t.type !== 'void').map(t => ({ photos: [], ...t })) };
   cache();
 }
 async function load() {
@@ -432,7 +438,15 @@ function settingsSheet() {
       <div class="hint">פתח את הקישור הזה בטלפון או במחשב השני, והנתונים יהיו זהים בשניהם. שמור אותו במקום בטוח: מי שיש לו את הקישור רואה את הקופה.</div>
       <input id="lnk" dir="ltr" readonly value="${esc(link)}"><button class="primary sm" id="cpy">העתק קישור</button></div>
     <div class="card"><h2>תקציב הוצאות שוטפות לחודש</h2><button class="ghost" id="bud">${data.budget ? N(data.budget) : 'הגדר תקציב'}</button></div>
+    <div class="card"><h2>החשבון שלי</h2><div class="hint" id="acU">…</div><button class="ghost" id="acB" hidden></button></div>
     <button class="ghost" id="exp">העתקת החודש לאקסל</button>`);
+  getUser().then(u => {
+    if (!$('#acU')) return;
+    const b = $('#acB'); b.hidden = false;
+    $('#acU').textContent = u ? `${userName(u)} · ${u.email}` : 'כניסה עם Google שומרת את הקופה בחשבון שלך, ומכניסה לבד חלקים שהגיעו למעבדה.';
+    b.textContent = u ? 'יציאה מהחשבון בטלפון הזה' : 'כניסה עם Google';
+    b.onclick = async () => { if (!u) { signIn('lab'); return; } await signOut(); lsSet(BOOK_KEY, null); lsSet(CACHE_KEY, null); location.href = '/'; };
+  }).catch(() => {});
   $('#x').onclick = close;
   $('#cpy').onclick = () => navigator.clipboard.writeText(link).then(() => toast('הקישור הועתק')).catch(() => { $('#lnk').select(); });
   $('#bud').onclick = budgetSheet;
@@ -449,7 +463,7 @@ function welcome(msg) {
     <div class="hint">כבר פתחת קופה במכשיר אחר? פתח שם ⚙️ הגדרות והעתק את הקישור לכאן.</div>`;
   $('#newBook').onclick = async () => {
     $('#newBook').disabled = true; $('#newBook').textContent = 'פותח…';
-    try { bookId = await api.createBook('קופת המעבדה'); lsSet(BOOK_KEY, bookId); boot(); }
+    try { bookId = await api.createBook('קופת המעבדה'); lsSet(BOOK_KEY, bookId); touchAccount(); boot(); }
     catch (e) { $('#newBook').disabled = false; $('#newBook').textContent = 'פתח קופה חדשה'; toast('אין חיבור. נסה שוב'); }
   };
 }

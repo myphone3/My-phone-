@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>האפליקציות שלנו</title><meta name="description" content="כל האפליקציות שלנו במקום אחד: התקנה ועדכון בלחיצה">
+<meta property="og:title" content="האפליקציות שלנו"><meta property="og:description" content="מתקינים פעם אחת, וממנה את כל השאר"><meta property="og:image" content="https://apps-store-silk.vercel.app/icon-512.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#17102a" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="האפליקציות">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#fff;--ink:#231a35;--mut:#665680;--line:#ebe4f5;--soft:#f0eaff;--acc:#5b3cc4;--acct:#5536b8}
+@media(prefers-color-scheme:dark){:root{--bg:#17102a;--ink:#f6f0ff;--mut:#b7a8d4;--line:#33284d;--soft:#2c2148;--acct:#d9ccff}}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}:focus-visible{outline:3px solid #ff7a59;outline-offset:2px}
+main{max-width:620px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 18px calc(92px + env(safe-area-inset-bottom))}
+h1{font-size:28px;line-height:1.15;margin:0 0 6px}h2{font-size:15px;color:var(--mut);margin:24px 0 2px;font-weight:600}p{margin:0 0 10px}
+.a{display:flex;align-items:center;gap:13px;padding:11px 0;border-bottom:1px solid var(--line)}.a img{width:60px;height:60px;border-radius:15px;flex:none;border:1px solid var(--line)}
+.a div{flex:1}.a b{display:block;font-size:17px;font-weight:600;line-height:1.3}.a small{color:var(--mut);font-size:14px;display:block;line-height:1.35}
+.b{min-width:82px;min-height:44px;border-radius:22px;background:var(--soft);color:var(--acct);font-weight:600;padding:0 14px;flex:none}.b.up,.b.full{background:var(--acc);color:#fff}.b.full{width:100%;min-height:50px;margin-top:8px}.b:disabled{opacity:.65}
+.top{background:var(--acc);color:#fff;border-radius:22px;padding:18px;margin:14px 0 6px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}.top img{width:64px;height:64px;border-radius:16px;border:2px solid #ffffff55}.top div{flex:1 1 190px}.top b{font-size:19px;display:block}.top .b{background:#fff;color:#4a2bb5}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom)}nav button{min-height:62px;color:var(--mut)}nav .on{color:var(--acct);font-weight:700;box-shadow:inset 0 3px var(--acc)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:58px;border-bottom:1px solid var(--line);text-align:start;padding:8px 0}.row small{display:block;color:var(--mut);font-size:14px}.row i{width:50px;height:30px;border-radius:15px;background:#a79bbd;position:relative;flex:none}.row i:after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;right:3px}.row[aria-pressed=true] i{background:#15803d}.row[aria-pressed=true] i:after{right:23px}
+#sh{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-end;justify-content:center;z-index:5}#sh[hidden]{display:none}#sh>div{background:var(--bg);width:100%;max-width:620px;border-radius:26px 26px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+ol{margin:12px 0;padding:0;list-style:none;counter-reset:n}li{counter-increment:n;display:flex;gap:12px;padding:8px 0;align-items:flex-start}li:before{content:counter(n);flex:none;width:30px;height:30px;border-radius:50%;background:var(--soft);color:var(--acct);font-weight:700;display:grid;place-items:center}li svg{width:24px;height:24px;vertical-align:-6px;margin-inline:3px}
+.note{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:15px}
+#ts{position:fixed;left:16px;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));max-width:560px;margin:auto;background:#231a35;color:#fff;border-radius:14px;padding:13px 16px;text-align:center;z-index:9}#ts[hidden]{display:none}
+/* טלוויזיה */
+.tv{background:#1c1430;color:#fff;overflow:hidden}.tv main{max-width:none;padding:5vh 5vw}.tv h1{font-size:6vh;margin:0 0 1vh}.tv p{font-size:2.8vh;color:#cbbdf0}.tv nav{display:none}
+.tv .gr{display:grid;grid-template-columns:repeat(3,1fr);gap:3vh;margin-top:3vh}.tv .c{background:#2c2148;border-radius:3vh;padding:3vh;text-align:right;display:block;width:100%;outline:.6vh solid transparent;transition:transform .15s}.tv .c:focus{outline-color:#fff;transform:scale(1.04)}
+.tv .c img{width:14vh;height:14vh;border-radius:3.2vh;display:block;margin-bottom:2vh}.tv .c b{font-size:3.8vh;display:block}.tv .c small{font-size:2.6vh;color:#cbbdf0;display:block;min-height:7.4vh}.tv .c span{display:block;background:#5b3cc4;border-radius:9vh;text-align:center;font-weight:600;font-size:3vh;padding:1.2vh;margin-top:1.6vh}.tv .c span.n{background:#ffffff22}.tv #ts{bottom:5vh;font-size:3vh}
+.tv .foot{display:flex;gap:2vh;margin-top:3.4vh}.tv .foot button{background:#2c2148;border-radius:9vh;font-size:2.8vh;padding:1.6vh 4vh;outline:.6vh solid transparent}.tv .foot button:focus{outline-color:#fff}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main id="m"><h1>האפליקציות שלנו</h1><p>טוען…</p></main>
+<nav id="nv"><button data-t="all">אפליקציות</button><button data-t="upd">עדכונים</button><button data-t="set">הגדרות</button></nav>
+<div id="sh" hidden role="dialog" aria-modal="true"><div id="shc"></div></div><div id="ts" hidden role="status"></div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},N=window.HanutApp||null,TV=location.pathname==='/tv';
+var UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),AND=/Android/.test(UA),ALONE=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+var GH='https://github.com/myphone3/My-phone-/releases/download/',STORE={k:'store',n:'האפליקציות שלנו',apk:{pkg:'com.myphone.hanut',file:'store.apk',v:1}};
+var apps=[],up=null,inst={},busy={},tab='all',tt;
+function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+function say(t){$('ts').textContent=t;$('ts').hidden=false;clearTimeout(tt);tt=setTimeout(function(){$('ts').hidden=true},4500)}
+function pack(a){return TV?a.tv:a.apk}
+function href(p){return p.href||GH+(p.tag||'apps-latest')+'/'+p.file}
+// מצב: none | upd | ok | web
+function state(a){
+  if(N){var p=pack(a);if(!p)return 'web';var i=inst[p.pkg];if(!i)return 'none';
+    if(p.check)return up&&up[p.check]>i.v?'upd':'ok';
+    if(p.tag){var f=up&&up.files[p.tag+'/'+p.file];return f&&f.t>i.t?'upd':'ok'}
+    return p.v>i.v?'upd':'ok'}
+  if(IOS){if(!a.url)return 'no';var r=(ls('added')||{})[a.k];return !r?'none':r<a.rev?'upd':'ok'}
+  return 'web'}
+function label(a){var s=state(a);if(busy[a.k]!=null)return busy[a.k]<0?'מתקין…':busy[a.k]+'%';
+  if(IOS&&!N)return s==='none'?'הוספה':s==='upd'?'עדכון':'פתיחה';
+  return s==='none'?'התקנה':s==='upd'?'עדכון':'פתיחה'}
+function row(a){var s=state(a);if(!N&&!IOS&&!a.url)s='apk';
+  return '<div class="a"><img src="/icons/'+a.k+'.png" alt=""><div><b>'+a.n+'</b><small>'+a.s+'</small></div>'+(s==='no'?'<small>רק באנדרואיד</small>':'<button class="b'+(s==='upd'?' up':'')+'" data-k="'+a.k+'"'+(busy[a.k]!=null?' disabled':'')+'>'+(s==='apk'?'הורדה':label(a))+'</button>')+'</div>'}
+function ups(){return (N?[STORE]:[]).concat(apps).filter(function(a){return state(a)==='upd'})}
+function top_(){
+  if(N||TV)return'';
+  if(IOS)return ALONE?'':'<div class="top"><img src="/icon-192.png" alt=""><div><b>קודם שומרים את החנות</b>ואז היא מחכה לכם במסך הבית</div><button class="b" data-do="self">איך עושים</button></div>';
+  if(AND)return'<div class="top"><img src="/icon-192.png" alt=""><div><b>מתקינים את החנות</b>וממנה את כל השאר, כולל עדכונים</div><button class="b" data-do="apk">התקנה</button></div>';
+  return'<div class="top"><img src="/icon-192.png" alt=""><div><b>פותחים את זה בטלפון</b>באנדרואיד ובאייפון אפשר להתקין מכאן</div></div>'}
+function draw(){
+  if(TV)return drawTv();
+  var u=ups(),h='';
+  [].forEach.call($('nv').children,function(b){b.className=b.dataset.t===tab?'on':'';if(b.dataset.t==='upd')b.textContent='עדכונים'+(u.length?' ('+u.length+')':'')});
+  if(tab==='all'){h='<h1>האפליקציות שלנו</h1>'+top_()+['בית','עבודה'].map(function(g){return'<h2>'+g+'</h2>'+apps.filter(function(a){return a.g===g}).map(row).join('')}).join('')}
+  else if(tab==='upd'){h='<h1>עדכונים</h1>';
+    if(!N&&!IOS)h+='<p>כאן באתר הכול תמיד בגרסה האחרונה. אחרי שמתקינים את החנות, העדכונים של האפליקציות מופיעים כאן.</p>';
+    else if(!u.length)h+='<p>הכול מעודכן.</p>'+(IOS&&!N?'<p class="note">תוכן ותיקונים נכנסים לבד בכל פתיחה. כאן יופיע עדכון רק כשצריך להחליף את האייקון במסך הבית.</p>':'');
+    else h+=(N&&u.length>1?'<button class="b full" data-do="allup">לעדכן הכול</button>':'')+u.map(function(a){return a===STORE?'<div class="a"><img src="/icon-192.png" alt=""><div><b>החנות עצמה</b><small>גרסה חדשה</small></div><button class="b up" data-k="store">'+label(a)+'</button></div>':row(a)}).join('')}
+  else{h='<h1>הגדרות</h1>'+(N?'<button class="row" data-do="auto" aria-pressed="'+(ls('auto')!==false)+'"><span>עדכון אוטומטי<small>כשפותחים את החנות, העדכונים מותקנים לבד</small></span><i></i></button>':'')+'<button class="row" data-do="share"><span>לשלוח את החנות למישהו<small>קישור אחד, לאנדרואיד ולאייפון</small></span>‹</button>'+(IOS&&!N?'<button class="row" data-do="self"><span>החנות במסך הבית<small>איך שומרים אותה באייפון</small></span>‹</button>':'')+'<p class="note" style="margin-top:16px">בטלוויזיה: פותחים בדפדפן את הכתובת <b dir="ltr">apps-store-silk.vercel.app</b>, ומתקינים את החנות גם שם.</p>'}
+  $('m').innerHTML=h}
+function drawTv(){
+  var f=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.k||document.activeElement.dataset.do:'',l=apps.filter(function(a){return a.tv}),u=ups();
+  $('m').innerHTML='<h1>האפליקציות לטלוויזיה</h1><p>'+(N?(u.length?'יש עדכונים':'הכול מעודכן'):'מתקינים את החנות, וממנה את השאר')+'</p><div class="gr">'+l.map(function(a){var s=state(a);return'<button class="c" data-k="'+a.k+'"><img src="/icons/'+a.k+'.png" alt=""><b>'+a.n+'</b><small>'+a.s+'</small><span class="'+(s==='ok'?'n':'')+'">'+(N?label(a):'הורדה')+'</span></button>'}).join('')+'</div><div class="foot">'+(N?(u.length?'<button data-do="allup">לעדכן הכול</button>':'')+'<button data-do="check">בדיקת עדכונים</button>':'<button data-do="apk">התקנת החנות</button>')+'</div>';
+  var e=f&&document.querySelector('[data-k="'+f+'"],[data-do="'+f+'"]');(e||document.querySelector('.c')).focus()}
+function sheet(h){$('shc').innerHTML=h+'<button class="b full" style="background:var(--soft);color:var(--acct)" data-do="close">סגירה</button>';$('sh').hidden=false}
+var SH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="שיתוף"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>';
+function iosSheet(a){var old=state(a)==='upd';
+  sheet('<h1>'+(old?'עדכון: ':'')+a.n+'</h1><ol>'+(old?'<li><span>במסך הבית לוחצים לחיצה ארוכה על האייקון הישן, ואז <b>מחיקת הסימנייה</b>.</span></li>':'')+'<li><span>לוחצים כאן למטה על <b>פתיחת האפליקציה</b>.</span></li><li><span>לוחצים על כפתור השיתוף '+SH+' ובוחרים <b>הוספה למסך הבית</b>.</span></li><li><span>חוזרים לכאן ולוחצים <b>'+(old?'החלפתי':'הוספתי')+'</b>.</span></li></ol>'+(old?'<p class="note">לפני המחיקה, כדאי לוודא שאתם מחוברים לחשבון באפליקציה. אחרי ההוספה נכנסים שוב, והכול חוזר.</p>':'')+'<a class="b full up" style="display:grid;place-items:center;text-decoration:none" target="_blank" rel="noopener" href="'+a.url+'">פתיחת האפליקציה</a><button class="b full" data-add="'+a.k+'">'+(old?'החלפתי':'הוספתי')+'</button>')}
+function selfSheet(){sheet('<h1>שומרים את החנות</h1><ol><li><span>פותחים את הדף הזה ב־<b>Safari</b>.</span></li><li><span>לוחצים על כפתור השיתוף '+SH+'.</span></li><li><span>גוללים ובוחרים <b>הוספה למסך הבית</b>.</span></li></ol>')}
+function install(a){var p=pack(a);busy[a.k]=0;draw();N.install(href(p),p.pkg,a.k)}
+function act(a){var s=state(a);
+  if(busy[a.k]!=null)return;
+  if(N){var p=pack(a);if(!p){N.web(a.url);return}if(s==='ok')N.open(p.pkg);else install(a);return}
+  if(TV){location.href=href(a.tv);return}
+  if(IOS){if(s==='ok')window.open(a.url,'_blank');else iosSheet(a);return}
+  if(a.url)window.open(a.url,'_blank');else location.href=href(a.apk)}
+function share(){var u='https://apps-store-silk.vercel.app/',t='כל האפליקציות במקום אחד: מתקינים את החנות, וממנה את כל השאר.';
+  if(N&&N.share){N.share(t+'\n'+u);return}
+  if(navigator.share)navigator.share({title:'האפליקציות שלנו',text:t,url:u}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){say('הקישור הועתק')},function(){say(u)});else say(u)}
+document.addEventListener('click',function(e){
+  if(e.target===$('sh')){$('sh').hidden=true;return}
+  var b=e.target.closest('button,a');if(!b)return;var d=b.dataset;
+  if(d.t){tab=d.t;scrollTo(0,0);draw()}
+  if(d.k){act(d.k==='store'?STORE:apps.filter(function(a){return a.k===d.k})[0])}
+  if(d.add){var m=ls('added')||{};m[d.add]=apps.filter(function(a){return a.k===d.add})[0].rev;ls('added',m);$('sh').hidden=true;draw()}
+  if(d.do==='close')$('sh').hidden=true;if(d.do==='self')selfSheet();if(d.do==='share')share();
+  if(d.do==='apk'){location.href=GH+'apps-latest/store.apk';say('ההורדה התחילה. פותחים את הקובץ ומאשרים התקנה')}
+  if(d.do==='auto'){ls('auto',ls('auto')===false);draw()}
+  if(d.do==='allup')ups().reverse().forEach(install);
+  if(d.do==='check'){load(true);say('בודק…')}});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape')$('sh').hidden=true;if(!TV)return;
+  var d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d)return;e.preventDefault();
+  var l=[].slice.call(document.querySelectorAll('main button')),c=document.activeElement,r=c.getBoundingClientRect(),best=null,bs=1e9;
+  l.forEach(function(x){if(x===c)return;var q=x.getBoundingClientRect(),dx=(q.left+q.right-r.left-r.right)/2,dy=(q.top+q.bottom-r.top-r.bottom)/2,m=d[0]?dx*d[0]:dy*d[1];if(m<8)return;var s=m+3*Math.abs(d[0]?dy:dx);if(s<bs){bs=s;best=x}});
+  if(!best){var i=l.indexOf(c);best=l[(i+(d[0]===-1||d[1]===1?1:l.length-1))%l.length]}best.focus()});
+window.__back=function(){if(!$('sh').hidden){$('sh').hidden=true;return true}if(!TV&&tab!=='all'){tab='all';draw();return true}return false};
+function refresh(){if(N)try{inst=JSON.parse(N.installed(JSON.stringify([STORE].concat(apps).reduce(function(l,a){[a.apk,a.tv].forEach(function(p){if(p)l.push(p.pkg)});return l},[]))))}catch(e){inst={}}draw()}
+// הודעות מהאפליקציה: progress / installing / done / fail / permission
+window.onStore=function(ev,k,x){
+  if(ev==='progress')busy[k]=x;else if(ev==='installing')busy[k]=-1;else{delete busy[k];if(ev==='fail')say('ההתקנה לא הסתיימה. אפשר לנסות שוב');if(ev==='permission')say('מאשרים "התקנת אפליקציות" לחנות, חוזרים לכאן ולוחצים שוב')}
+  refresh()};
+window.onStoreResume=refresh;
+var did=false;
+function load(force){
+  fetch('/api/updates'+(force?'?'+Date.now():'')).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){up=j;refresh();if(N&&!TV&&!did&&ls('auto')!==false){did=true;var u=ups();if(u.length){say('מעדכן '+(u.length===1?u[0].n:u.length+' אפליקציות'));u.reverse().forEach(install)}}if(force)say(ups().length?'יש עדכונים':'הכול מעודכן')}).catch(function(){if(force)say('אין חיבור כרגע')})}
+if(TV)document.body.className='tv';
+fetch('/apps.json').then(function(r){return r.json()}).then(function(l){apps=l;refresh();load()}).catch(function(){$('m').innerHTML='<h1>אין חיבור</h1><p>בודקים את האינטרנט ופותחים שוב.</p>'});
+if('serviceWorker' in navigator&&!N)navigator.serviceWorker.register('/sw.js').catch(function(){});
+})();
+</script></body></html>

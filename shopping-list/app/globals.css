@@ -128,3 +128,25 @@ textarea.input { height: auto; min-height: 140px; padding: 12px 14px; resize: ve
 .share-card .avatars { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
 .share-card .who { display: inline-flex; align-items: center; gap: 6px; background: var(--card); border-radius: 99px; padding: 3px 10px 3px 4px; font-size: 14px; font-weight: 600; }
 .share-card .who .avatar { width: 24px; height: 24px; font-size: 13px; margin: 0; }
+
+/* רשימה צפופה: שורה דקה לכל מוצר */
+.lines { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.line { display: flex; align-items: center; gap: 8px; min-height: 46px; padding-inline-end: 12px; cursor: pointer; }
+.line + .line { border-top: 1px solid var(--line); }
+.line .thumb { width: 34px; height: 34px; border-radius: 8px; font-size: 23px; background: none; }
+.line .pic { width: 34px; height: 34px; }
+.line .iname { font-weight: 600; font-size: 16px; margin-inline-end: 6px; }
+.line small { color: var(--muted); font-size: 13px; margin-inline-end: 6px; }
+.line .amt { color: var(--muted); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.line.found .iname { text-decoration: line-through; color: var(--muted); }
+.line.found .thumb { opacity: .5; }
+.tick { width: 46px; height: 46px; display: grid; place-items: center; flex: none; }
+.tick i { width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--muted); display: grid; place-items: center; font-style: normal; font-size: 14px; font-weight: 800; color: #fff; line-height: 1; }
+.tick.found i { background: var(--green); border-color: var(--green); }
+.tick.missing i { background: var(--red); border-color: var(--red); }
+.tick.partial i { background: var(--amber); border-color: var(--amber); }
+.tick.ask i { background: var(--blue); border-color: var(--blue); }
+.cat { margin: 12px 4px 4px; font-size: 14px; color: var(--muted); }
+.btn.finish { height: 42px; padding: 0 14px; background: #15803d; border-color: #15803d; }
+.undo { position: fixed; bottom: calc(84px + env(safe-area-inset-bottom)); left: 12px; right: 12px; max-width: 616px; margin: auto; z-index: 40; background: var(--ink); color: var(--bg); border-radius: 14px; display: flex; align-items: center; padding: 4px 14px; font-weight: 600; }
+.undo span { flex: 1; } .undo button { min-height: 44px; padding: 0 10px; font-weight: 800; }

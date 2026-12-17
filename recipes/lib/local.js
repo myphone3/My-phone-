@@ -1,3 +1,4 @@
+import { touchAccount } from './account';
 // דברים שנשמרים רק במכשיר: איזה מטבח שלי, מזהה המכשיר, העדפות
 export function read(key, fallback) {
   try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
@@ -7,7 +8,7 @@ export function write(key, v) {
 }
 
 export const getKitchenId = () => read('rc_kitchen', null);
-export const setKitchenId = (id) => write('rc_kitchen', id);
+export const setKitchenId = (id) => { const was = getKitchenId(); write('rc_kitchen', id); if (id && id !== was) touchAccount(); };
 
 export function deviceId() {
   let id = read('rc_device', null);

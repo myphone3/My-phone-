@@ -1,3 +1,4 @@
+import { saveItem, removeItem } from './account';
 // דברים שנשמרים רק במכשיר: השם שלי והרשימות שפתחתי
 function read(key, fallback) {
   try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
@@ -11,11 +12,20 @@ export const setMyName = (n) => write('sl_name', n);
 
 export const getMyLists = () => read('sl_lists', []);
 export function rememberList(id, name) {
+  const had = getMyLists().some((l) => l.id === id);
   const lists = getMyLists().filter((l) => l.id !== id);
   lists.unshift({ id, name, at: Date.now() });
   write('sl_lists', lists.slice(0, 20));
+  if (!had) saveItem('shop', id, name);
 }
+// רשימות מהחשבון שעוד לא בטלפון — נכנסות בסוף
+export function addLists(items) {
+  const l = getMyLists();
+  write('sl_lists', [...l, ...items.filter((x) => !l.some((y) => y.id === x.id)).map((x) => ({ id: x.id, name: x.name || 'רשימת קניות', at: 0 }))].slice(0, 20));
+}
+export const clearLists = () => write('sl_lists', []);
 export function forgetList(id) {
+  removeItem('shop', id).catch(() => {});
   write('sl_lists', getMyLists().filter((l) => l.id !== id));
 }
 

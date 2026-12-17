@@ -1,0 +1,16 @@
+[
+  {"k":"recipes","n":"מתכונים בגדול","s":"מתכונים, בישול ומוזיקה","g":"בית","url":"https://matkonim-myphone3.vercel.app/","rev":1,"apk":{"pkg":"com.myphone.recipes","file":"recipes.apk","v":1,"color":"#D9622B"},
+   "tv":{"pkg":"app.matkonim.tv","href":"https://matkonim-myphone3.vercel.app/matkonim-tv.apk","check":"matkonim"}},
+  {"k":"shop","n":"רשימת קניות","s":"רשימה משותפת לכל הבית","g":"בית","url":"https://shopping-list-myphone3.vercel.app/","rev":1,"apk":{"pkg":"com.myphone.kniyot","file":"shop.apk","v":1,"color":"#16A34A"}},
+  {"k":"baby","n":"בייביסיטר","s":"שומעים את התינוק מטלפון אחר","g":"בית","apk":{"pkg":"com.newphone.babymonitor","tag":"baby-monitor-baby-monitor","file":"baby-monitor.apk"}},
+  {"k":"warranty","n":"קבלות ואחריות","s":"מצלמים קבלה, ומקבלים תזכורת","g":"בית","url":"https://kabalot-kappa.vercel.app/","rev":1,"apk":{"pkg":"com.myphone.kabalot","tag":"kabalot-apk-latest","file":"kabalot.apk"}},
+  {"k":"game","n":"סולמות וחבלים","s":"משחק לטלוויזיה עם התמונות שלכם","g":"בית","url":"https://sulamot-beta.vercel.app/","rev":1,"apk":{"pkg":"com.myphone.sulamot","file":"sulamot.apk","v":1,"color":"#0D6A88"},
+   "tv":{"pkg":"com.myphone.sulamot.tv","file":"sulamot-tv.apk","v":1}},
+  {"k":"remote","n":"שלט מהפון","s":"שלט לטלוויזיה, חיפוש ושיקוף מסך","g":"בית","url":"https://myphone3.github.io/My-phone-/","rev":1,"apk":{"pkg":"com.myphone.tvremote.mirror","tag":"tv-remote-latest","file":"mirror.apk"},
+   "tv":{"pkg":"com.myphone.tvremote","tag":"tv-remote-latest","file":"tv-remote.apk"}},
+  {"k":"att","n":"שעון נוכחות","s":"שעות עבודה וחישוב שכר","g":"עבודה","url":"https://shaon-nochechut.vercel.app/","rev":1,"apk":{"pkg":"com.myphone.shaon","tag":"shaon-apk-latest","file":"shaon-nochechut.apk"}},
+  {"k":"bonus","n":"יומן בונוסים","s":"בונוסים ודוח חודשי","g":"עבודה","url":"https://newphone-bonus.vercel.app/","rev":1,"apk":{"pkg":"com.myphone.bonus","file":"bonus.apk","v":1,"color":"#EC6424"}},
+  {"k":"lab","n":"קופת המעבדה","s":"הכנסות, הוצאות ומלאי","g":"עבודה","url":"https://lab-ledger-myphone3.vercel.app/","rev":1,"apk":{"pkg":"com.myphone.lab","file":"lab.apk","v":1,"color":"#123540"}},
+  {"k":"meida","n":"מידע לחנות","s":"לעובדים, באישור מנהל החנות","g":"עבודה","url":"https://meida-myphone3.vercel.app/","rev":1,"apk":{"pkg":"com.myphone.meida","file":"meida.apk","v":1,"color":"#0E7490"}},
+  {"k":"site","n":"NEW PHONE","s":"אתר החנות","g":"עבודה","url":"https://my-phone-iota.vercel.app/","rev":1,"apk":{"pkg":"com.myphone.newphone","file":"newphone.apk","v":1,"color":"#FFFFFF"}}
+]

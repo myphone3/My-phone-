@@ -1,7 +1,10 @@
 'use client';
 import { useEffect, useRef } from 'react';
+import AccountGate from '@/components/AccountGate';
 
-export default function Page() {
+const mine = () => { try { const id = localStorage.getItem('ll_book'); return id ? [{ id, name: 'קופת המעבדה' }] : []; } catch { return []; } };
+
+function Ledger() {
   const root = useRef(null);
   useEffect(() => {
     let done = false;
@@ -9,4 +12,13 @@ export default function Page() {
     return () => { done = true; };
   }, []);
   return <div ref={root} />;
+}
+
+export default function Page() {
+  return (
+    <AccountGate app="lab" title="קופת המעבדה" icon="/icon-192.png?v=2" text="נכנסים עם חשבון Google. כל אחד רואה רק את הקופה שלו."
+      getLocal={mine} addLocal={(l) => { if (!mine().length) { try { localStorage.setItem('ll_book', l[0].id); } catch {} } }} bypass={() => /[?&]b=/.test(location.search)}>
+      <Ledger />
+    </AccountGate>
+  );
 }

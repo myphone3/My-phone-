@@ -1,0 +1,41 @@
+# קובצי ההתקנה של החנות: העטיפות לאתרים, החנות עצמה וסולמות וחבלים לטלוויזיה.
+name: Store APKs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "android-apps/**"
+      - "store/apps.json"
+      - ".github/workflows/android-apps.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.9" }
+      - name: Build
+        working-directory: android-apps
+        run: gradle --no-daemon assembleRelease
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir out
+          cp android-apps/store/build/outputs/apk/release/store-release.apk out/store.apk
+          cp android-apps/gametv/build/outputs/apk/release/gametv-release.apk out/sulamot-tv.apk
+          node -e '
+            const fs=require("fs");
+            for (const a of JSON.parse(fs.readFileSync("store/apps.json"))) if (a.url && a.apk && a.apk.v)
+              fs.copyFileSync(`android-apps/web/build/outputs/apk/${a.k}/release/web-${a.k}-release.apk`, "out/"+a.apk.file);'
+          ls -la out
+          gh release view apps-latest >/dev/null 2>&1 || gh release create apps-latest --title "חנות האפליקציות (גרסאות אחרונות)" --notes "קבצים שהחנות מתקינה" --prerelease --target "${{ github.sha }}"
+          gh release upload apps-latest out/*.apk --clobber

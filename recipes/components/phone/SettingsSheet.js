@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { read, write } from '@/lib/local';
 import { updateKitchen } from '@/lib/api';
 import { Sheet } from './ui';
+import { AccountRow } from '@/components/AccountGate';
 
 export default function SettingsSheet({ data, kitchenId, follow, setFollow, changed, say, onClose, onLeave, cast }) {
   const [mode, setMode] = useState(() => read('rc_tvmode', 'board'));
@@ -28,6 +29,9 @@ export default function SettingsSheet({ data, kitchenId, follow, setFollow, chan
         <input value={name} onChange={(e) => setName(e.target.value)} />
         <button className="btn" onClick={saveName} disabled={!name.trim() || name === data?.kitchen?.name}>שמירה</button>
       </div>
+
+      <label className="f">החשבון שלי</label>
+      <AccountRow app="recipes" onOut={onLeave} />
 
       <label className="f">הטלוויזיה עוקבת אחרי הטלפון</label>
       <button className="option" onClick={() => setFollow(!follow)}>

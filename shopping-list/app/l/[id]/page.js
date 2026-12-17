@@ -8,10 +8,11 @@ import { parseText, fmtQty } from '@/lib/parse';
 import { getMyName, setMyName, rememberList, getPref, setPref, getCachedList, setCachedList, clearCachedList } from '@/lib/local';
 import { catOrderOf, assigneeOf, currentStore, keyOf, shekel, unitPrice } from '@/lib/order';
 import {
-  ItemSheet, PasteSheet, MenuSheet, NameSheet, ShareSheet, SplitSheet, StoreSheet, STATUS, colorFor,
+  Sheet, ItemSheet, PasteSheet, MenuSheet, NameSheet, ShareSheet, SplitSheet, StoreSheet, STATUS, colorFor,
 } from './sheets';
 import { ReceiptSheet, TripsSheet } from './receipt';
 
+const CART = 'בעגלה';
 const STATUS_RANK = { need: 0, check: 1, partial: 2, missing: 3, found: 4 };
 
 const FILTERS = [
@@ -39,6 +40,8 @@ export default function ListPage() {
   const [people, setPeople] = useState([]);
   const [viewPhoto, setViewPhoto] = useState(null);
   const [wake, setWake] = useState(false);
+  const [finish, setFinish] = useState(false);
+  const [undo, setUndo] = useState(null);
   const [listening, setListening] = useState(false);
   const chan = useRef(null);
   const toastT = useRef(null);
@@ -202,9 +205,36 @@ export default function ListPage() {
     }
   }
 
+  // סיום קנייה: שומר סיכום ומחירים בהיסטוריה, ומרוקן הכול — גם מה שלא סומן. אפשר לבטל מיד.
+  async function finishTrip() {
+    const before = items;
+    setFinish(false); setSheet(null); setFilter('all');
+    const { error } = await supabase.rpc('sl_new_trip', { p_list: id, p_clear_all: true });
+    if (error) return say('לא הצלחתי לסיים. בדוק אינטרנט ונסה שוב');
+    setUndo(before);
+    setItems([]);
+    await load(); loadPrices();
+    broadcast({ reload: true, msg: `${me} סיים את הקנייה` });
+  }
+  async function undoFinish() {
+    const old = undo || [];
+    setUndo(null);
+    const { data, error } = await supabase.rpc('sl_add_items', { p_list: id, p_by: me,
+      p_items: old.map((i) => ({ name: i.name, qty: i.qty, unit: i.unit, category: i.category, emoji: i.emoji, note: i.note })) });
+    if (error) { setUndo(old); return say('לא הצלחתי להחזיר. בדוק אינטרנט ונסה שוב'); }
+    await Promise.all((data || []).map((r) => {
+      const o = old.find((x) => x.name === r.name);
+      return o && o.status !== 'need' ? supabase.rpc('sl_update_item', { p_list: id, p_item: r.id, p: { status: o.status, done_by: o.done_by, found_qty: o.found_qty } }) : null;
+    }));
+    await load();
+    broadcast({ reload: true });
+    say('הרשימה חזרה');
+  }
+
   function quickAdd() {
     const t = quick.trim();
     if (!t) return;
+    setUndo(null);
     const parsed = parseText(t);
     if (parsed.length > 1) { setPaste({ text: t }); setQuick(''); return; }
     addParsed(parsed);
@@ -268,12 +298,14 @@ export default function ListPage() {
       return true;
     });
     f.sort((a, b) =>
+      (a.status === 'found') - (b.status === 'found') ||
       (order[a.category] ?? 99) - (order[b.category] ?? 99) ||
       STATUS_RANK[a.status] - STATUS_RANK[b.status] ||
       a.created_at.localeCompare(b.created_at));
     const g = [];
     for (const i of f) {
-      if (!g.length || g[g.length - 1].cat !== i.category) g.push({ cat: i.category, items: [] });
+      const cat = i.status === 'found' ? CART : i.category;
+      if (!g.length || g[g.length - 1].cat !== cat) g.push({ cat, items: [] });
       g[g.length - 1].items.push(i);
     }
     return g;
@@ -313,7 +345,7 @@ export default function ListPage() {
             <h1 className="title">{list?.name || 'טוען…'}</h1>
             <div className="muted small">
               {store && <button className="small" style={{ fontWeight: 700, color: 'var(--green)' }} onClick={() => setSheet('store')}>📍 {store.name} · </button>}
-              {counts.found}/{counts.total} נמצאו
+              {counts.total > 0 ? `נשארו ${counts.total - counts.found}` : 'רשימה ריקה'}
               {counts.missing > 0 && ` · ${counts.missing} חסרים`}
               {counts.price > 0 && ` · ${shekel(counts.price)}`}
               {Math.abs(diff) >= 1 && (
@@ -323,28 +355,12 @@ export default function ListPage() {
               )}
             </div>
           </div>
-          <div className="people" title={people.join(', ')}>
-            {people.slice(0, 4).map((p) => (
-              <div key={p} className="avatar" style={{ background: colorFor(p) }}>{p[0]}</div>
-            ))}
-          </div>
-          <button className="icon-btn" onClick={() => setSheet('share')} aria-label="שיתוף וחברים ברשימה">👥</button>
+          {counts.total > 0 && <button className="btn primary finish" onClick={() => setFinish(true)}>סיום קנייה</button>}
           <button className="icon-btn" onClick={() => setSheet('menu')} aria-label="תפריט">⋯</button>
         </div>
-        <div className="progress" style={{ marginTop: 10 }}><div style={{ width: pct + '%' }} /></div>
-        <div className="chips">
-          {FILTERS.map(([k, label]) => {
-            const n = { left: counts.total - counts.found - counts.missing, found: counts.found, missing: counts.missing + counts.partial, check: counts.check, mine: counts.mine }[k];
-            if (k === 'mine' && !counts.mine && filter !== 'mine') return null;
-            if (k === 'check' && !counts.check && filter !== 'check') return null;
-            return (
-              <button key={k} className={'chip' + (filter === k ? ' on' : '')} onClick={() => setFilter(k)}>
-                {label}{n != null && n > 0 ? ` ${n}` : ''}
-              </button>
-            );
-          })}
-          <button className="chip" onClick={() => setSheet('split')}>👥 חלוקה</button>
-        </div>
+        {filter !== 'all' && (
+          <button className="chip on" style={{ marginTop: 8 }} onClick={() => setFilter('all')}>מוצג רק: {FILTERS.find((f) => f[0] === filter)?.[1]} ✕</button>
+        )}
       </div>
 
       {nameHint && (
@@ -379,7 +395,7 @@ export default function ListPage() {
             <div className="small muted">צלמו את החשבונית — המחירים של כל מוצר יישמרו להשוואה בפעם הבאה</div>
             <div className="row" style={{ marginTop: 6 }}>
               <button className="btn sm primary" onClick={() => setSheet('receipt')}>🧾 צלם חשבונית</button>
-              <button className="btn sm" onClick={() => setSheet('menu')}>🔄 קנייה חדשה</button>
+              <button className="btn sm" onClick={() => setFinish(true)}>סיום קנייה</button>
             </div>
           </div>
         </div>
@@ -403,16 +419,14 @@ export default function ListPage() {
         return (
           <div key={g.cat}>
             <div className="cat">
-              {CAT_EMOJI[g.cat] || '🛒'} {g.cat} <span className="count">{g.items.length}</span>
+              {g.cat} <span className="count">{g.items.length}</span>
               <span className="grow" />
-              <button className="badge b-claim" style={who ? { background: colorFor(who), color: '#fff' } : {}} onClick={() => setSheet('split')}>
-                {who ? `👤 ${who === me ? 'אני' : who}` : '+ מי מביא?'}
-              </button>
+              {who && <button className="badge b-claim" style={{ background: colorFor(who), color: '#fff' }} onClick={() => setSheet('split')}>👤 {who === me ? 'אני' : who}</button>}
             </div>
-            {g.items.map((i) => (
+            <div className="lines">{g.items.map((i) => (
               <ItemRow key={i.id} item={i} me={me} list={list} last={lastPrice(i.name)}
                 onOpen={() => setOpenId(i.id)} onToggle={() => toggleFound(i)} onPhoto={(u) => setViewPhoto(u)} />
-            ))}
+            ))}</div>
           </div>
         );
       })}
@@ -446,17 +460,11 @@ export default function ListPage() {
           onAdd={(parsed) => { addParsed(parsed); setPaste(null); }} />
       )}
       {sheet === 'menu' && (
-        <MenuSheet list={list} items={items} id={id} me={me} wake={wake} store={store}
+        <MenuSheet filters={FILTERS} filter={filter} setFilter={setFilter} list={list} items={items} id={id} me={me} wake={wake} store={store}
           onWake={(v) => { setWake(v); setPref('wake', v); }}
           onClose={() => setSheet(null)} say={say} open={setSheet}
           onRename={(n) => updateList({ name: n })}
-          onNewTrip={async (all) => {
-            await supabase.rpc('sl_new_trip', { p_list: id, p_clear_all: all });
-            await load(); await loadPrices();
-            broadcast({ reload: true, msg: `${me} התחיל קנייה חדשה` });
-            setSheet(null);
-            say('הקנייה נשמרה בהיסטוריה 👍');
-          }}
+          onFinish={() => { setSheet(null); setFinish(true); }}
           onChangeName={() => { setSheet(null); setAskName(true); }} />
       )}
       {sheet === 'share' && (
@@ -493,6 +501,16 @@ export default function ListPage() {
           <img data-swipe-close src={viewPhoto} alt="" style={{ maxWidth: '96vw', maxHeight: '90vh', borderRadius: 12 }} />
         </div>
       )}
+      {finish && (
+        <Sheet onClose={() => setFinish(false)}>
+          <h3>לסיים את הקנייה?</h3>
+          <p>הרשימה תתרוקן, גם ממה שלא סומן. הסיכום והמחירים נשמרים ב״קניות קודמות״.</p>
+          <button className="btn primary block" style={{ marginTop: 10 }} onClick={finishTrip}>סיום וניקוי הרשימה</button>
+          {!counts.price && counts.found > 0 && <button className="btn block" style={{ marginTop: 8 }} onClick={() => { setFinish(false); setSheet('receipt'); }}>🧾 קודם לצלם חשבונית</button>}
+          <button className="btn block" style={{ marginTop: 8 }} onClick={() => setFinish(false)}>עוד לא</button>
+        </Sheet>
+      )}
+      {undo && <div className="undo"><span>הקנייה הסתיימה</span><button onClick={undoFinish}>ביטול</button><button onClick={() => setUndo(null)} aria-label="סגירה">✕</button></div>}
       {toast && <div className="toast">{toast}</div>}
     </div>
   );
@@ -516,37 +534,24 @@ function ItemRow({ item, me, list, last, onOpen, onToggle, onPhoto }) {
     if (prev && Math.abs(now - prev) / prev >= 0.03) cmp = now > prev ? 'up' : 'down';
   }
   return (
-    <div className={'card item' + (item.status === 'found' ? ' found' : '')} onClick={onOpen}>
+    <div className={'line' + (item.status === 'found' ? ' found' : '')} onClick={onOpen}>
+      <button className={'tick ' + st.cls} onClick={(e) => { e.stopPropagation(); onToggle(); }} aria-label={`${item.name}: ${item.status === 'found' ? 'להחזיר לרשימה' : 'סמן כנמצא'}`}>
+        <i>{item.status === 'need' ? '' : st.icon}</i>
+      </button>
       <Thumb item={item} onPhoto={onPhoto} />
       <div className="grow">
-        <div>
-          <span className="iname">{item.name}</span>
-          {(item.qty !== 1 || item.unit) && <span className="qty">{fmtQty(item.qty)}{item.unit ? ' ' + item.unit : ''}</span>}
-        </div>
-        <div className="meta">
-          {item.status === 'found' && item.done_by && <span className="badge b-found">✓ {item.done_by}</span>}
-          {item.status === 'partial' && <span className="badge b-partial">נמצאו {fmtQty(item.found_qty || 0)} מתוך {fmtQty(item.qty)}</span>}
-          {item.status === 'missing' && <span className="badge b-missing">אין במלאי</span>}
-          {item.status === 'check' && <span className="badge b-check">? לבדיקה</span>}
-          {who && item.status !== 'found' && (
-            <span className="badge" style={{ background: colorFor(who), color: '#fff' }}>👤 {who === me ? 'אני' : who}</span>
-          )}
-          {item.claimed_by && item.status !== 'found' && (
-            <span className="badge b-claim">🔎 {item.claimed_by === me ? 'אני מחפש' : item.claimed_by + ' מחפש'}</span>
-          )}
-          {item.price ? (
-            <span style={cmp ? { color: cmp === 'up' ? 'var(--red)' : 'var(--green)', fontWeight: 700 } : {}}>
-              {shekel(item.price)}{cmp === 'up' ? ' ▲' : cmp === 'down' ? ' ▼' : ''}
-            </span>
-          ) : last ? (
-            <span>פעם קודמת {shekel(last.price)}{last.qty && Number(last.qty) !== 1 ? ` ל-${fmtQty(last.qty)}` : ''}</span>
-          ) : null}
-          {item.note && <span>{item.note}</span>}
-        </div>
+        <span className="iname">{item.name}</span>
+        {item.note && <small>{item.note}</small>}
+        {item.status === 'partial' && <span className="badge b-partial">{fmtQty(item.found_qty || 0)} מתוך {fmtQty(item.qty)}</span>}
+        {item.status === 'missing' && <span className="badge b-missing">אין במלאי</span>}
+        {item.status === 'check' && <span className="badge b-check">לבדיקה</span>}
+        {who && item.status !== 'found' && <span className="badge" style={{ background: colorFor(who), color: '#fff' }}>{who === me ? 'אני' : who}</span>}
+        {item.claimed_by && item.status !== 'found' && <span className="badge b-claim">🔎 {item.claimed_by === me ? 'אני' : item.claimed_by}</span>}
       </div>
-      <button className={'check ' + st.cls} onClick={(e) => { e.stopPropagation(); onToggle(); }} aria-label="סמן כנמצא">
-        {st.icon}
-      </button>
+      {item.price ? (
+        <span className="amt" style={cmp ? { color: cmp === 'up' ? 'var(--red)' : 'var(--green)' } : {}}>{shekel(item.price)}{cmp === 'up' ? ' ▲' : cmp === 'down' ? ' ▼' : ''}</span>
+      ) : null}
+      {(item.qty !== 1 || item.unit) && <span className="amt">{fmtQty(item.qty)}{item.unit ? ' ' + item.unit : ''}</span>}
     </div>
   );
 }

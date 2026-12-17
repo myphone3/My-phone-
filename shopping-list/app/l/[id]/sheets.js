@@ -1,4 +1,5 @@
 'use client';
+import { AccountRow } from '@/components/AccountGate';
 import { installSwipeClose } from '@/lib/swipeClose';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
@@ -7,7 +8,7 @@ import ItemPic from '@/components/ItemPic';
 import { parseText, enTermFor, fmtQty, splitSpoken } from '@/lib/parse';
 import { compressImage } from '@/lib/image';
 import { findImages as searchImages } from '@/lib/images';
-import { getPref, setPref } from '@/lib/local';
+import { getPref, setPref, clearLists } from '@/lib/local';
 import {
   DEFAULT_ORDER, catOrderOf, listAsText, autoSplit, assigneeOf, shekel, unitPrice, fmtDate,
 } from '@/lib/order';
@@ -566,7 +567,7 @@ function b64ToUint8(b64) {
   return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
 }
 
-export function MenuSheet({ list, items, id, me, wake, store, onWake, onClose, onRename, onNewTrip, onChangeName, say, open }) {
+export function MenuSheet({ list, items, id, me, wake, store, onWake, onClose, onRename, onFinish, filters, filter, setFilter, onChangeName, say, open }) {
   const link = typeof window !== 'undefined' ? `${window.location.origin}/l/${id}` : '';
   const missing = items.filter((i) => i.status === 'missing' || i.status === 'partial');
   const [push, setPush] = useState(() => getPref('push_' + id, false));
@@ -605,6 +606,13 @@ export function MenuSheet({ list, items, id, me, wake, store, onWake, onClose, o
     <Sheet onClose={onClose}>
       <h3>{list?.name}</h3>
 
+      {items.length > 0 && <>
+        <div className="menu-sec">👁 מה להציג</div>
+        <div className="chips" style={{ flexWrap: 'wrap' }}>
+          {filters.map(([k, label]) => <button key={k} className={'chip' + (filter === k ? ' on' : '')} onClick={() => { setFilter(k); onClose(); }}>{label}</button>)}
+        </div>
+      </>}
+
       <div className="menu-sec">👥 שיתוף</div>
       <div className="menu-list">
         <button onClick={() => open('share')}><span className="ic">➕</span>שיתוף הרשימה וצירוף חברים</button>
@@ -624,12 +632,7 @@ export function MenuSheet({ list, items, id, me, wake, store, onWake, onClose, o
         <button onClick={() => open('receipt')}><span className="ic">🧾</span>צלם חשבונית — מחירים לכל מוצר</button>
         <button onClick={() => open('trips')}><span className="ic">📊</span>קניות קודמות והשוואת מחירים</button>
         <button onClick={() => copy(listAsText(list, items), 'הרשימה הועתקה')}><span className="ic">📄</span>העתק את הרשימה כטקסט</button>
-        <button onClick={() => { if (confirm('לסיים את הקנייה? הסיכום והמחירים יישמרו, מה שנמצא יימחק, ומה שחסר יישאר לפעם הבאה.\n\nטיפ: אם עוד לא צילמתם חשבונית — כדאי לפני.')) onNewTrip(false); }}>
-          <span className="ic">🔄</span>סיימנו — קנייה חדשה (משאיר את מה שחסר)
-        </button>
-        <button style={{ color: 'var(--red)' }} onClick={() => { if (confirm('למחוק את כל הפריטים ברשימה?')) onNewTrip(true); }}>
-          <span className="ic">🗑️</span>רוקן את כל הרשימה
-        </button>
+        {items.length > 0 && <button onClick={onFinish}><span className="ic">✅</span>סיום קנייה (מרוקן את הרשימה)</button>}
       </div>
 
       <div className="menu-sec">⚙️ הגדרות</div>
@@ -639,6 +642,8 @@ export function MenuSheet({ list, items, id, me, wake, store, onWake, onClose, o
         <button onClick={() => onWake(!wake)}><span className="ic">{wake ? '🔆' : '🔅'}</span>המסך לא נכבה בזמן קנייה: {wake ? 'פועל' : 'כבוי'}</button>
         <button onClick={() => { window.location.href = '/?all'; }}><span className="ic">🏠</span>כל הרשימות שלי / רשימה חדשה</button>
       </div>
+      <div className="menu-sec">👤 החשבון שלי</div>
+      <AccountRow app="shop" onOut={clearLists} />
     </Sheet>
   );
 }
