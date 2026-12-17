@@ -843,19 +843,19 @@ details.fold .fold-body { display: flex; flex-direction: column; gap: 10px; padd
       <button type="button" data-lmode="in" aria-current="true">כניסה</button>
       <button type="button" data-lmode="up" aria-current="false">הרשמה כעובד</button>
     </div>
-    <button class="btn google wide" type="button" id="googleBtn" hidden>
-      <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
-      המשך עם Google
-    </button>
     <div class="field upOnly" hidden><label class="lbl" for="lCode">קוד הצוות שקיבלת מהמנהל</label><input id="lCode" type="text" dir="ltr" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="ABC123"></div>
     <div class="field upOnly" hidden><label class="lbl" for="lName">שם מלא</label><input id="lName" type="text" autocomplete="name"></div>
     <div class="field upOnly" hidden><label class="lbl" for="lPhone">מספר טלפון (חובה)</label><input id="lPhone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="050-1234567"></div>
-    <div class="field"><label class="lbl" for="lEmail">אימייל</label><input id="lEmail" type="email" dir="ltr" autocomplete="username" inputmode="email" placeholder="name@gmail.com"></div>
-    <div class="field"><label class="lbl" for="lPass">סיסמה (לפחות 6 תווים)</label><input id="lPass" type="password" dir="ltr" autocomplete="current-password"></div>
-        <div class="err" id="loginErr" role="alert" hidden></div>
-    <button class="save inOnly" type="button" id="loginBtn">כניסה</button>
-    <button class="save upOnly" type="button" id="signupBtn" hidden>הרשמה והצטרפות לצוות</button>
-    <button class="btn ghost inOnly" type="button" id="forgotBtn">שכחתי סיסמה</button>
+    <button class="btn google wide" type="button" id="googleBtn">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+      <span id="googleTxt">כניסה עם Google</span>
+    </button>
+    <div class="field pwOnly" hidden><label class="lbl" for="lEmail">אימייל</label><input id="lEmail" type="email" dir="ltr" autocomplete="username" inputmode="email" placeholder="name@gmail.com"></div>
+    <div class="field pwOnly" hidden><label class="lbl" for="lPass">סיסמה (לפחות 6 תווים)</label><input id="lPass" type="password" dir="ltr" autocomplete="current-password"></div>
+    <div class="err" id="loginErr" role="alert" hidden></div>
+    <button class="save pwOnly" type="button" id="loginBtn" hidden>כניסה</button>
+    <button class="btn ghost pwOnly" type="button" id="forgotBtn" hidden>שכחתי סיסמה</button>
+    <button class="btn ghost inOnly" type="button" id="pwBtn">Google לא עובד? כניסה עם סיסמה</button>
     <div class="hint" id="loginFoot">נרשמים רק פעם אחת. אחרי זה האפליקציה נכנסת לבד בכל פתיחה.</div>
   </div>
 </div>
@@ -1721,7 +1721,7 @@ details.fold .fold-body { display: flex; flex-direction: column; gap: 10px; padd
     setStatus();
     if (state.tab === "team") loadOverview();
   }
-  function addAccount(session) {
+  function addAccount(session, google) {
     var u = session.user;
     var a = accts.list.filter(function (x) { return x.uid === u.id; })[0];
     if (!a) { a = { uid: u.id, email: u.email, name: "" }; accts.list.push(a); }
@@ -1732,6 +1732,7 @@ details.fold .fold-body { display: flex; flex-direction: column; gap: 10px; padd
       a.googleName = md.full_name || md.name || a.googleName || "";
       a.provider = "google";
     }
+    if (google) { a.googleAvatar = google.avatar || a.googleAvatar || ""; a.googleName = google.name || a.googleName || ""; a.provider = "google"; }
     a.session = { access_token: session.access_token, refresh_token: session.refresh_token };
     accts.active = u.id; saveAccts();
     return activate(u.id);
@@ -2987,10 +2988,11 @@ details.fold .fold-body { display: flex; flex-direction: column; gap: 10px; padd
   var loginMode = "first", lmode = "in";
   function setLmode(m) {
     lmode = m;
-    $$("#loginModes button").forEach(function (b) { b.setAttribute("aria-current", String(b.getAttribute("data-lmode") === m)); });
+    $$("#loginModes button").forEach(function (b) { b.setAttribute("aria-current", String(b.getAttribute("data-lmode") === (m === "pw" ? "in" : m))); });
     $$(".upOnly").forEach(function (x) { x.hidden = m !== "up"; });
     $$(".inOnly").forEach(function (x) { x.hidden = m !== "in"; });
-    $("lPass").autocomplete = m === "up" ? "new-password" : "current-password";
+    $$(".pwOnly").forEach(function (x) { x.hidden = m !== "pw"; });
+    $("googleTxt").textContent = m === "up" ? "הרשמה עם Google" : "כניסה עם Google";
     $("loginErr").hidden = true;
   }
   $$("#loginModes button").forEach(function (b) { b.addEventListener("click", function () { setLmode(b.getAttribute("data-lmode")); }); });
@@ -3009,7 +3011,7 @@ details.fold .fold-body { display: flex; flex-direction: column; gap: 10px; padd
   }
   $("loginClose").addEventListener("click", hide);
   function loginError(msg) { $("loginErr").textContent = msg; $("loginErr").hidden = false; }
-  function busy(on) { $("loginBtn").disabled = on; $("signupBtn").disabled = on; $("googleBtn").disabled = on; }
+  function busy(on) { $("loginBtn").disabled = on; $("googleBtn").disabled = on; }
   function readCreds() {
     var email = $("lEmail").value.trim().toLowerCase(), pass = $("lPass").value;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { loginError("כתובת האימייל לא תקינה."); return null; }
@@ -3035,56 +3037,69 @@ details.fold .fold-body { display: flex; flex-direction: column; gap: 10px; padd
     var c = readCreds(); if (!c) return;
     busy(true); try { await doLogin(c); } finally { busy(false); }
   });
-  $("signupBtn").addEventListener("click", async function () {
-    $("loginErr").hidden = true;
-    var name = $("lName").value.trim(), phone = $("lPhone").value.trim(), code = $("lCode").value.trim().toUpperCase();
-    if (!/^[A-Z0-9]{6}$/.test(code)) { loginError("צריך את קוד הצוות (6 תווים) שקיבלת מהמנהל."); return; }
-    if (!name) { loginError("צריך לכתוב שם."); return; }
-    if (!phoneOk(phone)) { loginError("צריך מספר טלפון תקין."); return; }
-    var c = readCreds(); if (!c) return;
-    busy(true);
-    try {
-      var res = await fetch(SB_URL + "/functions/v1/signup", {
-        method: "POST", headers: { "Content-Type": "application/json", apikey: SB_KEY },
-        body: JSON.stringify({ email: c.email, password: c.pass, name: name, phone: phone, code: code })
-      });
-      var body = await res.json().catch(function () { return {}; });
-      if (!res.ok) {
-        if (body.error === "exists") loginError("כבר יש חשבון עם האימייל הזה. עבור ל„כניסה”.");
-        else if (body.error === "bad_code") loginError("קוד הצוות לא נכון. בדוק אותו עם המנהל.");
-        else if (body.error === "bad_phone") loginError("צריך מספר טלפון תקין.");
-        else if (body.error === "not_ready") loginError("ההרשמה עוד לא פתוחה. נסה שוב מאוחר יותר.");
-        else if (body.error === "bad_email") loginError("כתובת האימייל לא תקינה.");
-        else if (body.error === "weak_password") loginError("הסיסמה צריכה להיות 6 עד 72 תווים.");
-        else loginError("יצירת החשבון נכשלה. נסה שוב בעוד רגע.");
-        return;
-      }
-      pendingJoin = "";
-      if (await doLogin(c)) { $("lName").value = ""; $("lPhone").value = ""; $("lCode").value = ""; }
-    } catch (e) { loginError("אין חיבור לאינטרנט. נסה שוב."); }
-    finally { busy(false); }
-  });
-  $("lPass").addEventListener("keydown", function (ev) { if (ev.key === "Enter") (lmode === "up" ? $("signupBtn") : $("loginBtn")).click(); });
+  $("pwBtn").addEventListener("click", function () { setLmode("pw"); });
+  $("lPass").addEventListener("keydown", function (ev) { if (ev.key === "Enter") $("loginBtn").click(); });
 
-  fetch(SB_URL + "/auth/v1/settings", { headers: { apikey: SB_KEY } })
-    .then(function (r) { return r.json(); })
-    .then(function (s) { $("googleBtn").hidden = !(s && s.external && s.external.google); })
-    .catch(function () {});
+  // Google: the store's Google connection signs the person in, and the google-login function opens
+  // the bonus account with the same email. Existing accounts keep all their data.
+  var STORE_AUTH = "https://iiaxizrezhczgutqijbe.supabase.co/auth/v1/authorize", BRIDGE = "https://my-phone-iota.vercel.app/meida-auth.html?app=bonus";
+  var gToken = "";
+  function readJoin() {
+    var name = $("lName").value.trim(), phone = $("lPhone").value.trim(), code = $("lCode").value.trim().toUpperCase();
+    if (!/^[A-Z0-9]{6}$/.test(code)) { loginError("צריך את קוד הצוות (6 תווים) שקיבלת מהמנהל."); return null; }
+    if (!name) { loginError("צריך לכתוב שם."); return null; }
+    if (!phoneOk(phone)) { loginError("צריך מספר טלפון תקין."); return null; }
+    return { name: name, phone: phone, code: code };
+  }
   $("googleBtn").addEventListener("click", async function () {
+    $("loginErr").hidden = true;
+    var join = lmode === "up" ? readJoin() : {};
+    if (!join) return;
     busy(true);
-    var r = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + "/", queryParams: { prompt: "select_account" } } });
-    if (r.error) { busy(false); loginError("לא הצלחתי לפתוח את Google. נסה שוב."); }
+    if (gToken) { try { await googleLogin(gToken, join); } finally { busy(false); } return; }
+    lsSet("bt.google", { at: Date.now(), join: join });
+    location.href = STORE_AUTH + "?provider=google&prompt=select_account&redirect_to=" + encodeURIComponent(BRIDGE);
   });
+  window.addEventListener("pageshow", function (ev) { if (ev.persisted) busy(false); });
+  async function googleLogin(token, join) {
+    var G = { bad_code: "קוד הצוות לא נכון. בדוק אותו עם המנהל.", bad_phone: "צריך מספר טלפון תקין.", name_required: "צריך לכתוב שם." };
+    var res, body;
+    try {
+      res = await fetch(SB_URL + "/functions/v1/google-login", {
+        method: "POST", headers: { "Content-Type": "application/json", apikey: SB_KEY }, body: JSON.stringify(Object.assign({ token: token }, join))
+      });
+      body = await res.json().catch(function () { return {}; });
+    } catch (e) { gToken = token; loginError("אין חיבור לאינטרנט. נסה שוב."); return false; }
+    if (body.error === "no_account") {
+      gToken = token; setLmode("up");
+      loginError("אין עדיין חשבון בונוסים ל־" + body.email + ". עובד חדש? ממלאים כאן את הפרטים. כבר יש לך חשבון? נכנסים עם כתובת Gmail אחרת.");
+      return false;
+    }
+    if (!res.ok || !body.hash) { gToken = G[body.error] ? token : ""; loginError(G[body.error] || "הכניסה עם Google לא הצליחה. נסה שוב."); return false; }
+    var r = await sb.auth.verifyOtp({ token_hash: body.hash, type: "magiclink" });
+    if (r.error || !r.data.session) { gToken = ""; loginError("הכניסה עם Google לא הצליחה. נסה שוב."); return false; }
+    gToken = ""; pendingJoin = "";
+    hide();
+    await addAccount(r.data.session, { name: body.name, avatar: body.avatar });
+    toast("מחובר עם Google: " + body.email);
+    return true;
+  }
   async function handleOAuthReturn() {
     var h = location.hash.slice(1);
     if (!h || (h.indexOf("access_token=") < 0 && h.indexOf("error") < 0)) return false;
-    var p = new URLSearchParams(h);
+    var p = new URLSearchParams(h), asked = lsGet("bt.google", null);
     history.replaceState(null, "", location.pathname);
-    if (p.get("error")) { openLogin(accts.list.length ? "add" : "first"); loginError("ההתחברות עם Google בוטלה או נכשלה."); return true; }
-    var r = await sb.auth.setSession({ access_token: p.get("access_token"), refresh_token: p.get("refresh_token") });
-    if (r.error || !r.data.session) { openLogin(accts.list.length ? "add" : "first"); loginError("ההתחברות עם Google נכשלה. נסה שוב."); return true; }
-    await addAccount(r.data.session);
-    toast("מחובר עם Google: " + r.data.session.user.email);
+    lsDel("bt.google");
+    // only continue a sign-in that started on this phone
+    if (!asked || Date.now() - asked.at > 15 * 60000) return false;
+    openLogin(accts.list.length ? "add" : "first");
+    if (p.get("error") || !p.get("access_token")) { loginError("ההתחברות עם Google בוטלה או נכשלה."); return true; }
+    var j = asked.join || {};
+    if (j.code) { setLmode("up"); $("lName").value = j.name; $("lPhone").value = j.phone; $("lCode").value = j.code; }
+    busy(true);
+    $("googleTxt").textContent = "מתחבר…";
+    var done = false;
+    try { done = await googleLogin(p.get("access_token"), j); } finally { busy(false); if (!done) $("googleTxt").textContent = lmode === "up" ? "הרשמה עם Google" : "כניסה עם Google"; }
     return true;
   }
 
