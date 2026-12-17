@@ -70,7 +70,7 @@
     margin: 0 auto; max-width: 480px; min-height: 100vh; color: var(--text); background: transparent;
     font-family: -apple-system, "SF Pro Display", "Segoe UI", Roboto, Arial, sans-serif;
     -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
-    padding: max(14px, env(safe-area-inset-top)) 16px calc(var(--tabbar) + 92px + env(safe-area-inset-bottom));
+    padding: max(14px, env(safe-area-inset-top)) 16px calc(var(--tabbar) + 34px + env(safe-area-inset-bottom));
   }
   body::before {
     content: ""; position: fixed; inset: 0; z-index: -1;
@@ -260,14 +260,15 @@
   nav.tabbar button.on { color: #fff; background: var(--accent); box-shadow: 0 8px 18px rgba(167, 139, 250, .38); font-weight: 600; }
   nav.tabbar button:active { transform: scale(.96); }
 
-  /* שורת חיפוש קבועה, מעל הלשוניות */
+  /* כפתור חיפוש עגול, ליד הלשוניות */
+  nav.tabbar { width: min(calc(100% - 32px - 78px), 342px); transform: translateX(calc(-50% + 39px)); }
   .searchbar {
-    position: fixed; z-index: 10; left: 50%; transform: translateX(-50%);
-    bottom: calc(var(--tabbar) + 22px + env(safe-area-inset-bottom)); width: min(calc(100% - 32px), 420px);
-    height: 48px; border-radius: 999px; display: flex; align-items: center; gap: 10px; padding: 0 18px;
-    font: inherit; font-size: 15px; color: var(--muted); text-align: start;
+    position: fixed; z-index: 10; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom));
+    width: 68px; height: 68px; min-height: 68px; border: 0; border-radius: 50%; padding: 0; display: grid; place-items: center;
+    margin-left: calc(max(-50vw, -210px - 16px) + 16px);
+    color: #fff; background: var(--accent); box-shadow: 0 8px 18px rgba(167, 139, 250, .38);
   }
-  .searchbar svg { width: 20px; height: 20px; flex: none; }
+  .searchbar svg { width: 27px; height: 27px; }
   .search-screen {
     position: fixed; inset: 0; z-index: 25; overflow-y: auto; background: var(--bg);
     padding: max(14px, env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
@@ -275,7 +276,13 @@
   }
   .search-top { display: flex; gap: 10px; margin-bottom: 14px; }
   .search-top input { flex: 1; min-width: 0; }
-  .search-top button { width: 56px; height: 56px; border-radius: 18px; font-size: 18px; flex: none; }
+  .search-top { align-items: center; }
+  .search-field { flex: 1; min-width: 0; position: relative; }
+  .search-field input { width: 100%; padding-inline-end: 52px; }
+  .search-top #searchClear { position: absolute; inset-inline-end: 4px; top: 50%; transform: translateY(-50%); width: 46px; height: 46px; min-height: 46px; padding: 0; border: 0; background: none; box-shadow: none; display: grid; place-items: center; }
+  .search-top #searchClear[hidden] { display: none; }
+  #searchClear span { width: 26px; height: 26px; border-radius: 50%; background: var(--muted); color: #fff; display: grid; place-items: center; font-size: 13px; }
+  .search-top #searchClose { width: auto; min-height: 48px; padding: 0 6px; border: 0; background: none; box-shadow: none; font-size: 16px; font-weight: 600; flex: none; }
   .page-title { font-size: 24px; font-weight: 700; margin: 4px 4px 14px; }
   /* הגדרות: כל נושא סגור, נפתח בלחיצה */
   .fold { padding: 0; }
@@ -289,7 +296,7 @@
   .fold[open] .chev { transform: rotate(90deg); }
   .fold-body { padding: 0 16px 16px; }
   .toast {
-    position: fixed; left: 50%; transform: translate(-50%, 10px); bottom: calc(var(--tabbar) + 82px + env(safe-area-inset-bottom));
+    position: fixed; left: 50%; transform: translate(-50%, 10px); bottom: calc(var(--tabbar) + 24px + env(safe-area-inset-bottom));
     padding: 11px 18px; border-radius: 999px; font-size: 13.5px; color: var(--text);
     opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 40; max-width: 90vw; text-align: center;
   }
@@ -538,12 +545,12 @@
   </main>
   </div>
 
-  <button class="searchbar glass" id="searchBar" type="button"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><span>חיפוש: אפליקציה, סרטון, כל דבר…</span></button>
+  <button class="searchbar" id="searchBar" type="button" aria-label="חיפוש"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button>
 
   <div class="search-screen" id="searchScreen" hidden>
     <div class="search-top">
-      <input class="field" id="query" dir="auto" placeholder="מה מחפשים?" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
-      <button id="searchClose" aria-label="סגירה">✕</button>
+      <div class="search-field"><input class="field" id="query" dir="auto" placeholder="מה מחפשים?" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button id="searchClear" type="button" aria-label="מחיקת הטקסט" hidden><span>✕</span></button></div>
+      <button id="searchClose" type="button">סגירה</button>
     </div>
     <section class="card glass" id="searchAppsCard" hidden>
       <h2>אפליקציות בטלוויזיה</h2>
@@ -1065,6 +1072,7 @@
     buzz();
     $('searchScreen').hidden = false;
     document.body.style.overflow = 'hidden';
+    syncClear();
     renderSearchApps();
     query.focus();
   }
@@ -1075,7 +1083,10 @@
   }
   $('searchBar').onclick = openSearch;
   $('searchClose').onclick = () => { buzz(); closeSearch(); };
-  query.addEventListener('input', renderSearchApps);
+  // ה-X מוחק את מה שנכתב ונשאר בחיפוש. "סגירה" חוזרת לשלט.
+  const syncClear = () => { $('searchClear').hidden = !query.value; };
+  $('searchClear').onclick = () => { buzz(); query.value = ''; syncClear(); renderSearchApps(); query.focus(); };
+  query.addEventListener('input', () => { syncClear(); renderSearchApps(); });
   // פתחו אפליקציה מהחיפוש - חוזרים לשלט
   $('searchApps').addEventListener('click', () => setTimeout(() => { closeSearch(); showTab('remote'); }, 250));
 

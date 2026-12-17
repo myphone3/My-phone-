@@ -52,12 +52,12 @@ object PowerWatch {
         if (!RemoteAccessibility.homeTakeover(app)) return
         openHome(app)
         val previous = beforeOff
-        for (delay in listOf(1500L, 4000L)) {
+        val homes = RemoteAccessibility.originalHomes(app)
+        for (delay in listOf(1500L, 4000L, 8000L, 15000L)) {
             main.postDelayed({
                 val now = RemoteAccessibility.instance?.foregroundPackage()
-                val original = RemoteAccessibility.originalHome(app)?.substringBefore('/')
                 // מחליפים רק אם המסך חזר לבד למה שהיה לפני הכיבוי או למסך של היצרן - לא אם בחרתם כבר אפליקציה
-                val unwanted = now != null && now != app.packageName && (now == previous || now == original)
+                val unwanted = now != null && now != app.packageName && ((now == previous && delay <= 4000L) || now in homes)
                 if (unwanted && !AirPlayServer.isActive && !MirrorServer.isActive) openHome(app)
             }, delay)
         }

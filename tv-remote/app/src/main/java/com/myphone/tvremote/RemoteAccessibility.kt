@@ -21,9 +21,9 @@ class RemoteAccessibility : AccessibilityService() {
         instance = this
         RemoteService.start(this)
         // בהדלקה: אם הטלוויזיה פתחה את מסך הבית של היצרן - מחליפים מיד לשלנו
-        // אחרי הדלקה מלאה (גם מהשקע) הטלוויזיה עולה לאט - בודקים כמה פעמים ב-20 השניות הראשונות
+        // אחרי הדלקה מלאה (גם מהשקע) הטלוויזיה עולה לאט - בודקים כמה פעמים ב-45 השניות הראשונות
         val handler = android.os.Handler(mainLooper)
-        for (delay in listOf(800L, 2500L, 5000L, 9000L, 14000L, 20000L)) {
+        for (delay in listOf(800L, 2500L, 5000L, 9000L, 14000L, 20000L, 30000L, 45000L)) {
             handler.postDelayed({
                 if (isOriginalHome(foregroundPackage(), rootInActiveWindow?.className?.toString(), allowAnyClass = true)) {
                     lastHomeSwitch = 0
@@ -46,20 +46,19 @@ class RemoteAccessibility : AccessibilityService() {
 
     private fun isOriginalHome(pkg: String?, cls: String?, allowAnyClass: Boolean): Boolean {
         if (pkg == null || pkg == packageName || !homeTakeover(this)) return false
-        val original = originalHome(this) ?: return false
-        if (pkg != original.substringBefore('/')) return false
+        if (pkg !in originalHomes(this)) return false
         if (allowAnyClass || cls == null) return true
         // כל המסכים של היצרן שמשמשים כמסך בית (יש יצרנים עם כמה - למשל אחד להדלקה ואחד רגיל)
-        val classes = homeClasses ?: (listOf(original.substringAfter('/')) + try {
+        val classes = homeClasses[pkg] ?: try {
             packageManager.queryIntentActivities(
                 Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage(pkg),
                 android.content.pm.PackageManager.MATCH_DISABLED_COMPONENTS,
             ).map { it.activityInfo.name }
-        } catch (e: Exception) { emptyList() }).toSet().also { homeClasses = it }
+        } catch (e: Exception) { emptyList() }.toSet().also { homeClasses[pkg] = it }
         return classes.any { cls == it || cls.substringAfterLast('.') == it.substringAfterLast('.') }
     }
 
-    private var homeClasses: Set<String>? = null
+    private val homeClasses = mutableMapOf<String, Set<String>>()
 
     private fun openOurHome() {
         val now = android.os.SystemClock.uptimeMillis()
@@ -185,6 +184,20 @@ class RemoteAccessibility : AccessibilityService() {
     companion object {
         fun homeTakeover(context: android.content.Context) =
             context.getSharedPreferences("home", MODE_PRIVATE).getBoolean("takeover", false)
+
+        /**
+         * כל מסכי הבית שיש בטלוויזיה חוץ משלנו. יש יצרנים עם אחד להדלקה ואחר ליום-יום, ולכן לא מספיק להכיר רק אחד.
+         */
+        fun originalHomes(context: android.content.Context): Set<String> {
+            val found = try {
+                context.packageManager.queryIntentActivities(
+                    Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),
+                    android.content.pm.PackageManager.MATCH_DISABLED_COMPONENTS,
+                ).map { it.activityInfo.packageName }
+            } catch (e: Exception) { emptyList() }
+            return (found + listOfNotNull(originalHome(context)?.substringBefore('/')))
+                .filter { it != context.packageName && it != "com.android.settings" && it != "com.android.tv.settings" }.toSet()
+        }
 
         /** מסך הבית המקורי של היצרן ("חבילה/מסך"). אם עוד לא נשמר - מוצאים ושומרים. */
         fun originalHome(context: android.content.Context): String? {

@@ -28,6 +28,11 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
+        <!-- בלי זה אנדרואיד 11 ומעלה מסתיר מאיתנו את מסך הבית של היצרן, ואז אי אפשר להחליף אותו בהדלקה -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
     </queries>
 
     <application

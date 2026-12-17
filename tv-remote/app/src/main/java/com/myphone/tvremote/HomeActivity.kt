@@ -521,23 +521,54 @@ class HomeActivity : Activity() {
     }
 
     /**
-     * ברשימת כל האפליקציות: בסוף שורה ממשיכים לתחילת השורה הבאה (ומתחילת שורה - לסוף הקודמת).
+     * ברשימת כל האפליקציות כל חץ ממשיך הלאה: בסוף שורה לשורה הבאה, מהשורה האחרונה חזרה להתחלה,
+     * ובעמודה שחסרה בה אפליקציה - לקרובה ביותר. "נפתחו לאחרונה" היא השורה הראשונה.
      * המסך מימין לשמאל, אז "שמאלה" זה קדימה.
      */
     private fun wrapGridKey(v: View, keyCode: Int, event: KeyEvent): Boolean {
-        if (event.action != KeyEvent.ACTION_DOWN || v.parent !== grid) return false
-        val i = grid.indexOfChild(v)
+        if (event.action != KeyEvent.ACTION_DOWN) return false
+        val recent = (0 until recentRow.childCount).map { recentRow.getChildAt(it) }
+        val all = (0 until grid.childCount).map { grid.getChildAt(it) }
+        val flat = recent + all
+        val at = flat.indexOf(v)
+        if (at < 0 || all.isEmpty()) return false
         val cols = grid.columnCount
+        val inRecent = at < recent.size
+        val i = at - recent.size // המקום ברשימה הגדולה (כשלא ב"נפתחו לאחרונה")
         val rtl = grid.layoutDirection == View.LAYOUT_DIRECTION_RTL
         val forward = if (rtl) KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT
         val back = if (rtl) KeyEvent.KEYCODE_DPAD_RIGHT else KeyEvent.KEYCODE_DPAD_LEFT
-        val target = when (keyCode) {
-            forward -> if (i % cols == cols - 1 || i == grid.childCount - 1) i + 1 else return false
-            back -> if (i % cols == 0) i - 1 else return false
+        val target: View? = when (keyCode) {
+            forward -> flat[(at + 1) % flat.size]
+            back -> flat[(at - 1 + flat.size) % flat.size]
+            KeyEvent.KEYCODE_DPAD_DOWN -> when {
+                inRecent -> all[minOf(at, all.size - 1)]
+                i + cols < all.size -> all[i + cols]
+                i / cols < (all.size - 1) / cols -> all.last()
+                else -> (recent.ifEmpty { all }).let { it[minOf(i % cols, it.size - 1)] }
+            }
+            KeyEvent.KEYCODE_DPAD_UP -> when {
+                inRecent -> null // לכפתורים שלמעלה
+                i >= cols -> all[i - cols]
+                recent.isNotEmpty() -> recent[minOf(i, recent.size - 1)]
+                else -> null
+            }
+            else -> null
+        }
+        return target?.requestFocus() ?: false
+    }
+
+    /** במועדפים: מהאחרון ממשיכים לראשון, ולהפך. */
+    private fun wrapFavKey(v: View, keyCode: Int): Boolean {
+        val n = favRow.childCount
+        val i = favRow.indexOfChild(v.parent as? View ?: return false)
+        if (n < 2 || i < 0) return false
+        val step = when (keyCode) {
+            KeyEvent.KEYCODE_DPAD_LEFT -> 1
+            KeyEvent.KEYCODE_DPAD_RIGHT -> -1
             else -> return false
         }
-        // בסוף הרשימה / בהתחלה שלה - נשארים במקום (ולא קופצים למקום אחר במסך)
-        grid.getChildAt(target)?.requestFocus()
+        (favRow.getChildAt((i + step + n) % n) as? ViewGroup)?.getChildAt(0)?.requestFocus()
         return true
     }
 
@@ -572,7 +603,7 @@ class HomeActivity : Activity() {
             render()
         })
 
-        if (!drawerOpen && (hadFocusInRow || currentFocus == null)) favRow.getChildAt(0)?.requestFocus()
+        if (!drawerOpen && (hadFocusInRow || currentFocus == null)) focusFirstFavorite()
     }
 
     private fun favoriteCard(app: App): View {
@@ -593,37 +624,44 @@ class HomeActivity : Activity() {
                     image.setImageDrawable(banner)
                 } else {
                     image.scaleType = ImageView.ScaleType.FIT_CENTER
-                    image.setPadding(dp(30), dp(14), dp(30), dp(34))
+                    image.setPadding(dp(16), dp(12), dp(16), dp(12))
                     image.background = GradientDrawable(
                         GradientDrawable.Orientation.TL_BR,
                         intArrayOf(Color.parseColor("#FFE4EC"), Color.parseColor("#EDE4FF")),
                     )
                     image.setImageDrawable(icon)
-                    card.addView(text(app.label, 15f, "#4A3470", bold = true).apply {
-                        gravity = Gravity.CENTER
-                        maxLines = 1
-                        ellipsize = TextUtils.TruncateAt.END
-                    }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM).apply {
-                        bottomMargin = dp(8)
-                    })
                 }
             }
         }
         card.setOnClickListener { launch(app) }
         card.setOnLongClickListener { showAppMenu(app); true }
         card.onFocusChangeListener = focusAnimator(1.12f)
-        card.setOnKeyListener { _, keyCode, event ->
+        card.setOnKeyListener { v, keyCode, event ->
             when {
+                event.action == KeyEvent.ACTION_DOWN && wrapFavKey(v, keyCode) -> true
                 keyCode == KeyEvent.KEYCODE_DPAD_DOWN && event.action == KeyEvent.ACTION_DOWN -> { openDrawer(); true }
                 keyCode == KeyEvent.KEYCODE_MENU && event.action == KeyEvent.ACTION_UP -> { showAppMenu(app); true }
                 else -> false
             }
         }
-        card.layoutParams = LinearLayout.LayoutParams(dp(favWidth), dp(favWidth * 9 / 16)).apply {
-            marginStart = dp(FAV_GAP / 2)
-            marginEnd = dp(FAV_GAP / 2)
+        // התמונה ממלאת את הכרטיס, והשם כתוב מתחת
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            clipChildren = false
+            addView(card, LinearLayout.LayoutParams(dp(favWidth), dp(favWidth * 9 / 16)))
+            addView(text(app.label, 15f, "#FFFFFF", weight = 600).apply {
+                gravity = Gravity.CENTER
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                shadow(this)
+                setPadding(0, dp(12), 0, 0)
+            }, LinearLayout.LayoutParams(dp(favWidth), ViewGroup.LayoutParams.WRAP_CONTENT))
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                marginStart = dp(FAV_GAP / 2)
+                marginEnd = dp(FAV_GAP / 2)
+            }
         }
-        return card
     }
 
     private fun addFavoriteCard(): View {
@@ -728,13 +766,18 @@ class HomeActivity : Activity() {
         grid.getChildAt(0)?.requestFocus()
     }
 
+    private fun focusFirstFavorite() {
+        val first = favRow.getChildAt(0) ?: return
+        if (first.isFocusable) first.requestFocus() else (first as? ViewGroup)?.getChildAt(0)?.requestFocus()
+    }
+
     private fun closeDrawer() {
         if (!drawerOpen) return
         drawerOpen = false
         setBehindFocusable(true)
         drawer.animate().alpha(0f).translationY(dp(60).toFloat()).setDuration(200)
             .withEndAction { drawer.visibility = View.GONE }.start()
-        favRow.getChildAt(0)?.requestFocus()
+        focusFirstFavorite()
     }
 
     private fun setBehindFocusable(on: Boolean) {
@@ -803,6 +846,8 @@ class HomeActivity : Activity() {
     }
 
     private fun loadBanner(app: App): Drawable? = try {
+        // התמונה של המתכונים בלי הכיתוב: השם כבר כתוב מתחת לכרטיס
+        if (app.pkg == "app.matkonim.tv") getDrawable(R.drawable.card_matkonim) else
         app.info.activityInfo.loadBanner(packageManager)
             ?: packageManager.getApplicationBanner(app.pkg)
     } catch (e: Exception) {
