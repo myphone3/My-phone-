@@ -17,7 +17,7 @@ const json = (body: unknown, status = 200) =>
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "method" }, 405);
-  let body: { token?: string; name?: string; phone?: string; code?: string };
+  let body: { token?: string; name?: string; phone?: string; code?: string; solo?: boolean };
   try { body = await req.json(); } catch { return json({ error: "bad_request" }, 400); }
   const token = String(body.token || "");
   if (!/^[\w-]+\.[\w-]+\.[\w-]+$/.test(token) || token.length > 8000) return json({ error: "bad_token" }, 401);
@@ -46,6 +46,11 @@ Deno.serve(async (req) => {
     const name = String(body.name || "").trim().slice(0, 80);
     const phone = String(body.phone || "").trim().slice(0, 30);
     const code = String(body.code || "").trim().toUpperCase();
+    if (body.solo === true && !code) {
+      // A personal, empty account of their own, outside any team
+      const { error } = await admin.auth.admin.createUser({ email, email_confirm: true });
+      if (error) return json({ error: "failed" }, 500);
+    } else {
     if (!code) return json({ error: "no_account", email }, 404);
     if (!name) return json({ error: "name_required" }, 400);
     if (phone.replace(/\D/g, "").length < 9) return json({ error: "bad_phone" }, 400);
@@ -59,6 +64,7 @@ Deno.serve(async (req) => {
     await admin.from("settings").upsert({ user_id: uid, name, my_phone: phone });
     const { error: mErr } = await admin.from("team_members").insert({ user_id: uid, team_id: team.id, role: "member" });
     if (mErr) return json({ error: "join_failed" }, 500);
+    }
   }
 
   const { data: link, error: lErr } = await admin.auth.admin.generateLink({ type: "magiclink", email });

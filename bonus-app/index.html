@@ -855,6 +855,7 @@ details.fold .fold-body { display: flex; flex-direction: column; gap: 10px; padd
     <div class="err" id="loginErr" role="alert" hidden></div>
     <button class="save pwOnly" type="button" id="loginBtn" hidden>כניסה</button>
     <button class="btn ghost pwOnly" type="button" id="forgotBtn" hidden>שכחתי סיסמה</button>
+    <button class="save" type="button" id="soloBtn" hidden>פתיחת יומן חדש משלי</button>
     <button class="btn ghost inOnly" type="button" id="pwBtn">Google לא עובד? כניסה עם סיסמה</button>
     <div class="hint" id="loginFoot">נרשמים רק פעם אחת. אחרי זה האפליקציה נכנסת לבד בכל פתיחה.</div>
   </div>
@@ -2993,7 +2994,7 @@ details.fold .fold-body { display: flex; flex-direction: column; gap: 10px; padd
     $$(".inOnly").forEach(function (x) { x.hidden = m !== "in"; });
     $$(".pwOnly").forEach(function (x) { x.hidden = m !== "pw"; });
     $("googleTxt").textContent = m === "up" ? "הרשמה עם Google" : "כניסה עם Google";
-    $("loginErr").hidden = true;
+    $("loginErr").hidden = true; $("soloBtn").hidden = true;
   }
   $$("#loginModes button").forEach(function (b) { b.addEventListener("click", function () { setLmode(b.getAttribute("data-lmode")); }); });
   function openLogin(mode, email) {
@@ -3011,7 +3012,7 @@ details.fold .fold-body { display: flex; flex-direction: column; gap: 10px; padd
   }
   $("loginClose").addEventListener("click", hide);
   function loginError(msg) { $("loginErr").textContent = msg; $("loginErr").hidden = false; }
-  function busy(on) { $("loginBtn").disabled = on; $("googleBtn").disabled = on; }
+  function busy(on) { $("loginBtn").disabled = on; $("soloBtn").disabled = on; $("googleBtn").disabled = on; }
   function readCreds() {
     var email = $("lEmail").value.trim().toLowerCase(), pass = $("lPass").value;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { loginError("כתובת האימייל לא תקינה."); return null; }
@@ -3056,9 +3057,14 @@ details.fold .fold-body { display: flex; flex-direction: column; gap: 10px; padd
     var join = lmode === "up" ? readJoin() : {};
     if (!join) return;
     busy(true);
-    if (gToken) { try { await googleLogin(gToken, join); } finally { busy(false); } return; }
+    if (gToken && lmode === "up") { try { await googleLogin(gToken, join); } finally { busy(false); } return; }
     lsSet("bt.google", { at: Date.now(), join: join });
     location.href = STORE_AUTH + "?provider=google&prompt=select_account&redirect_to=" + encodeURIComponent(BRIDGE);
+  });
+  $("soloBtn").addEventListener("click", async function () {
+    if (!gToken) return;
+    $("loginErr").hidden = true; busy(true);
+    try { await googleLogin(gToken, { solo: true }); } finally { busy(false); }
   });
   window.addEventListener("pageshow", function (ev) { if (ev.persisted) busy(false); });
   async function googleLogin(token, join) {
@@ -3071,8 +3077,9 @@ details.fold .fold-body { display: flex; flex-direction: column; gap: 10px; padd
       body = await res.json().catch(function () { return {}; });
     } catch (e) { gToken = token; loginError("אין חיבור לאינטרנט. נסה שוב."); return false; }
     if (body.error === "no_account") {
-      gToken = token; setLmode("up");
-      loginError("אין עדיין חשבון בונוסים ל־" + body.email + ". עובד חדש? ממלאים כאן את הפרטים. כבר יש לך חשבון? נכנסים עם כתובת Gmail אחרת.");
+      gToken = token; setLmode("in"); $("soloBtn").hidden = false;
+      $("googleTxt").textContent = "כניסה עם חשבון Google אחר";
+      loginError("אין עדיין יומן בונוסים ל־" + body.email + ". אפשר לפתוח יומן חדש וריק, שרק אתה רואה. כבר יש לך יומן? נכנסים עם כתובת ה־Gmail שלו. עובד בצוות? לוחצים למעלה על „הרשמה כעובד”.");
       return false;
     }
     if (!res.ok || !body.hash) { gToken = G[body.error] ? token : ""; loginError(G[body.error] || "הכניסה עם Google לא הצליחה. נסה שוב."); return false; }
@@ -3099,7 +3106,7 @@ details.fold .fold-body { display: flex; flex-direction: column; gap: 10px; padd
     busy(true);
     $("googleTxt").textContent = "מתחבר…";
     var done = false;
-    try { done = await googleLogin(p.get("access_token"), j); } finally { busy(false); if (!done) $("googleTxt").textContent = lmode === "up" ? "הרשמה עם Google" : "כניסה עם Google"; }
+    try { done = await googleLogin(p.get("access_token"), j); } finally { busy(false); if (!done && $("googleTxt").textContent === "מתחבר…") $("googleTxt").textContent = lmode === "up" ? "הרשמה עם Google" : "כניסה עם Google"; }
     return true;
   }
 
