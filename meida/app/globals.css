@@ -642,6 +642,9 @@ body { overflow-x: clip; }
 .sl-ic img { width: 24px; height: 24px; object-fit: contain; border-radius: 5px; background: #fff; }
 .sl-nm { flex: 1; min-width: 0; font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sl-q { font-size: 12px; color: var(--violet); font-weight: 800; flex: none; font-variant-numeric: tabular-nums; }
+.sl-nm.two { white-space: normal; padding: 6px 0; line-height: 1.25; }
+.sl-nm.two b { display: block; font-weight: 700; overflow-wrap: anywhere; }
+.sl-nm.two small { display: block; font-size: 13px; font-weight: 500; color: var(--muted); }
 .sl-qa { flex: none; height: 30px; padding: 0 10px; border-radius: 8px; font-size: 12px; font-weight: 800; white-space: nowrap; }
 .sl-qa.ord { background: var(--blue-soft); color: var(--blue); }
 .sl-qa.arr { background: var(--green-soft); color: var(--green); }
