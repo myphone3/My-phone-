@@ -36,10 +36,22 @@ export const LAB_PARTS = [
   { k: 'screen', e: '📱', label: 'מסך', many: 'מסכים', pre: true },
   { k: 'battery', e: '🔋', label: 'סוללה', many: 'סוללות', pre: true },
   { k: 'port', e: '🔌', label: 'שקע טעינה', many: 'שקעים', pre: true },
+  { k: 'keys', e: '⌨️', label: 'מקשים', many: 'מקשים', pre: true },
+  { k: 'back', e: '🔲', label: 'גב', many: 'גבים', pre: true },
+  { k: 'camera', e: '📷', label: 'מצלמה', many: 'מצלמות', pre: true },
+  { k: 'speaker', e: '🔈', label: 'רמקול', many: 'רמקולים', pre: true },
   { k: 'part', e: '⚙️', label: 'חלק אחר', many: 'חלקים' },
   { k: 'tool', e: '🧰', label: 'כלי / חומר', many: 'כלים וחומרים' },
 ];
-export const labPart = (k) => LAB_PARTS.find((x) => x.k === k) || LAB_PARTS[3];
+const PART_OTHER = LAB_PARTS.find((x) => x.k === 'part');
+// חלק קבוע, או חלק שמישהו כתב בעצמו (אז הטקסט הוא גם השם)
+export const labPart = (k) => LAB_PARTS.find((x) => x.k === k) || (k ? { k, e: '⚙️', label: k, many: k, pre: true } : PART_OTHER);
+// המכשיר של השורה. בדיווחים ישנים הוא כתוב בתוך השם ("מסך Galaxy A14")
+export const labDevice = (x) => {
+  if (x.device) return x.device;
+  const p = labPart(x.part);
+  return p.pre && (x.name || '').startsWith(p.label + ' ') ? x.name.slice(p.label.length).trim() : '';
+};
 export const stockSt = (k, shop) => {
   const s = STOCK_ST.find((x) => x.k === k) || STOCK_ST[0];
   const o = shop?.settings?.status?.[s.k];

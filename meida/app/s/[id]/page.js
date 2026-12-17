@@ -12,7 +12,7 @@ import InfoPage from './info';
 import ItemView, { CustomerSend } from './item';
 import AsksTab, { AskNew } from './asks';
 import { CategoryPage, CompanyPage } from './cat';
-import StockTab, { StockReport, Supplier, ArriveSheet, MonthSheet, FOCUS_KEY } from './stock';
+import StockTab, { StockReport, Supplier, ArriveSheet, StockEdit, MonthSheet, FOCUS_KEY } from './stock';
 import NotesTab, { NoteEditor } from './notes';
 import { SeenSheet } from '@/components/Seen';
 import BonusTab from './bonus';
@@ -315,6 +315,7 @@ export default function Shop({ params }) {
         if (w.t === 'cat') return <CategoryPage key={key} ctx={ctx} catId={w.id} />;
         if (w.t === 'co') return <CompanyPage key={key} ctx={ctx} coId={w.id} catId={w.cat} />;
         if (w.t === 'report') return <StockReport key={key} ctx={ctx} place={w.place} name={w.name} companyId={w.company_id} fromNote={w.fromNote} />;
+        if (w.t === 'stockedit') return <StockEdit key={key} ctx={ctx} id={w.id} />;
         if (w.t === 'arrive') return <ArriveSheet key={key} ctx={ctx} id={w.id} already={w.already} />;
         if (w.t === 'month') return <MonthSheet key={key} ctx={ctx} />;
         if (w.t === 'supplier') return <Supplier key={key} ctx={ctx} place={w.place} />;

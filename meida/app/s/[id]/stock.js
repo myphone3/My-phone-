@@ -4,7 +4,7 @@ import Sheet from '@/components/Sheet';
 import CoLogo from '@/components/CoLogo';
 import { SeenLine } from '@/components/Seen';
 import { api, errText } from '@/lib/api';
-import { STOCK_ST, LAB_PARTS, labPart, stockSt, norm, timeAgo, waHref } from '@/lib/kb';
+import { STOCK_ST, LAB_PARTS, labPart, labDevice, stockSt, norm, timeAgo, waHref } from '@/lib/kb';
 
 const OPEN = ['out', 'low'];
 const placeOf = (x) => (x.place === 'lab' ? 'lab' : 'shop');
@@ -12,6 +12,9 @@ const qtyTxt = (x) => (x.qty ? ` — כמות: ${x.qty}` : '');
 const PLACE_KEY = 'kb-stock-place';
 export const FOCUS_KEY = 'kb-stock-focus';
 const dayMs = 86400000;
+// חלקים שהעובדים כתבו בעצמם ("אחר") מופיעים אחרי הקבועים
+const partPos = (k) => { const i = LAB_PARTS.findIndex((p) => p.k === k); return i < 0 ? 99 : i; };
+const freeParts = (stock) => [...new Set(stock.filter((x) => placeOf(x) === 'lab' && x.part && partPos(x.part) === 99).map((x) => x.part))];
 
 // כמות — לא חובה. לוחצים "הוספת כמות" ומופיע + / −
 function QtyPicker({ qty, setQty }) {
@@ -39,7 +42,7 @@ export default function StockTab({ ctx }) {
   const mine = useMemo(() => ctx.stock.filter((x) => placeOf(x) === place), [ctx.stock, place]);
   const inF = (x) => (f === 'open' ? OPEN.includes(x.status) : f === 'ordered' ? x.status === 'ordered' : x.status === 'arrived');
   const w = norm(q);
-  const list = useMemo(() => mine.filter((x) => inF(x) && (!lab || !part || x.part === part) && (!w || norm(x.name).includes(w)))
+  const list = useMemo(() => mine.filter((x) => inF(x) && (!lab || !part || labPart(x.part).k === part) && (!w || norm(x.name + ' ' + (x.device || '')).includes(w)))
     .sort((a, b) => OPEN.indexOf(a.status) - OPEN.indexOf(b.status) || new Date(b.updated_at) - new Date(a.updated_at)), [mine, f, part, w]); // eslint-disable-line
   // קבוצות: בחנות לפי חברה, במעבדה לפי סוג חלק
   const groups = useMemo(() => {
@@ -50,7 +53,7 @@ export default function StockTab({ ctx }) {
       g.get(k).push(x);
     }
     const keys = [...g.keys()];
-    if (lab) keys.sort((a, b) => LAB_PARTS.findIndex((p) => p.k === a) - LAB_PARTS.findIndex((p) => p.k === b));
+    if (lab) keys.sort((a, b) => partPos(a) - partPos(b) || a.localeCompare(b, 'he'));
     else keys.sort((a, b) => (a ? 0 : 1) - (b ? 0 : 1) || g.get(b).length - g.get(a).length);
     return keys.map((k) => [k, g.get(k)]);
   }, [list, lab, ctx.tagsById]);
@@ -122,7 +125,7 @@ export default function StockTab({ ctx }) {
       {lab && (
         <div className="chips" style={{ paddingBottom: 0 }}>
           <button className={'chip' + (!part ? ' on' : '')} onClick={() => setPart('')}>הכל</button>
-          {LAB_PARTS.map((p) => { const n = mine.filter((x) => x.part === p.k && inF(x)).length; return <button key={p.k} className={'chip' + (part === p.k ? ' on' : '')} onClick={() => setPart(part === p.k ? '' : p.k)}>{p.e} {p.many}{n > 0 && <span className="n"> {n}</span>}</button>; })}
+          {[...LAB_PARTS, ...freeParts(mine).map(labPart)].map((p) => { const n = mine.filter((x) => labPart(x.part).k === p.k && inF(x)).length; if (!n && part !== p.k) return null; return <button key={p.k} className={'chip' + (part === p.k ? ' on' : '')} onClick={() => setPart(part === p.k ? '' : p.k)}>{p.e} {p.many}{n > 0 && <span className="n"> {n}</span>}</button>; })}
         </div>
       )}
       {!list.length && <div className="empty"><div className="e">✅</div>{q ? 'לא נמצא' : f === 'open' ? 'שום דבר לא חסר' : 'אין כאן כלום'}</div>}
@@ -139,7 +142,7 @@ export default function StockTab({ ctx }) {
                   <div className="sl-r" onClick={() => setOpenId(isOpen ? '' : x.id)}>
                     <span className={'sl-dot ' + st.cls} />
                     <span className="sl-ic">{x.photo ? <img src={x.photo} alt="" /> : lab ? labPart(x.part).e : '📦'}</span>
-                    <span className="sl-nm">{x.name}</span>
+                    {lab ? <span className="sl-nm two"><b>{labDevice(x) || x.name}</b>{labDevice(x) && <small>{labPart(x.part).label}</small>}</span> : <span className="sl-nm">{x.name}</span>}
                     {x.qty ? <span className="sl-q">{x.qty}</span> : null}
                     {quick(x)}
                   </div>
@@ -149,7 +152,8 @@ export default function StockTab({ ctx }) {
                       <div className="sl-kv">
                         <span>מצב</span><b><span className={'pill ' + st.cls}>{st.e} {st.label}</span></b>
                         {co && <><span>חברה</span><b>{co.name}</b></>}
-                        {lab && <><span>סוג</span><b>{labPart(x.part).e} {labPart(x.part).label}</b></>}
+                        {lab && labDevice(x) && <><span>מכשיר</span><b>{labDevice(x)}</b></>}
+                        {lab && <><span>מוצר</span><b>{labPart(x.part).e} {labPart(x.part).label}</b></>}
                         {x.qty ? <><span>כמות</span><b>{x.qty} יח׳</b></> : null}
                         <span>דיווח</span><b>{x.created_by_name}, {timeAgo(x.created_at)}</b>
                         {x.note && <><span>הערה</span><b>{x.note}</b></>}
@@ -162,12 +166,15 @@ export default function StockTab({ ctx }) {
                           {x.status !== 'ordered' && <button className="btn sm blue" onClick={() => set(x, 'ordered')}>🔵 {orderedWord(ctx.shop)}</button>}
                           <button className="btn sm ok" onClick={() => ctx.open({ t: 'arrive', id: x.id })}>✓ {stockSt('arrived', ctx.shop).label} למלאי</button>
                           {x.status === 'ordered' && <button className="btn sm" onClick={() => set(x, 'out')}>↩ שוב חסר</button>}
-                          {(x.created_by === ctx.me || ctx.isAdmin) && <button className="btn sm" onClick={() => del(x)} aria-label="מחיקה">🗑️</button>}
+                          <button className="btn sm" onClick={() => ctx.open({ t: 'stockedit', id: x.id })}>✏️ עריכה</button>
+                          {(x.created_by === ctx.me || ctx.isAdmin) && <button className="btn sm" onClick={() => del(x)}>🗑️ מחיקה</button>}
                         </div>
                       ) : (
                         <div className="row wrap-row" style={{ gap: 6, marginTop: 8 }}>
                           <button className="btn sm" onClick={() => set(x, 'out')}>↩ שוב חסר</button>
-                          <button className="btn sm" onClick={() => ctx.open({ t: 'arrive', id: x.id, already: true })}>✏️ ספק</button>
+                          <button className="btn sm" onClick={() => ctx.open({ t: 'arrive', id: x.id, already: true })}>🚚 ספק</button>
+                          <button className="btn sm" onClick={() => ctx.open({ t: 'stockedit', id: x.id })}>✏️ עריכה</button>
+                          {(x.created_by === ctx.me || ctx.isAdmin) && <button className="btn sm" onClick={() => del(x)}>🗑️ מחיקה</button>}
                         </div>
                       )}
                     </div>
@@ -223,7 +230,7 @@ function AgainChips({ ctx, place }) {
     if (busy) return;
     setBusy(x.id);
     try {
-      const r = await api.saveStock(ctx.shopId, { name: x.name, place: placeOf(x), part: x.part, company_id: x.company_id || '', status: 'out' });
+      const r = await api.saveStock(ctx.shopId, { name: x.name, place: placeOf(x), part: x.part, device: x.device || '', company_id: x.company_id || '', status: 'out' });
       ctx.apply('stock', r);
       ctx.notify({ stock: r.id });
       ctx.toast(`✓ ${x.name} — חזר לחסר`);
@@ -366,29 +373,53 @@ export function MonthSheet({ ctx }) {
   );
 }
 
-// מעבדה: מה חסר (מסך / סוללה…) + לאיזה מכשיר + כמה. בלי תמונות, בלי חברה.
+// מעבדה: שורה למכשיר ושורה למוצר. אפשר לבחור כמה מוצרים יחד — כל אחד נכנס כשורה משלו.
+// "אחר" פותח שורה לכתוב איזה חלק. החלק נשמר ומופיע כאן בפעם הבאה.
+function PartPicker({ ctx, sel, toggle, other, setOther, otherTxt, setOtherTxt }) {
+  const free = useMemo(() => freeParts(ctx.stock).slice(0, 12), [ctx.stock]);
+  return (
+    <>
+      <div className="choices">
+        {LAB_PARTS.filter((p) => p.k !== 'part').map((p) => <button key={p.k} type="button" className={'choice' + (sel.includes(p.k) ? ' on' : '')} aria-pressed={sel.includes(p.k)} onClick={() => toggle(p.k)}>{p.e} {p.label}</button>)}
+        {free.map((k) => <button key={k} type="button" className={'choice' + (sel.includes(k) ? ' on' : '')} aria-pressed={sel.includes(k)} onClick={() => toggle(k)}>⚙️ {k}</button>)}
+        <button type="button" className={'choice' + (other ? ' on' : '')} aria-pressed={other} onClick={() => setOther(!other)}>✏️ אחר</button>
+      </div>
+      {other && <input className="input" style={{ marginTop: 8 }} autoFocus maxLength={40} value={otherTxt} onChange={(e) => setOtherTxt(e.target.value)} placeholder="איזה חלק? למשל: רטט, אנטנה, דבק" />}
+    </>
+  );
+}
+const labName = (part, device) => [labPart(part).label, device].filter(Boolean).join(' ');
+
 function LabReport({ ctx, where, again }) {
-  const [part, setPart] = useState('screen');
-  const [model, setModel] = useState('');
+  const [sel, setSel] = useState([]);
+  const [other, setOther] = useState(false);
+  const [otherTxt, setOtherTxt] = useState('');
+  const [device, setDevice] = useState('');
   const [qty, setQty] = useState(null);
   const [status, setStatus] = useState('out');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  const P = labPart(part);
   // דגמים שכבר דווחו במעבדה — להשלמה מהירה
-  const pool = useMemo(() => [...new Set(ctx.stock.filter((x) => placeOf(x) === 'lab' && labPart(x.part).pre).map((x) => x.name.replace(labPart(x.part).label, '').trim()).filter(Boolean))], [ctx.stock]);
-  const w = norm(model);
-  const sugg = P.pre && w ? pool.filter((n) => n && norm(n).includes(w) && norm(n) !== w).slice(0, 6) : [];
+  const pool = useMemo(() => [...new Set(ctx.stock.filter((x) => placeOf(x) === 'lab').map(labDevice).filter(Boolean))], [ctx.stock]);
+  const w = norm(device);
+  const sugg = w ? pool.filter((n) => norm(n).includes(w) && norm(n) !== w).slice(0, 6) : [];
+  const toggle = (k) => setSel((l) => (l.includes(k) ? l.filter((x) => x !== k) : [...l, k]));
   async function send() {
-    const m = model.trim();
-    if (!m) { setErr(P.pre ? 'לאיזה מכשיר?' : 'מה בדיוק חסר?'); return; }
+    const d = device.trim(), o = otherTxt.trim();
+    if (other && !o) { setErr('איזה חלק חסר? כתבו ליד "אחר"'); return; }
+    const parts = [...sel, ...(other ? [o] : [])];
+    if (!parts.length) { setErr('בחרו איזה מוצר חסר'); return; }
+    if (!d && parts.some((k) => k !== 'tool' && partPos(k) !== 99)) { setErr('לאיזה מכשיר?'); return; }
     setBusy(true); setErr('');
     try {
-      const r = await api.saveStock(ctx.shopId, { name: P.pre ? `${P.label} ${m}` : m, place: 'lab', part, qty: qty || null, status, note: note.trim() });
-      ctx.apply('stock', r);
-      ctx.notify({ stock: r.id });
-      ctx.toast('דווח ✓ כולם קיבלו התראה');
+      for (const part of parts) {
+        const r = await api.saveStock(ctx.shopId, { name: labName(part, d), place: 'lab', part, device: d, qty: qty || null, status, note: note.trim() });
+        ctx.apply('stock', r);
+        ctx.notify({ stock: r.id });
+        setSel((l) => l.filter((x) => x !== part)); if (part === o) { setOther(false); setOtherTxt(''); }
+      }
+      ctx.toast(parts.length > 1 ? `דווחו ${parts.length} מוצרים ✓` : 'דווח ✓ כולם קיבלו התראה');
       ctx.close();
     } catch (e) { setErr(errText(e)); setBusy(false); }
   }
@@ -397,13 +428,11 @@ function LabReport({ ctx, where, again }) {
       <div className="sheet-head"><h2>🔧 חסר למעבדה</h2><button className="icon-btn" onClick={ctx.close} aria-label="סגירה">✕</button></div>
       {where}
       {again}
-      <label className="lbl">1 · מה חסר?</label>
-      <div className="choices">
-        {LAB_PARTS.map((p) => <button key={p.k} className={'choice' + (part === p.k ? ' on' : '')} onClick={() => setPart(p.k)}>{p.e} {p.label}</button>)}
-      </div>
-      <label className="lbl">2 · {P.pre ? 'לאיזה מכשיר?' : 'מה בדיוק?'}</label>
-      <input className="input" value={model} onChange={(e) => setModel(e.target.value)} placeholder={P.pre ? 'למשל: Galaxy A14 / iPhone 11 / Nokia 105' : part === 'tool' ? 'למשל: דבק B-7000' : 'למשל: רמקול Galaxy A14'} />
-      {sugg.length > 0 && <div className="chips wrapped">{sugg.map((n) => <button key={n} className="chip" onClick={() => setModel(n)}>{n}</button>)}</div>}
+      <label className="lbl">מכשיר</label>
+      <input className="input" value={device} onChange={(e) => setDevice(e.target.value)} maxLength={120} placeholder="למשל: Galaxy A14 / iPhone 11 / Nokia 105" />
+      {sugg.length > 0 && <div className="chips wrapped">{sugg.map((n) => <button key={n} className="chip" onClick={() => setDevice(n)}>{n}</button>)}</div>}
+      <label className="lbl">מוצר (אפשר כמה)</label>
+      <PartPicker {...{ ctx, sel, toggle, other, setOther, otherTxt, setOtherTxt }} />
       <label className="lbl">כמות (לא חובה)</label>
       <QtyPicker qty={qty} setQty={setQty} />
       <label className="lbl">מה המצב?</label>
@@ -413,8 +442,59 @@ function LabReport({ ctx, where, again }) {
       <label className="lbl">הערה (לא חובה)</label>
       <input className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="למשל: עם מסגרת, צבע שחור" />
       {err && <div className="err">{err}</div>}
-      <button className="btn primary block" style={{ marginTop: 14 }} disabled={busy} onClick={send}>{busy ? 'שולח…' : 'שליחה'}</button>
+      <button className="btn primary block" style={{ marginTop: 14 }} disabled={busy} onClick={send}>{busy ? 'שולח…' : 'הוספה לחוסרים'}</button>
       <div className="muted small center" style={{ marginTop: 6 }}>כל העובדים מקבלים התראה</div>
+    </Sheet>
+  );
+}
+
+// עריכת שורה קיימת: במעבדה מכשיר + מוצר, בחנות שם המוצר. בלי התראה לעובדים.
+export function StockEdit({ ctx, id }) {
+  const x = ctx.stock.find((y) => y.id === id);
+  const lab = x?.place === 'lab';
+  const [device, setDevice] = useState(x ? labDevice(x) : '');
+  const [name, setName] = useState(x?.name || '');
+  const [sel, setSel] = useState(x && lab && x.part !== 'part' ? [labPart(x.part).k] : []);
+  const [other, setOther] = useState(x?.part === 'part');
+  const [otherTxt, setOtherTxt] = useState(x?.part === 'part' ? x.name : '');
+  const [qty, setQty] = useState(x?.qty || null);
+  const [note, setNote] = useState(x?.note || '');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  if (!x) return null;
+  async function save() {
+    const d = device.trim();
+    const part = other ? otherTxt.trim() : sel[0];
+    if (lab && !part) { setErr('איזה מוצר?'); return; }
+    if (!lab && !name.trim()) { setErr('איזה מוצר?'); return; }
+    setBusy(true); setErr('');
+    try {
+      const r = await api.saveStock(ctx.shopId, { id: x.id, status: x.status, place: x.place, qty: qty || null, note: note.trim(), ...(lab ? { part, device: d, name: labName(part, d) } : { name: name.trim() }) });
+      ctx.apply('stock', r); ctx.toast('נשמר ✓'); ctx.close();
+    } catch (e) { setErr(errText(e)); setBusy(false); }
+  }
+  return (
+    <Sheet onClose={() => !busy && ctx.close()}>
+      <div className="sheet-head"><h2>✏️ עריכה</h2><button className="icon-btn" onClick={ctx.close} aria-label="סגירה">✕</button></div>
+      {lab ? (
+        <>
+          <label className="lbl">מכשיר</label>
+          <input className="input" value={device} maxLength={120} onChange={(e) => setDevice(e.target.value)} placeholder="למשל: Galaxy A14" />
+          <label className="lbl">מוצר</label>
+          <PartPicker ctx={ctx} sel={other ? [] : sel} toggle={(k) => { setSel([k]); setOther(false); }} other={other} setOther={setOther} otherTxt={otherTxt} setOtherTxt={setOtherTxt} />
+        </>
+      ) : (
+        <>
+          <label className="lbl">מוצר</label>
+          <input className="input" value={name} maxLength={200} onChange={(e) => setName(e.target.value)} />
+        </>
+      )}
+      <label className="lbl">כמות (לא חובה)</label>
+      <QtyPicker qty={qty} setQty={setQty} />
+      <label className="lbl">הערה (לא חובה)</label>
+      <input className="input" value={note} onChange={(e) => setNote(e.target.value)} />
+      {err && <div className="err">{err}</div>}
+      <button className="btn primary block" style={{ marginTop: 14 }} disabled={busy} onClick={save}>{busy ? 'שומר…' : 'שמירה'}</button>
     </Sheet>
   );
 }
@@ -483,7 +563,7 @@ export function Supplier({ ctx, place = 'shop' }) {
   const lab = place === 'lab';
   const open = ctx.stock.filter((x) => placeOf(x) === place && OPEN.includes(x.status));
   const groups = {};
-  if (lab) { for (const p of LAB_PARTS) { const l = open.filter((x) => labPart(x.part).k === p.k); if (l.length) groups[p.k] = l; } }
+  if (lab) { for (const x of [...open].sort((a, b) => partPos(labPart(a.part).k) - partPos(labPart(b.part).k))) (groups[labPart(x.part).k] ||= []).push(x); }
   else for (const x of open) (groups[x.company_id || ''] ||= []).push(x);
   const keys = lab ? Object.keys(groups) : Object.keys(groups).sort((a, b) => (a ? 0 : 1) - (b ? 0 : 1));
   const all = keys.flatMap((k) => groups[k]);
