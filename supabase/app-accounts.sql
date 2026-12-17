@@ -12,12 +12,17 @@ create table if not exists public.user_apps (
 alter table public.user_apps enable row level security;
 revoke all on public.user_apps from anon, authenticated;
 
+-- n = כמה יש בפנים (מתכונים / תנועות), המלא ביותר ראשון
 create or replace function public.ua_list(p_app text)
 returns json language plpgsql stable security definer set search_path = public as $$
 begin
   if auth.uid() is null then raise exception 'signin'; end if;
-  return coalesce((select json_agg(json_build_object('id', item_id, 'name', name) order by at desc)
-    from user_apps where user_id = auth.uid() and app = p_app and not hidden), '[]'::json);
+  return coalesce((select json_agg(json_build_object('id', x.item_id, 'name', x.name, 'n', x.n) order by x.n desc, x.at desc) from (
+    select u.item_id, u.name, u.at, case u.app
+      when 'recipes' then (select count(*) from rc_recipes r where r.kitchen_id = u.item_id)
+      when 'lab' then (select count(*) from ll_tx t where t.book_id = u.item_id)
+      else 0 end as n
+    from user_apps u where u.user_id = auth.uid() and u.app = p_app and not u.hidden) x), '[]'::json);
 end $$;
 
 create or replace function public.ua_add(p_app text, p_id uuid, p_name text)

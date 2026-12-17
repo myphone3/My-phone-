@@ -4,36 +4,31 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { getVaults, rememberVault, forgetVault } from '@/lib/local';
 import InstallButton from '@/components/InstallButton';
+import Gate from '@/components/Gate';
 import Sheet from '@/components/Sheet';
-import { useUser, signInWithGoogle, signOut, userName, GoogleButton } from '@/lib/auth';
+import { useUser, signOut, userName } from '@/lib/auth';
 
 // מסך פתיחה: אם כבר יש ארכיון במכשיר — נכנסים אליו ישר
-export default function Home() {
+export default function Page() { return <Gate><Home /></Gate>; }
+
+function Home() {
   const router = useRouter();
   const [vaults, setVaults] = useState(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [join, setJoin] = useState(false);
-  const [gBusy, setGBusy] = useState(false);
   const user = useUser();
 
-  // הארכיונים: מה שנשמר בטלפון + (אם מחוברים) כל הארכיונים בחשבון, מכל מכשיר
+  // הארכיונים מהחשבון כבר נכנסו לרשימה בשער הכניסה
   useEffect(() => {
     if (user === undefined) return;
     (async () => {
-      let v = getVaults();
-      if (user) {
-        const { data } = await supabase.rpc('wr_my_vaults');
-        (data || []).slice().reverse().forEach((x) => { if (!v.some((y) => y.id === x.id)) rememberVault(x.id, x.name); });
-        v = getVaults().map((x) => ({ ...x, mine: (data || []).some((y) => y.id === x.id) }));
-      }
+      const v = getVaults();
       const params = new URLSearchParams(location.search);
       if (v.length === 1 && !params.has('all')) return router.replace(`/v/${v[0].id}${location.search}`);
       setVaults(v);
     })();
   }, [router, user]);
-
-  async function google() { setGBusy(true); try { await signInWithGoogle('/'); } catch { setGBusy(false); } }
 
   async function create() {
     setBusy(true); setErr('');
@@ -56,17 +51,11 @@ export default function Home() {
       {vaults.length > 1 && /shared=1/.test(typeof location !== 'undefined' ? location.search : '') && (
         <div className="alert" style={{ background: 'var(--brand-soft)', color: 'var(--brand)' }}>📎 לאיזה ארכיון להוסיף את הקובץ ששיתפת?</div>
       )}
-      {user ? (
+      {user && (
         <div className="acct" style={{ marginBottom: 14 }}>
           <div className="av">{user.user_metadata?.avatar_url ? <img src={user.user_metadata.avatar_url} alt="" referrerPolicy="no-referrer" /> : userName(user).slice(0, 1)}</div>
           <div className="grow"><b>{userName(user)}</b><div className="muted small" dir="ltr" style={{ textAlign: 'right' }}>{user.email}</div></div>
-          <button className="btn sm" onClick={async () => { await signOut(); location.reload(); }}>יציאה</button>
-        </div>
-      ) : (
-        <div className="card" style={{ padding: 14, marginBottom: 14 }}>
-          <b>🔐 כניסה עם חשבון Google</b>
-          <div className="muted small" style={{ margin: '4px 0 10px' }}>הקבלות נשמרות בחשבון שלך — נכנסים מכל טלפון, ולא מאבדים כלום כשמחליפים מכשיר</div>
-          <GoogleButton onClick={google} busy={gBusy} />
+          <button className="btn sm" onClick={async () => { await signOut(); location.href = '/'; }}>יציאה</button>
         </div>
       )}
 
@@ -80,7 +69,7 @@ export default function Home() {
                   <span className="ic">🗂️</span><span className="grow" style={{ fontWeight: 700 }}>{v.name}</span><span className="muted">‹</span>
                 </button>
                 <button className="muted" style={{ padding: 8 }} aria-label="הסר מהמכשיר"
-                  onClick={() => { if (confirm(`להסיר את "${v.name}" מהמכשיר הזה?\nהקבלות לא נמחקות — אפשר לחזור עם הקישור.`)) { forgetVault(v.id); setVaults(getVaults()); } }}>✕</button>
+                  onClick={() => { if (confirm(`להסיר את "${v.name}" מהמכשיר הזה?\nהקבלות לא נמחקות.`)) { forgetVault(v.id); setVaults(getVaults()); } }}>✕</button>
               </div>
             ))}
           </div>

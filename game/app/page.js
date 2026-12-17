@@ -2,8 +2,8 @@
 // המשחקים שלי: כל משתמש רואה רק את שלו, ויוצר כמה שרוצה.
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import AccountGate, { AccountRow } from '@/components/AccountGate';
-import { getGames, addGames, rememberGame, forgetGame, write } from '@/lib/local';
+import { GameGate, GameAccount } from '@/components/Gate';
+import { getGames, rememberGame, forgetGame } from '@/lib/local';
 import { createGame } from '@/lib/data';
 import { sendToTv } from '@/lib/pair';
 
@@ -14,10 +14,7 @@ export default function Page() {
   useEffect(() => { if (TV_UA.test(navigator.userAgent)) location.replace('/tv'); else setOk(true); }, []);
   if (!ok) return null;
   return (
-    <AccountGate app="game" title="סולמות וחבלים" icon="/icon-512.png" getLocal={getGames} addLocal={addGames}
-      text="משחק לוח על הטלוויזיה, עם התמונות והזיכרונות שלכם. נכנסים עם Google ויוצרים משחק משלכם. רק אתם רואים אותו.">
-      <Home />
-    </AccountGate>
+    <GameGate><Home /></GameGate>
   );
 }
 
@@ -63,7 +60,7 @@ function Home() {
         <input id="newName" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} placeholder={games.length ? 'שם למשחק נוסף' : 'איך לקרוא למשחק?'} aria-label="שם המשחק" />
         <button className="btn primary" disabled={busy} style={{ whiteSpace: 'nowrap' }}>{busy ? 'יוצר…' : 'משחק חדש'}</button>
       </form>
-      <AccountRow app="game" onOut={() => write('sg_games', [])} />
+      <GameAccount />
       {msg && <div className="toast" role="status">{msg}</div>}
     </main>
   );

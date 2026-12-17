@@ -2,6 +2,8 @@
 // כניסה עם Google. Google מחזיר לדף קטן באתר החנות (הכתובת שמאושרת ב-Supabase), והוא מעביר מיד לכאן.
 import { useEffect, useState } from 'react';
 import { supabase } from './supabase';
+import { rpc } from './lock';
+import { addVaultIfMissing, dropOthers, getVaults, markOwned } from './local';
 
 const BRIDGE = 'https://my-phone-iota.vercel.app/kabalot-auth.html';
 
@@ -14,7 +16,32 @@ export function signInWithGoogle(next) {
 }
 
 // signOut מקומי: מתנתק רק בטלפון הזה (לא מנתק את החשבון בחנות או במכשירים אחרים)
-export const signOut = () => supabase.auth.signOut({ scope: 'local' });
+export async function signOut() {
+  await supabase.auth.signOut({ scope: 'local' });
+  try { localStorage.removeItem('wr-auth'); } catch {}
+  dropOthers(null);
+}
+
+// בלי אינטרנט אי אפשר לרענן את הכניסה, אבל מי שכבר נכנס בטלפון הזה נשאר בפנים
+const stored = () => { try { return JSON.parse(localStorage.getItem('wr-auth') || 'null')?.user || null; } catch { return null; } };
+
+// אחרי כניסה: הארכיונים שבטלפון (שעוד אין להם חשבון) נשמרים בחשבון, והארכיונים מהחשבון נכנסים לטלפון.
+// ארכיון נעול בקוד שעוד לא נפתח כאן נשאר בטלפון, ונשמר בחשבון אחרי שמקלידים את הקוד.
+export async function syncAccount(u) {
+  dropOthers(u.id);
+  let { data, error } = await supabase.rpc('wr_my_vaults');
+  if (error) return null;
+  let claimed = false;
+  for (const v of getVaults()) {
+    if (data.some((x) => x.id === v.id)) continue;
+    const r = await rpc('wr_claim', v.id);
+    if (r.data?.ok) claimed = true;
+  }
+  if (claimed) { const again = await supabase.rpc('wr_my_vaults'); if (!again.error) data = again.data; }
+  markOwned(data.map((x) => x.id), u.id);
+  data.forEach((x) => addVaultIfMissing(x.id, x.name));
+  return data;
+}
 
 export function userName(u) {
   const m = u?.user_metadata || {};
@@ -25,9 +52,12 @@ export function userName(u) {
 export function useUser() {
   const [user, setUser] = useState(undefined);
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setUser(data.session?.user || null));
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setUser(s?.user || null));
-    return () => sub.subscription.unsubscribe();
+    if (!navigator.onLine) setUser(stored());
+    const t = setTimeout(() => setUser((x) => (x === undefined ? stored() : x)), 3000);
+    const same = (n) => setUser((x) => (x?.id === n?.id ? x ?? null : n)); // אותו משתמש — לא טוענים הכול מחדש
+    supabase.auth.getSession().then(({ data }) => same(data.session?.user || stored())).catch(() => same(stored()));
+    const { data: sub } = supabase.auth.onAuthStateChange((e, s) => { if (s || e === 'SIGNED_OUT') same(s?.user || null); });
+    return () => { clearTimeout(t); sub.subscription.unsubscribe(); };
   }, []);
   return user;
 }

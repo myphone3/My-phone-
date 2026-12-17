@@ -7,7 +7,7 @@
 <title>מתחבר…</title>
 </head>
 <body style="font-family:system-ui,Arial;text-align:center;padding:60px 20px;color:#444">
-<p>מתחבר לאפליקציית המידע…</p>
+<p>מתחבר לאפליקציה…</p>
 <script>
 // גשר התחברות לאפליקציית "מידע לחנות" (meida): Google מחזיר לכאן (כתובת החנות מאושרת ב-Supabase),
 // והדף מעביר את פרטי ההתחברות (שבחלק ה-# של הכתובת, לא נשלחים לשרת) לאפליקציה — רק לכתובת הקבועה שלה.
@@ -20,6 +20,8 @@
     game: 'https://sulamot-beta.vercel.app'
   };
   var q = new URLSearchParams(location.search), key = q.get('app');
+  // יומן הבונוסים הוא דף אחד, בלי /auth
+  if (key === 'bonus') { location.replace('https://newphone-bonus.vercel.app/' + location.hash); return; }
   var APP = Object.prototype.hasOwnProperty.call(APPS, key) ? APPS[key] : 'https://meida-myphone3.vercel.app';
   var next = q.get('next') || '/';
   if (!/^\/[\w\-\/?=&%.]*$/.test(next) || next.indexOf('//') === 0) next = '/';

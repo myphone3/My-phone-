@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { read, write } from '@/lib/local';
+import { getKitchenId, read, setKitchenId, write } from '@/lib/local';
 import { updateKitchen } from '@/lib/api';
 import { Sheet } from './ui';
 import { AccountRow } from '@/components/AccountGate';
@@ -31,7 +31,8 @@ export default function SettingsSheet({ data, kitchenId, follow, setFollow, chan
       </div>
 
       <label className="f">החשבון שלי</label>
-      <AccountRow app="recipes" onOut={onLeave} />
+      <AccountRow app="recipes" getLocal={() => (getKitchenId() ? [{ id: getKitchenId(), name: data?.kitchen?.name || '' }] : [])} dropLocal={() => setKitchenId(null)}
+        current={kitchenId} pick={setKitchenId} noun="ספר מתכונים" />
 
       <label className="f">הטלוויזיה עוקבת אחרי הטלפון</label>
       <button className="option" onClick={() => setFollow(!follow)}>

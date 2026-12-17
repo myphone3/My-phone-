@@ -1,6 +1,6 @@
 // כל המסכים של קופת המעבדה. נבנה מהתצוגה המקדימה שאושרה, ורץ בדפדפן בלבד.
 import * as api from './api';
-import { getUser, userName, signIn, signOut, touchAccount } from './account';
+import { getUser, userName, myItems, leave, touchAccount } from './account';
 
 const KINDS={
  stock:{icon:"📦",name:"מלאי וחלקים",short:"קונים שוב ושוב",desc:"חלקים שמרכיבים אצל לקוחות (מסכים, סוללות, שקעים) ואביזרים למכירה. נכנסים למלאי, ויורדים ממנו בכל תיקון. זה כסף שחוזר אליך כשהחלק נמכר.",cats:["מסכים","סוללות","שקעים","חלקים אחרים","אביזרים למכירה","מתכלים"]},
@@ -438,14 +438,19 @@ function settingsSheet() {
       <div class="hint">פתח את הקישור הזה בטלפון או במחשב השני, והנתונים יהיו זהים בשניהם. שמור אותו במקום בטוח: מי שיש לו את הקישור רואה את הקופה.</div>
       <input id="lnk" dir="ltr" readonly value="${esc(link)}"><button class="primary sm" id="cpy">העתק קישור</button></div>
     <div class="card"><h2>תקציב הוצאות שוטפות לחודש</h2><button class="ghost" id="bud">${data.budget ? N(data.budget) : 'הגדר תקציב'}</button></div>
-    <div class="card"><h2>החשבון שלי</h2><div class="hint" id="acU">…</div><button class="ghost" id="acB" hidden></button></div>
+    <div class="card"><h2>החשבון שלי</h2><div class="hint" id="acU">…</div><div id="acL"></div><button class="ghost" id="acB">יציאה מהחשבון בטלפון הזה</button></div>
     <button class="ghost" id="exp">העתקת החודש לאקסל</button>`);
-  getUser().then(u => {
-    if (!$('#acU')) return;
-    const b = $('#acB'); b.hidden = false;
-    $('#acU').textContent = u ? `${userName(u)} · ${u.email}` : 'כניסה עם Google שומרת את הקופה בחשבון שלך, ומכניסה לבד חלקים שהגיעו למעבדה.';
-    b.textContent = u ? 'יציאה מהחשבון בטלפון הזה' : 'כניסה עם Google';
-    b.onclick = async () => { if (!u) { signIn('lab'); return; } await signOut(); lsSet(BOOK_KEY, null); lsSet(CACHE_KEY, null); location.href = '/'; };
+  getUser().then(u => { if ($('#acU') && u) $('#acU').textContent = `${userName(u)} · ${u.email}`; });
+  $('#acB').onclick = async () => {
+    if (!confirm('לצאת מהחשבון בטלפון הזה? שום דבר לא נמחק, וכניסה מחדש מחזירה הכול.')) return;
+    if (!(await leave('lab', bookId ? [{ id: bookId, name: 'קופת המעבדה' }] : []).catch(() => false))) { toast('אין חיבור. נסה שוב כשיש אינטרנט'); return; }
+    lsSet(BOOK_KEY, null); lsSet(CACHE_KEY, null); location.href = '/';
+  };
+  // יש בחשבון יותר מקופה אחת (למשל נפתחה עוד אחת בטלפון אחר) — אפשר לעבור ביניהן
+  myItems('lab').then(all => {
+    const box = $('#acL'); if (!box || all.length < 2) return;
+    box.innerHTML = all.map(x => `<button class="ghost" data-book="${esc(x.id)}" ${x.id === bookId ? 'disabled' : ''}>${esc(x.name || 'קופה')} · ${x.n} תנועות${x.id === bookId ? ' · פתוחה עכשיו' : ''}</button>`).join('');
+    box.querySelectorAll('[data-book]').forEach(b => b.onclick = () => { lsSet(BOOK_KEY, b.dataset.book); lsSet(CACHE_KEY, null); location.href = '/'; });
   }).catch(() => {});
   $('#x').onclick = close;
   $('#cpy').onclick = () => navigator.clipboard.writeText(link).then(() => toast('הקישור הועתק')).catch(() => { $('#lnk').select(); });
@@ -488,7 +493,7 @@ export function start(root) {
   const u = new URL(location.href), fromUrl = u.searchParams.get('b');
   if (fromUrl && /^[0-9a-f-]{36}$/i.test(fromUrl)) {
     if (fromUrl !== lsGet(BOOK_KEY)) lsSet(CACHE_KEY, null);
-    lsSet(BOOK_KEY, fromUrl); u.searchParams.delete('b'); history.replaceState(null, '', u.pathname + u.search);
+    lsSet(BOOK_KEY, fromUrl); u.searchParams.delete('b'); history.replaceState(null, '', u.pathname + u.search); touchAccount();
   }
   bookId = lsGet(BOOK_KEY);
   if (bookId) boot(); else welcome();

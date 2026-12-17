@@ -1,13 +1,11 @@
 'use client';
-// שער כניסה: משתמש חדש נכנס עם Google ורואה רק את הדברים שלו.
-// טלפון שכבר עובד עם האפליקציה לא ננעל: הוא ממשיך כרגיל ומקבל הצעה לשמור הכול בחשבון.
+// שער כניסה: בלי חשבון Google לא נכנסים. מה שהיה בטלפון לפני הכניסה לא נמחק — הוא מצטרף לחשבון.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { signIn, signOut, getUser, userName, myItems, addItem, auth } from '@/lib/account';
+import { signIn, getUser, userName, myItems, attach, owners, disown, leave, auth } from '@/lib/account';
 
 const S = {
   page: { minHeight: '100dvh', display: 'grid', placeItems: 'center', padding: 24, textAlign: 'center', boxSizing: 'border-box' },
   g: { width: '100%', height: 54, borderRadius: 14, border: '1px solid #c9ccd1', background: '#fff', color: '#1f1f1f', fontWeight: 700, fontSize: 17, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, cursor: 'pointer', fontFamily: 'inherit' },
-  bar: { position: 'fixed', insetInline: 10, bottom: 'calc(84px + env(safe-area-inset-bottom))', zIndex: 60, maxWidth: 560, margin: 'auto', background: '#1f2430', color: '#fff', borderRadius: 14, padding: '8px 12px', display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, boxShadow: '0 8px 24px #0005' },
   b: { minHeight: 44, padding: '0 12px', borderRadius: 10, border: 0, background: '#fff', color: '#1f2430', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', fontSize: 15 },
 };
 
@@ -21,81 +19,82 @@ export function GoogleButton({ app, next, label = 'כניסה עם Google' }) {
   );
 }
 
-// getLocal() → [{id, name}] שבטלפון · addLocal(items) מוסיף לטלפון מה שבחשבון ועוד לא כאן
-export default function AccountGate({ app, title, text, icon, getLocal, addLocal, bypass, children }) {
-  const [state, setState] = useState('wait'); // wait | login | in | guest
-  const [hide, setHide] = useState(true);
-  const fn = useRef({}); fn.current = { getLocal, addLocal };
+// getLocal() → [{id, name}] שבטלפון · addLocal(items) מוסיף לטלפון מה שבחשבון · dropLocal(ids) מוריד מהטלפון בלבד
+// single: באפליקציה פתוח דבר אחד בכל פעם (ספר מתכונים, קופה) · pick(id) עובר אליו
+export default function AccountGate({ app, title, text, icon, getLocal, addLocal, dropLocal, single, pick, children }) {
+  const [state, setState] = useState('wait'); // wait | login | net | in
+  const [saved, setSaved] = useState(false);
+  const fn = useRef({}); fn.current = { getLocal, addLocal, dropLocal, pick };
 
-  const sync = useCallback(async () => {
+  const open = useCallback(async () => {
     const u = await getUser();
-    if (!u) return null;
-    const remote = (await myItems(app)) || [];
+    if (!u) { setSaved(fn.current.getLocal().length > 0); setState('login'); return; }
+    // מה ששמור בחשבון של מישהו אחר שהיה בטלפון הזה: יורד מהטלפון, ונשאר אצלו בחשבון
+    const own = owners();
+    const others = fn.current.getLocal().filter((x) => own[x.id] && own[x.id] !== u.id).map((x) => x.id);
+    if (others.length) { fn.current.dropLocal(others); disown(others); }
     const local = fn.current.getLocal();
-    for (const x of local) { const r = remote.find((y) => y.id === x.id); if (!r || (x.name && r.name !== x.name)) await addItem(app, x.id, x.name).catch(() => {}); }
-    const missing = remote.filter((r) => !local.some((x) => x.id === r.id));
-    if (missing.length) fn.current.addLocal(missing);
-    return u;
-  }, [app]);
+    const fresh = local.some((x) => !own[x.id]);
+    if (local.length && !fresh) setState('in'); // הכול כבר בחשבון: פותחים מיד, ומתעדכנים ברקע
+    let remote = null;
+    const work = (async () => { await attach(app, u.id, local); remote = (await myItems(app)) || []; })().catch(() => {});
+    await (local.length ? Promise.race([work, new Promise((r) => setTimeout(r, 6000))]) : work);
+    if (remote) {
+      // טלפון עם ספר ריק שנכנס לחשבון שיש בו כבר ספר מלא — פותחים את המלא
+      const best = remote[0], mine = single && fresh && remote.find((r) => r.id === local[0].id);
+      if (mine && !mine.n && best.n > 0) fn.current.pick(best.id);
+      const now = fn.current.getLocal(), missing = remote.filter((r) => !now.some((x) => x.id === r.id));
+      if (missing.length) fn.current.addLocal(missing);
+    }
+    setState(remote || local.length ? 'in' : 'net');
+  }, [app, single]);
 
   useEffect(() => {
-    let on = true;
-    (async () => {
-      const hasLocal = fn.current.getLocal().length > 0;
-      const u = await getUser().catch(() => null);
-      if (!on) return;
-      if (!u) {
-        setState(bypass?.() || hasLocal ? 'guest' : 'login');
-        try { setHide(!hasLocal || Date.now() - Number(localStorage.getItem('acct-later') || 0) < 7 * 864e5); } catch {}
-        return;
-      }
-      if (hasLocal) { setState('in'); sync().catch(() => {}); return; }
-      try { await sync(); } catch {}
-      if (on) setState('in');
-    })();
-    const again = () => sync().catch(() => {});
+    open();
+    const again = () => getUser().then((u) => u && attach(app, u.id, fn.current.getLocal())).catch(() => {});
     window.addEventListener('acct-sync', again);
-    return () => { on = false; window.removeEventListener('acct-sync', again); };
-  }, [sync]); // eslint-disable-line react-hooks/exhaustive-deps
+    return () => window.removeEventListener('acct-sync', again);
+  }, [open, app]);
 
-  if (state === 'wait') return null;
-  if (state === 'login') return (
+  if (state === 'in') return children;
+  if (state === 'wait') return <div style={S.page} role="status"><p style={{ opacity: .6 }}>רגע…</p></div>;
+  return (
     <div style={S.page}><div style={{ width: '100%', maxWidth: 360 }}>
       <img src={icon} alt="" width="96" height="96" style={{ borderRadius: 24, display: 'block', margin: '0 auto 18px' }} />
       <h1 style={{ margin: '0 0 8px', fontSize: 28, lineHeight: 1.15 }}>{title}</h1>
-      <p style={{ margin: '0 0 22px', fontSize: 16, lineHeight: 1.5, opacity: .8 }}>{text}</p>
-      <GoogleButton app={app} />
+      {state === 'net' ? <>
+        <p style={{ margin: '0 0 22px', fontSize: 16, lineHeight: 1.5 }}>אין חיבור לאינטרנט. הכול שמור בחשבון שלך.</p>
+        <button style={S.g} onClick={() => { setState('wait'); open(); }}>לנסות שוב</button>
+      </> : <>
+        <p style={{ margin: '0 0 22px', fontSize: 16, lineHeight: 1.5 }}>{saved ? 'מה שיש בטלפון הזה שמור. נכנסים עם Google, והכול מצטרף לחשבון שלך.' : text}</p>
+        <GoogleButton app={app} />
+      </>}
     </div></div>
-  );
-  return (
-    <>
-      {children}
-      {state === 'guest' && !hide && (
-        <div style={S.bar}>
-          <span style={{ flex: 1 }}>לשמור הכול בחשבון שלך?</span>
-          <button style={S.b} onClick={() => signIn(app, location.pathname + location.search)}>כניסה עם Google</button>
-          <button style={{ ...S.b, background: 'none', color: '#fff' }} aria-label="אחר כך" onClick={() => { setHide(true); try { localStorage.setItem('acct-later', String(Date.now())); } catch {} }}>✕</button>
-        </div>
-      )}
-    </>
   );
 }
 
-// שורת חשבון למסך ההגדרות
-export function AccountRow({ app, onOut }) {
-  const [u, setU] = useState(undefined);
-  useEffect(() => { getUser().then(setU).catch(() => setU(null)); }, []);
-  if (u === undefined) return null;
-  if (!u) return <div style={{ margin: '12px 0' }}><GoogleButton app={app} label="לשמור הכול בחשבון Google" /></div>;
+// שורת חשבון למסך ההגדרות. current+pick: מעבר בין כמה ספרים/קופות שבאותו חשבון
+export function AccountRow({ app, getLocal, dropLocal, current, pick, noun }) {
+  const [u, setU] = useState(null);
+  const [all, setAll] = useState([]);
+  useEffect(() => { getUser().then(setU); if (pick) myItems(app).then((l) => setAll(l || [])).catch(() => {}); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!u) return null;
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '12px 0', padding: 12, borderRadius: 14, border: '1px solid #8884' }}>
-      <div style={{ flex: 1, minWidth: 0 }}><b>{userName(u)}</b><div dir="ltr" style={{ fontSize: 13, opacity: .7, textAlign: 'right', overflowWrap: 'anywhere' }}>{u.email}</div></div>
-      <button style={{ ...S.b, border: '1px solid #8886' }} onClick={async () => {
-        if (!confirm('לצאת מהחשבון בטלפון הזה? שום דבר לא נמחק, וכניסה מחדש מחזירה הכול.')) return;
-        try { window.dispatchEvent(new Event('acct-sync')); await new Promise((r) => setTimeout(r, 900)); } catch {}
-        await signOut(); onOut?.(); location.href = '/';
-      }}>יציאה</button>
-    </div>
+    <>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '12px 0', padding: 12, borderRadius: 14, border: '1px solid #8884' }}>
+        <div style={{ flex: 1, minWidth: 0 }}><b>{userName(u)}</b><div dir="ltr" style={{ fontSize: 13, opacity: .7, textAlign: 'right', overflowWrap: 'anywhere' }}>{u.email}</div></div>
+        <button style={{ ...S.b, border: '1px solid #8886' }} onClick={async () => {
+          if (!confirm('לצאת מהחשבון בטלפון הזה? שום דבר לא נמחק, וכניסה מחדש מחזירה הכול.')) return;
+          const items = getLocal();
+          if (!(await leave(app, items).catch(() => false))) { alert('אין חיבור, ולא הכול נשמר בחשבון. נסו שוב כשיש אינטרנט.'); return; }
+          dropLocal(items.map((x) => x.id)); location.href = '/';
+        }}>יציאה</button>
+      </div>
+      {pick && all.length > 1 && all.map((x) => (
+        <button key={x.id} disabled={x.id === current} style={{ ...S.b, width: '100%', border: '1px solid #8886', margin: '0 0 8px', textAlign: 'right', opacity: x.id === current ? .6 : 1 }}
+          onClick={() => { pick(x.id); location.href = '/'; }}>{x.name || noun} · {x.n}{x.id === current ? ' · פתוח עכשיו' : ''}</button>
+      ))}
+    </>
   );
 }
 

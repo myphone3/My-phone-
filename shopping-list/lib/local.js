@@ -15,15 +15,19 @@ export function rememberList(id, name) {
   const had = getMyLists().some((l) => l.id === id);
   const lists = getMyLists().filter((l) => l.id !== id);
   lists.unshift({ id, name, at: Date.now() });
-  write('sl_lists', lists.slice(0, 20));
+  write('sl_lists', lists);
   if (!had) saveItem('shop', id, name);
 }
 // רשימות מהחשבון שעוד לא בטלפון — נכנסות בסוף
 export function addLists(items) {
   const l = getMyLists();
-  write('sl_lists', [...l, ...items.filter((x) => !l.some((y) => y.id === x.id)).map((x) => ({ id: x.id, name: x.name || 'רשימת קניות', at: 0 }))].slice(0, 20));
+  write('sl_lists', [...l, ...items.filter((x) => !l.some((y) => y.id === x.id)).map((x) => ({ id: x.id, name: x.name || 'רשימת קניות', at: 0 }))]);
 }
-export const clearLists = () => write('sl_lists', []);
+// הורדה מהטלפון בלבד (יציאה מהחשבון). הרשימות נשארות בחשבון
+export function dropLists(ids) {
+  write('sl_lists', getMyLists().filter((l) => !ids.includes(l.id)));
+  ids.forEach(clearCachedList);
+}
 export function forgetList(id) {
   removeItem('shop', id).catch(() => {});
   write('sl_lists', getMyLists().filter((l) => l.id !== id));

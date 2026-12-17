@@ -1,5 +1,5 @@
 'use client';
-import { AccountRow } from '@/components/AccountGate';
+import { ShopAccount } from '@/components/Gate';
 import { installSwipeClose } from '@/lib/swipeClose';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
@@ -8,7 +8,7 @@ import ItemPic from '@/components/ItemPic';
 import { parseText, enTermFor, fmtQty, splitSpoken } from '@/lib/parse';
 import { compressImage } from '@/lib/image';
 import { findImages as searchImages } from '@/lib/images';
-import { getPref, setPref, clearLists } from '@/lib/local';
+import { getPref, setPref } from '@/lib/local';
 import {
   DEFAULT_ORDER, catOrderOf, listAsText, autoSplit, assigneeOf, shekel, unitPrice, fmtDate,
 } from '@/lib/order';
@@ -643,7 +643,7 @@ export function MenuSheet({ list, items, id, me, wake, store, onWake, onClose, o
         <button onClick={() => { window.location.href = '/?all'; }}><span className="ic">🏠</span>כל הרשימות שלי / רשימה חדשה</button>
       </div>
       <div className="menu-sec">👤 החשבון שלי</div>
-      <AccountRow app="shop" onOut={clearLists} />
+      <ShopAccount />
     </Sheet>
   );
 }

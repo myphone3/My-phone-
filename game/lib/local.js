@@ -14,4 +14,5 @@ export function rememberGame(id, name) {
   if (i >= 0) g[i].name = name; else g.unshift({ id, name });
   write('sg_games', g); saveItem('game', id, name);
 }
+export const dropGames = (ids) => write('sg_games', getGames().filter((x) => !ids.includes(x.id))); // מהטלפון בלבד
 export function forgetGame(id) { write('sg_games', getGames().filter((x) => x.id !== id)); removeItem('game', id).catch(() => {}); }

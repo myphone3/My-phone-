@@ -3,18 +3,15 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import InstallButton from '@/components/InstallButton';
-import AccountGate, { AccountRow } from '@/components/AccountGate';
-import { addLists, clearLists, getMyLists, getMyName, rememberList, setMyName, forgetList } from '@/lib/local';
+import { ShopGate, ShopAccount } from '@/components/Gate';
+import { getMyLists, getMyName, rememberList, setMyName, forgetList } from '@/lib/local';
 import { Sheet } from './l/[id]/sheets';
 
 // מסך הבית: שם האפליקציה, הרשימות שלי, רשימה חדשה, הצטרפות לרשימה, הגדרות.
 // לא שואלים שם בכניסה — השם נמצא בהגדרות (⚙️) ואפשר לשנות אותו מתי שרוצים.
 export default function Page() {
   return (
-    <AccountGate app="shop" title="רשימת קניות" icon="/icon-192.png?v=4" text="נכנסים עם חשבון Google. כל אחד רואה רק את הרשימות שלו, ואת אלה ששיתפו איתו."
-      getLocal={getMyLists} addLocal={addLists}>
-      <Home />
-    </AccountGate>
+    <ShopGate><Home /></ShopGate>
   );
 }
 
@@ -181,7 +178,7 @@ function SettingsSheet({ name, onClose, onSave }) {
         נרשם פעם אחת בטלפון הזה. כך החברים ברשימה יראו מי הוסיף, מי מצא ומי מביא מה. לא חובה.
       </div>
       <button className="btn primary block" style={{ marginTop: 14 }} onClick={() => onSave(n.trim())}>שמור</button>
-      <AccountRow app="shop" onOut={clearLists} />
+      <ShopAccount />
     </Sheet>
   );
 }

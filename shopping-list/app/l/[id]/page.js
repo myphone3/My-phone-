@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { CAT_EMOJI } from '@/lib/catalog';
+import { ShopGate } from '@/components/Gate';
 import ItemPic from '@/components/ItemPic';
 import { parseText, fmtQty } from '@/lib/parse';
 import { getMyName, setMyName, rememberList, getPref, setPref, getCachedList, setCachedList, clearCachedList } from '@/lib/local';
@@ -19,7 +20,9 @@ const FILTERS = [
   ['all', 'הכל'], ['mine', 'שלי'], ['left', 'נשאר'], ['check', 'לבדיקה'], ['missing', 'חסר'], ['found', 'נמצא'],
 ];
 
-export default function ListPage() {
+export default function Page() { return <ShopGate><ListPage /></ShopGate>; }
+
+function ListPage() {
   const { id } = useParams();
   const router = useRouter();
   const [list, setList] = useState(null);

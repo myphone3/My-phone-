@@ -1,9 +1,10 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { rememberVault, forgetVault, getPref, setPref, addVaultIfMissing } from '@/lib/local';
+import { markOwned, rememberVault, forgetVault, getPref, setPref, addVaultIfMissing } from '@/lib/local';
 import { status, matches, fmtDate, fmtPrice, catEmoji, CATEGORIES, expiryDate, isPdf } from '@/lib/warranty';
 import InstallButton from '@/components/InstallButton';
+import Gate from '@/components/Gate';
 import Sheet from '@/components/Sheet';
 import Editor from './editor';
 import Detail from './detail';
@@ -32,7 +33,7 @@ const SORTS = [
 ];
 
 export default function VaultPage({ params }) {
-  return <Vault id={params.id} />;
+  return <Gate><Vault id={params.id} /></Gate>;
 }
 
 function Vault({ id }) {
@@ -41,7 +42,6 @@ function Vault({ id }) {
   const [list, setList] = useState([]);
   const [state, setState] = useState('loading'); // loading | ok | locked | missing | error
   const [gate, setGate] = useState(false); // יש קוד והטלפון עוד לא פתח בחלון הזה
-  const [hideAcct, setHideAcct] = useState(() => getPref('hide_acct_' + id, false));
   const [need, setNeed] = useState(null); // signin | join | removed — ארכיון בחשבון ואני לא חבר בו
   const user = useUser();
   const [q, setQ] = useState('');
@@ -89,6 +89,12 @@ function Vault({ id }) {
   }, [user, id]);
   // טוענים מחדש כשמתחברים / מתנתקים
   useEffect(() => { if (user !== undefined) load(); }, [load, user]);
+  // ארכיון שעוד אין לו חשבון (קישור ישן, או שהיה נעול בקוד ונפתח עכשיו) — נשמר בחשבון
+  useEffect(() => {
+    if (state !== 'ok' || !user || !vault || vault.has_owner) return;
+    rpc('wr_claim', id).then(({ data }) => { if (data?.ok) { markOwned([id], user.id); say('✅ הקבלות נשמרו בחשבון שלך'); load(); } });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state, user, vault?.has_owner]);
 
   // הגיע מהתראה (?r=), מקיצור דרך (?add=1), או משיתוף קובץ מהגלריה/מייל (?shared=1)
   useEffect(() => {
@@ -96,9 +102,7 @@ function Vault({ id }) {
     const p = new URLSearchParams(location.search);
     if (![...p.keys()].length) return;
     history.replaceState(null, '', location.pathname);
-    if (p.get('claim') && !vault?.has_owner) {
-      rpc('wr_claim', id).then(({ data, error }) => { if (!error && data?.ok) { say('✅ הארכיון נשמר בחשבון שלך'); load(); } });
-    } else if (p.get('r')) setSheet({ t: 'view', id: p.get('r') });
+    if (p.get('r')) setSheet({ t: 'view', id: p.get('r') });
     else if (p.get('add')) setSheet({ t: 'add' });
     else if (p.get('shared')) takeSharedFiles().then((files) => { if (files.length) setSheet({ t: 'edit', r: null, files }); });
   }, [state, gate]);
@@ -226,15 +230,6 @@ function Vault({ id }) {
         )}
       </div>
 
-      {!vault.has_owner && list.length > 0 && !q && filter === 'all' && !hideAcct && (
-        <div className="banner">
-          <span className="ic">☁️</span>
-          <button className="grow" style={{ textAlign: 'start' }} onClick={() => setSheet({ t: 'family' })}>
-            <b>לשמור את הקבלות בחשבון Google</b><div className="muted small">גיבוי, וכניסה מכל טלפון גם אם מחליפים מכשיר</div>
-          </button>
-          <button className="muted" aria-label="הסתר" onClick={() => { setPref('hide_acct_' + id, true); setHideAcct(true); }}>✕</button>
-        </div>
-      )}
       {soonList.length > 0 && filter === 'all' && !q && !cat && (
         <button className="alert" onClick={() => setFilter('soon')}>
           ⏰ {soonList.length === 1 ? `האחריות על "${soonList[0].product || soonList[0].store}" מסתיימת בעוד ${soonList[0]._s.days} ימים` : `ל-${soonList.length} מוצרים האחריות מסתיימת בחודש הקרוב`} — כדאי לבדוק שהכול תקין

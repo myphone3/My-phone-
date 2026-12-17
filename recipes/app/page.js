@@ -17,7 +17,7 @@ export default function Page() {
   }, []);
   return ok ? (
     <AccountGate app="recipes" title="מתכונים בגדול" icon="/icon-192.png" text="נכנסים עם חשבון Google. לכל אחד ספר מתכונים משלו, והוא מחכה לכם בכל טלפון."
-      getLocal={mine} addLocal={(l) => { if (!getKitchenId()) setKitchenId(l[0].id); }} bypass={() => /[?&]k=/.test(location.search)}>
+      getLocal={mine} addLocal={(l) => { if (!getKitchenId()) setKitchenId(l[0].id); }} dropLocal={() => setKitchenId(null)} single pick={setKitchenId}>
       <PhoneApp />
     </AccountGate>
   ) : null;
