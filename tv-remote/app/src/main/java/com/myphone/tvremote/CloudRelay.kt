@@ -28,7 +28,8 @@ object CloudRelay {
         .retryOnConnectionFailure(true)
         .build()
     private val timer = Executors.newSingleThreadScheduledExecutor()
-    private val handlers = Executors.newFixedThreadPool(2)
+    private val handlers = Executors.newFixedThreadPool(3)
+    private val keys = Executors.newSingleThreadExecutor() // לחיצות - אחת אחרי השנייה, בסדר שנשלחו
     private val ref = AtomicInteger(1)
 
     private lateinit var appContext: Context
@@ -171,8 +172,33 @@ object CloudRelay {
         pendingRetry = timer.schedule({ connectIfIdle() }, delay, TimeUnit.SECONDS)
     }
 
-    private fun handle(webSocket: WebSocket, request: JSONObject) = handlers.execute {
+    /** הטלפון שולח שוב פקודה שלא קיבלה תשובה מהר. זוכרים מה כבר בוצע, כדי לא ללחוץ פעמיים. */
+    private val seen = object : LinkedHashMap<String, Commands.Result?>(64, 0.75f, false) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Commands.Result?>?) = size > 200
+    }
+
+    private fun handle(webSocket: WebSocket, request: JSONObject) {
         val id = request.optString("id")
+        if (id.isNotEmpty()) {
+            val again = synchronized(seen) { if (seen.containsKey(id)) true else { seen[id] = null; false } }
+            if (again) {
+                val earlier = synchronized(seen) { seen[id] }
+                if (earlier != null) reply(webSocket, id, earlier) // כבר בוצע: רק עונים שוב
+                return
+            }
+        }
+        (if (request.optString("cmd") == "key") keys else handlers).execute { perform(webSocket, request, id) }
+    }
+
+    private fun reply(webSocket: WebSocket, id: String, result: Commands.Result) {
+        val reply = JSONObject()
+            .put("type", "broadcast")
+            .put("event", "reply")
+            .put("payload", JSONObject().put("id", id).put("ok", result.ok).put("body", result.body))
+        send(webSocket, topic, "broadcast", reply, ref.incrementAndGet().toString())
+    }
+
+    private fun perform(webSocket: WebSocket, request: JSONObject, id: String) {
         val args = request.optJSONObject("args")
         val params = HashMap<String, String>()
         args?.keys()?.forEach { params[it] = args.optString(it) }
@@ -182,12 +208,9 @@ object CloudRelay {
             Commands.Result(false, JSONObject().put("error", e.toString()))
         }
         // תזוזות עכבר נשלחות הרבה פעמים בשנייה - לא צריך לענות עליהן
-        if (request.optBoolean("noreply")) return@execute
-        val reply = JSONObject()
-            .put("type", "broadcast")
-            .put("event", "reply")
-            .put("payload", JSONObject().put("id", id).put("ok", result.ok).put("body", result.body))
-        send(webSocket, topic, "broadcast", reply, ref.incrementAndGet().toString())
+        if (request.optBoolean("noreply")) return
+        if (id.isNotEmpty()) synchronized(seen) { seen[id] = result }
+        reply(webSocket, id, result)
     }
 
     private fun send(webSocket: WebSocket, topic: String, event: String, payload: JSONObject, ref: String) {

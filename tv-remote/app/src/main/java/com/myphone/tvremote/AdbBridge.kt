@@ -81,17 +81,25 @@ object AdbBridge {
     }
 
     /** מוסיף לחיצות לתור. לחיצות מהירות מאוחדות לפקודה אחת כדי שהטלוויזיה לא "תפגר". */
-    fun sendKeys(code: Int, times: Int) {
+    fun sendKeys(code: Int, times: Int) { pressKeys(code, times) }
+
+    /**
+     * לוחץ, ומחכה לדעת אם הלחיצה באמת הגיעה לטלוויזיה (עד 4 שניות).
+     * קודם הלוחץ המהיר (מיידי); אם הוא לא עונה - הדרך הישנה דרך ADB; אם גם היא נפלה - מתחברים מחדש ומנסים שוב פעם אחת.
+     */
+    fun pressKeys(code: Int, times: Int): Boolean {
         repeat(times) { pendingKeys.add(code) }
-        keyWorker.execute {
+        val done = keyWorker.submit(Callable {
             val batch = mutableListOf<Int>()
             while (true) batch.add(pendingKeys.poll() ?: break)
-            if (batch.isEmpty()) return@execute
-            // קודם הלוחץ המהיר (מיידי); אם הוא עוד לא עלה - הדרך הישנה דרך ADB
-            if (!FastInput.send("keys " + batch.joinToString(" "))) {
-                worker.execute { run("input keyevent " + batch.joinToString(" ")) }
-            }
-        }
+            if (batch.isEmpty()) return@Callable true // לחיצה שאוחדה עם הקודמת - כבר נשלחה איתה
+            val keys = batch.joinToString(" ")
+            if (FastInput.send("keys $keys")) return@Callable true
+            val viaAdb = try { worker.submit(Callable { runAdb("input keyevent $keys") }).get(3, TimeUnit.SECONDS) != null } catch (e: Exception) { false }
+            if (!viaAdb) { reconnect(); FastInput.launch(force = true) }
+            viaAdb
+        })
+        return try { done.get(4, TimeUnit.SECONDS) } catch (e: Exception) { false }
     }
 
     fun shell(command: String) = worker.execute { run(command) }
@@ -166,6 +174,10 @@ object AdbBridge {
 
     private fun run(command: String): String? {
         if (command.startsWith("input ") && FastInput.tryShell(command)) return ""
+        return runAdb(command)
+    }
+
+    private fun runAdb(command: String): String? {
         for (attempt in 1..2) {
             try {
                 return connection().shell(command).output

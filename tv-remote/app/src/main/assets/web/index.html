@@ -723,20 +723,23 @@
       call(cmd, args = {}, timeout = 3500) {
         return new Promise((resolve) => {
           const id = Math.random().toString(36).slice(2) + Date.now().toString(36);
+          const payload = { id, cmd, args };
           const send = () => {
             pending.set(id, resolve);
-            channel.send({ type: 'broadcast', event: 'cmd', payload: { id, cmd, args } });
+            channel.send({ type: 'broadcast', event: 'cmd', payload });
+            // אין תשובה מהר? שולחים שוב את אותה פקודה (הטלוויזיה מזהה ולא לוחצת פעמיים)
+            [700, 1600].forEach((ms) => setTimeout(() => { if (pending.has(id) && ready) channel.send({ type: 'broadcast', event: 'cmd', payload }); }, ms));
             setTimeout(() => {
               if (!pending.delete(id)) return;
-              // שתי שאלות בלי תשובה ברצף = החיבור תקוע. בונים אותו מחדש.
-              if (++failures >= 2) { failures = 0; reopenSoon(100); }
+              // לא הגיעה תשובה גם אחרי שליחה חוזרת = החיבור תקוע. בונים אותו מחדש מיד.
+              failures = 0; reopenSoon(50);
               resolve({ ok: false, body: { error: 'offline' } });
             }, timeout);
           };
           ready ? send() : queue.push(send);
         });
       },
-      wake() { if (!ready) reopenSoon(50); },
+      wake(force) { if (!ready || force) reopenSoon(50); },
       fire(cmd, args = {}) {
         if (ready) channel.send({ type: 'broadcast', event: 'cmd', payload: { id: '', cmd, args, noreply: true } });
       },
@@ -767,9 +770,18 @@
       return r;
     }).catch(() => { setOnline(false); return { ok: false, body: { error: 'offline' } }; });
   }
-  function key(k, n) {
-    buzz();
-    call('key', n > 1 ? { k, n } : { k });
+  // לחיצה שלא הגיעה: אם הטלוויזיה אמרה שלא הצליחה ללחוץ - מנסים שוב פעם אחת. אם אין חיבור - מודיעים, ומתחברים מחדש.
+  function key(k, n, again) {
+    if (!again) buzz();
+    call('key', n > 1 ? { k, n } : { k }).then((r) => {
+      if (r.ok) return;
+      const err = r.body && r.body.error;
+      if (err === 'key_failed' && !again) { setTimeout(() => key(k, n, true), 400); return; }
+      if (err === 'key_failed' || err === 'offline') {
+        try { navigator.vibrate && navigator.vibrate([60, 60, 60]); } catch (e) {}
+        toast(err === 'offline' ? 'הלחיצה לא הגיעה. מתחבר מחדש…' : 'הטלוויזיה לא הגיבה. מתחבר מחדש…');
+      }
+    });
   }
 
   // ===== לשוניות =====
@@ -1784,9 +1796,11 @@
   window.poll = poll;
   poll();
   setInterval(() => { if (!document.hidden) poll(); }, 3000);
+  // אחרי שהטלפון היה נעול, החיבור לפעמים "מת" בלי שום הודעה. אחרי יותר מ-15 שניות בחוץ — פותחים חיבור חדש מיד.
+  let hiddenAt = 0;
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) return;
-    if (tv.wake) tv.wake();
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (tv.wake) tv.wake(hiddenAt && Date.now() - hiddenAt > 15000);
     poll();
   });
   window.addEventListener('pageshow', () => { if (tv.wake) tv.wake(); poll(); });

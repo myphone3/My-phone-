@@ -57,8 +57,8 @@ object Commands {
                 ok()
             } else {
                 CursorOverlay.hide()
-                AdbBridge.sendKeys(code, (params["n"]?.toIntOrNull() ?: 1).coerceIn(1, 10))
-                ok()
+                // עונים רק אחרי שהלחיצה באמת נלחצה. אם לא - הטלפון יודע, ומנסה שוב
+                if (AdbBridge.pressKeys(code, (params["n"]?.toIntOrNull() ?: 1).coerceIn(1, 10))) ok() else fail("key_failed")
             }
         }
         "text" -> {
