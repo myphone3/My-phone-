@@ -2,24 +2,13 @@
 // דף עריכה : תמונות, סרטונים, טקסטים, השובר, ההקלטה והרמז. נשמר בענן ומופיע מיד בטלוויזיה.
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { DEFAULTS, MAX_STOPS, stopList, freeSquare, merge, loadGame, saveGame, uploadFile, roomOf } from '@/lib/data';
+import { DEFAULTS, MAX_STOPS, stopList, freeSquare, merge, loadGame, saveGame, uploadFile, roomOf, createGame, fresh, vary, stopsFromPhotos, placeStops } from '@/lib/data';
+import { shrink, uploadPhotos } from '@/lib/media';
 import Voucher from './Voucher';
-import { rememberGame } from '@/lib/local';
+import { rememberGame, forgetGame } from '@/lib/local';
 import { sendToTv } from '@/lib/pair';
 
 const move = (a, i, d) => { const b = [...a]; const [x] = b.splice(i, 1); b.splice(i + d, 0, x); return b; };
-
-async function shrink(file, max = 1600) {
-  const url = URL.createObjectURL(file);
-  try {
-    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
-    const k = Math.min(1, max / Math.max(img.width, img.height));
-    const cv = document.createElement('canvas');
-    cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
-    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-    return await new Promise((res) => cv.toBlob(res, 'image/jpeg', 0.85));
-  } finally { URL.revokeObjectURL(url); }
-}
 
 async function broadcast(channel, event, payload) {
   const chan = supabase.channel(channel, { config: { broadcast: { self: false } } });
@@ -34,6 +23,7 @@ export default function GameEdit({ id: KID }) {
   const [msg, setMsg] = useState('');
   const [dirty, setDirty] = useState(false);
   const [rec, setRec] = useState(null);
+  const [again, setAgain] = useState(false);
   const C = useRef(null);
   C.current = c;
 
@@ -50,7 +40,7 @@ export default function GameEdit({ id: KID }) {
     const keys = path.split('.');
     let o = next; keys.slice(0, -1).forEach((k) => { o = o[k]; });
     o[keys.at(-1)] = value;
-    setC(next); setDirty(true);
+    C.current = next; setC(next); setDirty(true);
     if (autosave) save(next);
   };
   const up = async (path, file, kind) => {
@@ -98,6 +88,32 @@ export default function GameEdit({ id: KID }) {
     say('מחברים…');
     say(await sendToTv(code.replace(/[^0-9]/g, ''), KID) ? '📺 המשחק על הטלוויזיה' : 'הקוד לא נמצא. בדקו שהוא עדיין על המסך');
   };
+  // הוספת כמה תמונות בבת אחת: כל אחת תחנה חדשה, והתחנות מתפזרות על הלוח
+  const addPhotos = async (list) => {
+    const files = [...(list || [])].slice(0, MAX_STOPS - C.current.stops.length);
+    if (!files.length) { say(`אפשר עד ${MAX_STOPS} תחנות`); return; }
+    setBusy((b) => ({ ...b, many: 1 }));
+    const urls = await uploadPhotos(KID, files, uploadFile, (n, all) => setMsg(`מעלה ${n} מתוך ${all}…`));
+    const cur = C.current, next = { ...cur, stops: placeStops([...cur.stops, ...stopsFromPhotos(urls, cur.stops)], Number(cur.giftSq)) };
+    C.current = next; setC(next); await save(next);
+    setBusy((b) => ({ ...b, many: 0 }));
+    say(`נוספו ${urls.length} תחנות`);
+  };
+  const shake = () => { const next = vary(C.current); C.current = next; setC(next); save(next); say('🎲 גיוונו: כותרות, משבצות, כרטיסים ופרסים חדשים'); };
+  const startOver = async (how) => {
+    setAgain(false);
+    if (how === 'new') { location.href = '/#newName'; return; }
+    if (how === 'copy') {
+      say('מעתיקים…');
+      const t = (C.current.title || DEFAULTS.title) + ' (עותק)';
+      try { const id = await createGame(t, { ...C.current, title: t }); rememberGame(id, t); location.href = '/e/' + id; } catch { say('לא הצלחנו להעתיק'); }
+      return;
+    }
+    if (how === 'wipe' && confirm('למחוק את כל מה שיש במשחק הזה ולהתחיל אותו מאפס? (התמונות שהעלית יימחקו מהמשחק)')) {
+      const next = merge(fresh(C.current.title)); C.current = next; setC(next); await save(next); say('המשחק התחיל מאפס');
+    }
+    if (how === 'delete' && confirm(`למחוק את "${C.current.title}" מהמשחקים שלך?`)) { forgetGame(KID); location.href = '/'; }
+  };
   const reset = async () => { await broadcast('sg-game-' + roomOf(KID), 'reset', {}); say('🔄 המשחק התחיל מחדש'); };
 
   if (!c) return <div className="g-ed"><p>טוען…</p>{msg && <p>{msg}</p>}</div>;
@@ -119,8 +135,25 @@ export default function GameEdit({ id: KID }) {
       <div className="row2">
         <button className="btn primary" onClick={openTv}>📺 לפתוח בטלוויזיה</button>
         <a className="btn" href={'/tv?g=' + KID} target="_blank" rel="noreferrer">👀 תצוגה כאן</a>
-        <button className="btn" onClick={reset}>🔄 משחק חדש</button>
+        <button className="btn" onClick={reset}>🔄 לשחק מההתחלה</button>
       </div>
+
+      <div className="quick">
+        <label className={'btn pick' + (busy.many ? ' busy' : '')}>📷 להוסיף תמונות<input type="file" accept="image/*" multiple disabled={!!busy.many} onChange={(e) => addPhotos(e.target.files)} /></label>
+        <button className="btn" onClick={shake}>🎲 לגוון</button>
+        <button className="btn" onClick={() => setAgain(true)}>♻️ להתחיל מחדש</button>
+      </div>
+      <p className="hint">„לגוון” מחליף כותרות (רק אלה שלא כתבת בעצמך), משבצות, כרטיסים סודיים ופרסים. התמונות והטקסטים שלך נשארים.</p>
+      {again && (
+        <div className="again" role="dialog" aria-label="להתחיל מחדש">
+          <b>מה לעשות?</b>
+          <button className="btn block" onClick={() => startOver('new')}>לשמור את המשחק הזה, ולפתוח משחק חדש</button>
+          <button className="btn block" onClick={() => startOver('copy')}>להעתיק את המשחק, ולערוך את העותק</button>
+          <button className="btn block" onClick={() => startOver('wipe')}>לנקות את המשחק הזה ולהתחיל אותו מאפס</button>
+          <button className="btn block" onClick={() => startOver('delete')}>למחוק את המשחק הזה</button>
+          <button className="btn block" onClick={() => setAgain(false)}>ביטול</button>
+        </div>
+      )}
 
       <h2>שם המשחק</h2>
       <input value={c.title} maxLength={60} aria-label="שם המשחק" onChange={(e) => set('title', e.target.value)} />
@@ -153,10 +186,10 @@ export default function GameEdit({ id: KID }) {
             <input type="file" accept="image/*,video/*" onChange={(e) => up(`stops.${i}.media`, e.target.files?.[0], 'media')} />
           </label>
           <div className="fields">
-            <input value={it.title} placeholder="כותרת קצרה" onChange={(e) => set(`stops.${i}.title`, e.target.value)} />
+            <input value={it.title} placeholder="כותרת קצרה" onChange={(e) => { set(`stops.${i}.title`, e.target.value); set(`stops.${i}.autoT`, false); }} />
             <textarea value={it.text} placeholder="שורה-שתיים (לא חובה)" style={{ minHeight: 56 }} onChange={(e) => set(`stops.${i}.text`, e.target.value)} />
             <div className="stopbar">
-              <label>משבצת <input type="number" inputMode="numeric" min="2" max="99" value={it.sq ?? sqOf(i)} onChange={(e) => set(`stops.${i}.sq`, e.target.value === '' ? '' : Number(e.target.value))} /></label>
+              <label>משבצת <input type="number" inputMode="numeric" min="2" max="99" value={it.sq ?? sqOf(i)} onChange={(e) => { set(`stops.${i}.sq`, e.target.value === '' ? '' : Number(e.target.value)); set(`stops.${i}.fixSq`, e.target.value !== ''); }} /></label>
               <button className="btn" disabled={!i} aria-label="למעלה" onClick={() => set('stops', move(c.stops, i, -1))}>↑</button>
               <button className="btn" disabled={i === c.stops.length - 1} aria-label="למטה" onClick={() => set('stops', move(c.stops, i, 1))}>↓</button>
               <button className="btn" onClick={() => { if (confirm(`למחוק את התחנה "${it.title || i + 1}"?`)) set('stops', c.stops.filter((_, j) => j !== i)); }}>מחיקה</button>

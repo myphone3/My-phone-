@@ -101,7 +101,7 @@ export function TvHome({ data, cast }) {
         {recipes.map((r, i) => (
           <button key={r.id} className="tv-card" data-nav="" data-autofocus={i === 0 && !today.length ? '' : undefined}
             onClick={() => cast.update({ screen: 'recipe', recipeId: r.id, step: 0, servings: null, checked: {}, page: 0 })}>
-            <div className="ph">{r.image_url ? <img src={r.image_url} alt="" loading="lazy" decoding="async" /> : emojiFor(r)}</div>
+            <div className="ph">{r.image_url ? <img src={r.image_url} alt="" loading="lazy" decoding="async" /> : <span>{emojiFor(r)}</span>}</div>
             <div className="t">{r.favorite ? '❤️ ' : ''}{r.title}</div>
             <div className="m">{metaLine(r) || r.category || ' '}</div>
           </button>

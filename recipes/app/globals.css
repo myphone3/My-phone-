@@ -208,13 +208,15 @@ html.tv.mouse body { cursor: default; }
 
 .tv-home h1 { font-size: 2.6rem; margin: 0; }
 .tv-home .sub { color: var(--muted); font-size: 1.25rem; margin: .3rem 0 1.6rem; }
-.tv-rail { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.4rem; overflow-y: auto; padding: .6rem .4rem 2rem; scrollbar-width: none; }
+.tv-rail { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: max-content; align-content: start; gap: 1.4rem; overflow-y: auto; padding: .6rem .4rem 2rem; scrollbar-width: none; }
 .tv-rail::-webkit-scrollbar { display: none; }
-.tv-card { background: var(--card); border-radius: 1.2rem; overflow: hidden; text-align: start; }
-.tv-card .ph { aspect-ratio: 4 / 3; background: var(--accent-soft); display: flex; align-items: center; justify-content: center; font-size: 3rem; }
+/* כל כרטיס: תמונה מלאה ושם מלא. גובה התמונה בשיטה שעובדת גם בטלוויזיות ישנות */
+.tv-card { background: var(--card); border-radius: 1.2rem; overflow: hidden; text-align: start; display: flex; flex-direction: column; }
+.tv-card .ph { position: relative; height: 0; padding-bottom: 75%; background: var(--accent-soft); font-size: 3rem; flex: none; }
+.tv-card .ph > * { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
 .tv-card .ph img { width: 100%; height: 100%; object-fit: cover; }
-.tv-card .t { padding: .8rem 1rem .3rem; font-weight: 700; font-size: 1.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tv-card .m { padding: 0 1rem .9rem; color: var(--muted); font-size: .9rem; }
+.tv-card .t { padding: .8rem 1rem .3rem; font-weight: 700; font-size: 1.15rem; line-height: 1.3; min-height: 2.6em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tv-card .m { padding: 0 1rem .9rem; color: var(--muted); font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .tv-recipe { flex: 1; min-height: 0; display: grid; grid-template-columns: 30rem 1fr; grid-template-rows: minmax(0, 1fr); gap: 2.6rem; overflow: hidden; }
 .tv-recipe .side { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
