@@ -526,6 +526,8 @@
         <select id="kbSelect" style="flex:1;max-width:60%;padding:8px;border-radius:12px;border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.7);font:inherit"><option>טוען…</option></select>
       </div>
       <p class="note">המקלדת שמופיעה בטלוויזיה כשכותבים בשלט המקורי. אם יש מקלדת עם עברית - בחרו אותה כאן.</p>
+      <label class="toggle-row" for="homeToggle"><span>מסך הבית שלנו בטלוויזיה</span><input type="checkbox" id="homeToggle" switch></label>
+      <p class="note">כשזה דלוק, הטלוויזיה נפתחת תמיד במסך הבית שלנו, גם אחרי כיבוי והדלקה.</p>
       </div>
     </details>
     <details class="card glass fold" id="foldUpdate">
@@ -1788,11 +1790,19 @@
       if (s.name) { $('tvName').textContent = s.name; $('airplayName').textContent = '"' + s.name + '"'; }
       if (s.airplay !== undefined) $('airplayDown').hidden = !!s.airplay;
       if (s.version) $('tvVersion').textContent = 'גרסה בטלוויזיה: ' + s.version + (s.update && /^(downloading|installing)/.test(s.update) ? ' (מתעדכנת…)' : '');
+      if (s.homeOurs !== undefined && document.activeElement !== $('homeToggle')) $('homeToggle').checked = !!s.homeOurs;
       if (s.lan) { tvLan = s.lan; tvMirrorPort = s.mirrorPort || 8090; }
       setStatus(s.connected ? 'ok' : 'wait', s.connected ? 'מחובר' : 'ממתין…');
       if (!loadedOnce) { loadedOnce = true; loadApps(); loadRecent(); }
     });
   }
+  $('homeToggle').addEventListener('change', (e) => {
+    const on = e.target.checked;
+    call('home_mode', { on: on ? '1' : '0' }).then((r) => {
+      if (r.ok) toast(on ? 'מסך הבית שלנו מופעל ✓' : 'מסך הבית המקורי חזר');
+      else { e.target.checked = !on; toast('לא הצלחנו. נסו שוב'); }
+    });
+  });
   window.poll = poll;
   poll();
   setInterval(() => { if (!document.hidden) poll(); }, 3000);

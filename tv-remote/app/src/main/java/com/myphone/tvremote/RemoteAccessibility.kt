@@ -19,6 +19,7 @@ class RemoteAccessibility : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
+        wokeAt = System.currentTimeMillis()
         RemoteService.start(this)
         // בהדלקה: אם הטלוויזיה פתחה את מסך הבית של היצרן - מחליפים מיד לשלנו
         // אחרי הדלקה מלאה (גם מהשקע) הטלוויזיה עולה לאט - בודקים כמה פעמים ב-45 השניות הראשונות
@@ -39,8 +40,14 @@ class RemoteAccessibility : AccessibilityService() {
      */
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
-        if (isOriginalHome(event.packageName?.toString(), event.className?.toString(), allowAnyClass = false)) openOurHome()
+        val pkg = event.packageName?.toString()
+        // בדקה שאחרי הדלקה: כל מסך של היצרן נחשב מסך בית (יש טלוויזיות שמראות בהדלקה מסך "פתיחה" אחר),
+        // חוץ ממה שבחרתם בעצמכם מתוך מסך הבית שלנו (למשל "טלוויזיה חיה")
+        val afterWake = System.currentTimeMillis() - wokeAt < 60_000 && lastPkg != packageName
+        if (isOriginalHome(pkg, event.className?.toString(), allowAnyClass = afterWake)) openOurHome()
+        if (pkg != null && pkg != "com.android.systemui") lastPkg = pkg
     }
+    private var lastPkg: String? = null
 
     private var lastHomeSwitch = 0L
 
@@ -182,6 +189,9 @@ class RemoteAccessibility : AccessibilityService() {
     }
 
     companion object {
+        /** מתי הטלוויזיה נדלקה לאחרונה (או שהשירות עלה) */
+        @Volatile var wokeAt = 0L
+
         fun homeTakeover(context: android.content.Context) =
             context.getSharedPreferences("home", MODE_PRIVATE).getBoolean("takeover", false)
 

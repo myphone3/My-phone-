@@ -1,6 +1,7 @@
 package com.myphone.tvremote
 
 import android.content.Context
+import android.content.Intent
 import android.util.Base64
 import org.json.JSONArray
 import org.json.JSONObject
@@ -38,7 +39,22 @@ object Commands {
                 .put("version", Updater.currentVersion(context))
                 .put("update", Updater.state)
                 .put("airplayError", AirPlayServer.lastError)
+                .put("homeOurs", RemoteAccessibility.homeTakeover(context))
             )
+        }
+        // מסך הבית שלנו - מדליקים/מכבים גם מהטלפון
+        "home_mode" -> {
+            val prefs = context.getSharedPreferences("home", Context.MODE_PRIVATE)
+            if (params["on"] == "1") {
+                RemoteAccessibility.originalHome(context)
+                prefs.edit().putBoolean("takeover", true).apply()
+                HomeGuard.apply()
+                context.startActivity(Intent(context, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } else {
+                prefs.edit().putBoolean("takeover", false).apply()
+                HomeGuard.restore(prefs.getString("original", null))
+            }
+            ok(JSONObject().put("homeOurs", params["on"] == "1"))
         }
         "key" -> {
             val code = KEYS[params["k"]]

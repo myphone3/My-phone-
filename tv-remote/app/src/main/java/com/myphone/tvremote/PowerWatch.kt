@@ -50,10 +50,13 @@ object PowerWatch {
 
     private fun onScreenOn(app: Context) {
         if (!RemoteAccessibility.homeTakeover(app)) return
+        RemoteAccessibility.wokeAt = System.currentTimeMillis()
+        // אחרי הדלקה - מוודאים שוב שמסך הבית שלנו נבחר ושל היצרן כבוי (יש טלוויזיות ש"שוכחות" בהמתנה)
+        Thread { try { HomeGuard.apply() } catch (_: Exception) {} }.start()
         openHome(app)
         val previous = beforeOff
         val homes = RemoteAccessibility.originalHomes(app)
-        for (delay in listOf(1500L, 4000L, 8000L, 15000L)) {
+        for (delay in listOf(1500L, 4000L, 8000L, 15000L, 25000L, 40000L)) {
             main.postDelayed({
                 val now = RemoteAccessibility.instance?.foregroundPackage()
                 // מחליפים רק אם המסך חזר לבד למה שהיה לפני הכיבוי או למסך של היצרן - לא אם בחרתם כבר אפליקציה
