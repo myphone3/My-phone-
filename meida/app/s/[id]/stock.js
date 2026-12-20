@@ -388,13 +388,16 @@ function PartPicker({ ctx, sel, toggle, other, setOther, otherTxt, setOtherTxt }
     </>
   );
 }
+const BRANDS = ['סמסונג', 'אייפון', 'שיאומי', 'נוקיה', 'מוטורולה', 'אופו', 'גוגל'];
 const labName = (part, device) => [labPart(part).label, device].filter(Boolean).join(' ');
 
 function LabReport({ ctx, where, again }) {
   const [sel, setSel] = useState([]);
   const [other, setOther] = useState(false);
   const [otherTxt, setOtherTxt] = useState('');
-  const [device, setDevice] = useState('');
+  const [brand, setBrand] = useState('');
+  const [model, setModel] = useState('');
+  const device = [brand, model].map((x) => x.trim()).filter(Boolean).join(' ');
   const [qty, setQty] = useState(null);
   const [status, setStatus] = useState('out');
   const [note, setNote] = useState('');
@@ -402,15 +405,18 @@ function LabReport({ ctx, where, again }) {
   const [err, setErr] = useState('');
   // דגמים שכבר דווחו במעבדה — להשלמה מהירה
   const pool = useMemo(() => [...new Set(ctx.stock.filter((x) => placeOf(x) === 'lab').map(labDevice).filter(Boolean))], [ctx.stock]);
-  const w = norm(device);
-  const sugg = w ? pool.filter((n) => norm(n).includes(w) && norm(n) !== w).slice(0, 6) : [];
+  const w = norm(model);
+  const sugg = w ? pool.filter((n) => norm(n).includes(w) && norm(n) !== norm(device)).slice(0, 6) : [];
+  // יצרנים: הקבועים + מה שכבר נרשם (המילה הראשונה של המכשיר)
+  const brands = useMemo(() => [...new Set([...BRANDS, ...pool.map((n) => n.split(' ')[0]).filter((b) => b.length > 1 && !/\d/.test(b))])].slice(0, 14), [pool]);
+  const pickSugg = (n) => { const b = brands.find((x) => n.startsWith(x + ' ')); setBrand(b || ''); setModel(b ? n.slice(b.length + 1) : n); };
   const toggle = (k) => setSel((l) => (l.includes(k) ? l.filter((x) => x !== k) : [...l, k]));
   async function send() {
     const d = device.trim(), o = otherTxt.trim();
     if (other && !o) { setErr('איזה חלק חסר? כתבו ליד "אחר"'); return; }
     const parts = [...sel, ...(other ? [o] : [])];
     if (!parts.length) { setErr('בחרו איזה מוצר חסר'); return; }
-    if (!d && parts.some((k) => k !== 'tool' && partPos(k) !== 99)) { setErr('לאיזה מכשיר?'); return; }
+    if (!d && parts.some((k) => k !== 'tool' && partPos(k) !== 99)) { setErr('לאיזה מכשיר? בחרו יצרן וכתבו דגם'); return; }
     setBusy(true); setErr('');
     try {
       for (const part of parts) {
@@ -428,10 +434,16 @@ function LabReport({ ctx, where, again }) {
       <div className="sheet-head"><h2>🔧 חסר למעבדה</h2><button className="icon-btn" onClick={ctx.close} aria-label="סגירה">✕</button></div>
       {where}
       {again}
-      <label className="lbl">מכשיר</label>
-      <input className="input" value={device} onChange={(e) => setDevice(e.target.value)} maxLength={120} placeholder="למשל: Galaxy A14 / iPhone 11 / Nokia 105" />
-      {sugg.length > 0 && <div className="chips wrapped">{sugg.map((n) => <button key={n} className="chip" onClick={() => setDevice(n)}>{n}</button>)}</div>}
-      <label className="lbl">מוצר (אפשר כמה)</label>
+      <label className="lbl">1. איזה מכשיר (יצרן)</label>
+      <div className="choices">
+        {brands.map((b) => <button key={b} type="button" className={'choice' + (brand === b ? ' on' : '')} aria-pressed={brand === b} onClick={() => setBrand(brand === b ? '' : b)}>{b}</button>)}
+      </div>
+      <input className="input" style={{ marginTop: 8 }} value={brand} onChange={(e) => setBrand(e.target.value)} maxLength={40} placeholder="או כותבים יצרן אחר" />
+      <label className="lbl">2. איזה דגם</label>
+      <input className="input" value={model} onChange={(e) => setModel(e.target.value)} maxLength={80} placeholder="למשל: A14 / 11 Pro / 105 / Qin 1" />
+      {sugg.length > 0 && <div className="chips wrapped">{sugg.map((n) => <button key={n} className="chip" onClick={() => pickSugg(n)}>{n}</button>)}</div>}
+      {device && <div className="muted small" style={{ marginTop: 6 }}>יירשם: <b>{device}</b></div>}
+      <label className="lbl">3. איזה חלק חסר (אפשר כמה)</label>
       <PartPicker {...{ ctx, sel, toggle, other, setOther, otherTxt, setOtherTxt }} />
       <label className="lbl">כמות (לא חובה)</label>
       <QtyPicker qty={qty} setQty={setQty} />

@@ -24,6 +24,10 @@ export default function RootLayout({ children }) {
         {children}
         <SwipeClose />
         <script dangerouslySetInnerHTML={{ __html: "if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{})}" }} />
+        {/* אפליקציה שנשארת פתוחה ברקע לא רואה עדכונים. כשחוזרים אליה ויש גרסה חדשה — טוענים אותה (רק אם לא באמצע כתיבה) */}
+        <script dangerouslySetInnerHTML={{ __html: `(function(){var B=${JSON.stringify(process.env.NEXT_PUBLIC_BUILD || '')};try{var u=new URL(location.href);if(u.searchParams.has('__fresh')){u.searchParams.delete('__fresh');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}}catch(e){}
+function chk(){if(document.hidden||!B)return;fetch('/api/version',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j.v||j.v===B)return;try{if(sessionStorage.getItem('kb-fresh')===j.v)return;sessionStorage.setItem('kb-fresh',j.v)}catch(e){}var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;var u=new URL(location.href);u.searchParams.set('__fresh','1');location.replace(u.toString())}).catch(function(){})}
+document.addEventListener('visibilitychange',chk);setTimeout(chk,3000);setInterval(chk,30*60000)})()` }} />
       </body>
     </html>
   );
