@@ -20,6 +20,7 @@ class RemoteAccessibility : AccessibilityService() {
         super.onServiceConnected()
         instance = this
         wokeAt = System.currentTimeMillis()
+        kick()
         RemoteService.start(this)
         // בהדלקה: אם הטלוויזיה פתחה את מסך הבית של היצרן - מחליפים מיד לשלנו
         // אחרי הדלקה מלאה (גם מהשקע) הטלוויזיה עולה לאט - בודקים כמה פעמים ב-45 השניות הראשונות
@@ -49,6 +50,36 @@ class RemoteAccessibility : AccessibilityService() {
     }
     private var lastPkg: String? = null
 
+    /**
+     * בדיקה רציפה: מה פתוח על המסך. בדקה וחצי שאחרי הדלקה - כל 0.3 שניות; אחר כך כל שנייה וחצי.
+     * אם זה מסך הבית של היצרן - פותחים את שלנו מיד. כשהמסך כבוי - לא בודקים (לא מבזבז כלום).
+     */
+    private val watchHandler by lazy { android.os.Handler(mainLooper) }
+    private val watch = object : Runnable {
+        override fun run() {
+            watchHandler.removeCallbacks(this)
+            val power = getSystemService(POWER_SERVICE) as android.os.PowerManager
+            if (!power.isInteractive || !homeTakeover(this@RemoteAccessibility)) return
+            val afterWake = System.currentTimeMillis() - wokeAt < 90_000
+            val pkg = foregroundPackage()
+            if (pkg != null && pkg != packageName && pkg in originalHomes(this@RemoteAccessibility) &&
+                ((afterWake && lastPkg != packageName) || pureHome(pkg)) &&
+                !AirPlayServer.isActive && !MirrorServer.isActive) openOurHome()
+            watchHandler.postDelayed(this, if (afterWake) 300L else 1500L)
+        }
+    }
+    fun kick() { watchHandler.post(watch) }
+
+    /** חבילה שכל מה שיש בה זה מסך בית (אין בה אפליקציות לפתוח) - כל מסך שלה הוא "מסך הבית של היצרן" */
+    private val pure = mutableMapOf<String, Boolean>()
+    private fun pureHome(pkg: String) = pure.getOrPut(pkg) {
+        try {
+            listOf(Intent.CATEGORY_LEANBACK_LAUNCHER, Intent.CATEGORY_LAUNCHER).none { c ->
+                packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(c).setPackage(pkg), 0).isNotEmpty()
+            } && packageManager.queryIntentServices(Intent("android.media.tv.TvInputService").setPackage(pkg), 0).isEmpty()
+        } catch (e: Exception) { false }
+    }
+
     private var lastHomeSwitch = 0L
 
     private fun isOriginalHome(pkg: String?, cls: String?, allowAnyClass: Boolean): Boolean {
@@ -69,7 +100,7 @@ class RemoteAccessibility : AccessibilityService() {
 
     private fun openOurHome() {
         val now = android.os.SystemClock.uptimeMillis()
-        if (now - lastHomeSwitch < 1500) return
+        if (now - lastHomeSwitch < 700) return
         lastHomeSwitch = now
         try {
             startActivity(Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP))

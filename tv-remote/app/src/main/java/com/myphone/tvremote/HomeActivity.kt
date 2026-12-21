@@ -644,19 +644,13 @@ class HomeActivity : Activity() {
                 else -> false
             }
         }
-        // התמונה ממלאת את הכרטיס, והשם כתוב מתחת
+        // רק התמונה, בלי שם מתחת (השם נשאר לקורא המסך)
+        card.contentDescription = app.label
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
             clipChildren = false
             addView(card, LinearLayout.LayoutParams(dp(favWidth), dp(favWidth * 9 / 16)))
-            addView(text(app.label, 15f, "#FFFFFF", weight = 600).apply {
-                gravity = Gravity.CENTER
-                maxLines = 1
-                ellipsize = TextUtils.TruncateAt.END
-                shadow(this)
-                setPadding(0, dp(12), 0, 0)
-            }, LinearLayout.LayoutParams(dp(favWidth), ViewGroup.LayoutParams.WRAP_CONTENT))
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                 marginStart = dp(FAV_GAP / 2)
                 marginEnd = dp(FAV_GAP / 2)
@@ -687,23 +681,17 @@ class HomeActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             isFocusable = true
-            background = rounded(Color.argb(28, 255, 255, 255), 22f)
-            setPadding(dp(6), dp(8), dp(6), dp(8))
+            // בלי בועה: רק האייקון. הבועה והמסגרת מופיעות רק על האפליקציה שעומדים עליה
+            setPadding(dp(8), dp(8), dp(8), dp(8))
             alpha = if (dimmed) 0.45f else 1f
+            contentDescription = app.label
         }
-        val icon = ImageView(this)
-        tile.addView(icon, LinearLayout.LayoutParams(dp(50), dp(50)))
+        val icon = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
+        tile.addView(icon, LinearLayout.LayoutParams(dp(72), dp(72)))
         loader.execute {
             val drawable = try { app.info.loadIcon(packageManager) } catch (e: Exception) { null }
             main.post { icon.setImageDrawable(drawable) }
         }
-        tile.addView(text(app.label, 13f, "#FFFFFF").apply {
-            gravity = Gravity.CENTER
-            maxLines = 1
-            ellipsize = TextUtils.TruncateAt.END
-            includeFontPadding = true
-            setPadding(0, dp(7), 0, dp(2))
-        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         tile.setOnClickListener { launch(app) }
         tile.setOnLongClickListener { showAppMenu(app); true }
         tile.onFocusChangeListener = focusAnimator(1.12f, light = true)
@@ -732,7 +720,7 @@ class HomeActivity : Activity() {
         val usable = designWidth - DRAWER_PAD * 2
         val size = usable / GRID_COLUMNS - TILE_GAP * 2
         width = dp(size)
-        height = dp(size + 8)
+        height = dp(size)
         setMargins(dp(TILE_GAP), dp(TILE_GAP), dp(TILE_GAP), dp(TILE_GAP))
     }
 
@@ -795,7 +783,7 @@ class HomeActivity : Activity() {
         v.foreground = if (focused) GradientDrawable().apply {
             cornerRadius = if (round) dp(999).toFloat() else dp(22).toFloat()
             setStroke(dp(3), Color.parseColor(if (light) "#E9DDFF" else "#FFFFFF"))
-            if (light) setColor(Color.argb(30, 255, 255, 255))
+            if (light) setColor(Color.argb(46, 255, 255, 255))
         } else null
     }
 

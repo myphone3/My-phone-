@@ -51,6 +51,7 @@ object PowerWatch {
     private fun onScreenOn(app: Context) {
         if (!RemoteAccessibility.homeTakeover(app)) return
         RemoteAccessibility.wokeAt = System.currentTimeMillis()
+        RemoteAccessibility.instance?.kick()
         // אחרי הדלקה - מוודאים שוב שמסך הבית שלנו נבחר ושל היצרן כבוי (יש טלוויזיות ש"שוכחות" בהמתנה)
         Thread { try { HomeGuard.apply() } catch (_: Exception) {} }.start()
         openHome(app)
