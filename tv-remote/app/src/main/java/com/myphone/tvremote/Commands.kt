@@ -155,6 +155,7 @@ object Commands {
         "delete_download" -> if (StorageReport.deleteDownload(params["name"].orEmpty())) ok() else fail("not deleted")
         "clean_downloads" -> ok(StorageReport.cleanDownloads())
         "uninstall" -> if (StorageReport.uninstall(context, params["pkg"].orEmpty())) ok() else fail("not removed")
+        "boost" -> ok(JSONObject().put("ok", true).put("freedMb", Speed.boost(context)))
         "trim" -> ok(JSONObject().put("ok", true).put("freed", StorageReport.trimCaches(context)))
         "photos" -> {
             val list = JSONArray()

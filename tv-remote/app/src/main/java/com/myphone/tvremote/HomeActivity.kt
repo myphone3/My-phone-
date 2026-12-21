@@ -130,6 +130,7 @@ class HomeActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        Speed.auto(this)
         watchWifi()
         main.post(tick)
         val filter = android.content.IntentFilter(PhotoStore.ACTION_CHANGED)

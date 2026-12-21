@@ -459,7 +459,9 @@ object AirPlayServer {
     private fun replay() {
         if (gop.isEmpty()) return
         startDecoder()
+        val delay = paceDelayNs
         for ((d, p) in gop.toList()) feed(d, p)
+        paceDelayNs = delay; paceReset()
     }
 
     /** מכניס פריים למפענח. מחכה לו (עד חצי שנייה) במקום לזרוק את הפריים - פריים שנזרק מלכלך את התמונה עד הפריים המלא הבא. */
@@ -493,7 +495,57 @@ object AirPlayServer {
         }
     }
 
-    /** מציג מיד כל פריים מוכן - השהיה מינימלית. */
+    // ---- תזמון הפריימים (לשיקוף חלק) ----
+    // ברשת אלחוטית הפריימים מגיעים בגושים: כמה ביחד ואז הפסקה. הצגה מיידית = קפיצות.
+    // לכן כל פריים מוצג בזמן שלו לפי השעון של האייפון, עם השהיה קטנה (60-250 מ"ש) שבולעת את הגושים.
+    // אם הטלוויזיה מאחרת - ההשהיה גדלה קצת; כשהכול יציב - היא קטנה בחזרה.
+    private var paceOffsetNs = Long.MIN_VALUE
+    private var paceDelayNs = 60_000_000L
+    private var paceLate = 0
+    private var paceCalm = 0L
+    private var paceOk = true          // אם השעון של הפריימים לא נראה הגיוני - מציגים מיד, כמו קודם
+    private var paceFirstPts = -1L
+    private var paceFirstWall = 0L
+    private var paceChecked = 0
+
+    private fun paceReset() { paceOffsetNs = Long.MIN_VALUE; paceFirstPts = -1L; paceChecked = 0 }
+
+    /** מתי להציג את הפריים (שעון System.nanoTime), או 0 = עכשיו. */
+    private fun renderAt(ptsUs: Long): Long {
+        if (!paceOk || ptsUs <= 0) return 0
+        val now = System.nanoTime()
+        if (paceFirstPts < 0) { paceFirstPts = ptsUs; paceFirstWall = now }
+        else if (paceChecked < 2) {
+            val wall = now - paceFirstWall
+            if (wall > 3_000_000_000L) {
+                val ratio = (ptsUs - paceFirstPts) * 1000.0 / wall
+                paceChecked++
+                if (ratio < 0.7 || ratio > 1.4) { paceOk = false; onLog("frame clock looks wrong (ratio=$ratio) - showing frames immediately"); return 0 }
+                paceFirstPts = ptsUs; paceFirstWall = now
+            }
+        }
+        var target = ptsUs * 1000 + paceOffsetNs
+        if (paceOffsetNs == Long.MIN_VALUE || target > now + 600_000_000L || target < now - 600_000_000L) {
+            paceOffsetNs = now + paceDelayNs - ptsUs * 1000
+            target = now + paceDelayNs
+        }
+        if (target < now - 15_000_000L) {
+            // מאחרים: מגדילים את ההשהיה (עד רבע שנייה) ומיישרים מחדש
+            if (++paceLate >= 4) {
+                paceLate = 0
+                if (paceDelayNs < 250_000_000L) paceDelayNs += 30_000_000L
+                paceOffsetNs = now + paceDelayNs - ptsUs * 1000
+                paceCalm = now
+            }
+            return 0
+        }
+        if (now - paceCalm > 15_000_000_000L && paceDelayNs > 60_000_000L) {
+            paceCalm = now; paceDelayNs -= 10_000_000L; paceOffsetNs -= 10_000_000L
+        }
+        return target
+    }
+
+    /** מציג כל פריים מוכן בזמן שלו. */
     private fun drain() {
         val codec = decoder ?: return
         try {
@@ -501,7 +553,8 @@ object AirPlayServer {
                 val out = codec.dequeueOutputBuffer(info, 0)
                 when {
                     out >= 0 -> {
-                        codec.releaseOutputBuffer(out, true)
+                        val at = renderAt(info.presentationTimeUs)
+                        if (at > 0) codec.releaseOutputBuffer(out, at) else codec.releaseOutputBuffer(out, true)
                         rendered++
                         if (rendered == 1L || rendered % 600 == 0L) onLog("rendered frame #$rendered")
                     }
@@ -541,6 +594,7 @@ object AirPlayServer {
     }
 
     private fun releaseVideo() {
+        paceReset()
         try { decoder?.stop() } catch (e: Exception) { }
         try { decoder?.release() } catch (e: Exception) { }
         decoder = null
@@ -548,6 +602,7 @@ object AirPlayServer {
 
     @JvmStatic
     fun onVideoReset() {
+        paceReset()
         onLog("video reset")
         endSession()
     }

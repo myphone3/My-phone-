@@ -1597,6 +1597,11 @@
     [/דיסני|disney/i, /disney/i],
     [/ספוטיפיי|spotify/i, /spotify/i],
     [/כרום|chrome/i, /chrome/i],
+    [/פריים|אמזון|prime/i, /amazon|prime/i],
+    [/הוט|hot/i, /hot/i], [/יס|yes/i, /\byes\b|yes\./i], [/סטינג|sting/i, /sting/i],
+    [/פרטנר|partner/i, /partner/i], [/סלקום|cellcom/i, /cellcom/i], [/נקסט|next ?tv/i, /next/i],
+    [/קודי|kodi/i, /kodi/i], [/פלקס|plex/i, /plex/i], [/טוויץ'?|twitch/i, /twitch/i],
+    [/מוזיקה|יוטיוב מיוזיק|youtube music/i, /music/i],
   ];
   function findApp(name) {
     const n = name.trim().toLowerCase();
@@ -1606,30 +1611,80 @@
     }
     return apps.find((a) => a.label.toLowerCase().includes(n) || n.includes(a.label.toLowerCase()));
   }
-  // מבין משפט בעברית ומבצע אותו. מחזיר תיאור של מה שנעשה, או null אם לא הבין.
+  // ===== שלט קולי חכם =====
+  // מבין גם משפט עם כמה פעולות: "תפתח נטפליקס ותחפש שקשוקה", "תגביר ב-5", "תחזור אחורה 3 פעמים", "תכתוב שלום".
+  // מחזיר תיאור של מה שנעשה, או null אם לא הבין.
+  const NUMS = { 'אחת': 1, 'אחד': 1, 'פעם': 1, 'שתיים': 2, 'שניים': 2, 'שתי': 2, 'שני': 2, 'פעמיים': 2, 'שלוש': 3, 'שלושה': 3, 'ארבע': 4, 'ארבעה': 4, 'חמש': 5, 'חמישה': 5, 'שש': 6, 'שישה': 6, 'שבע': 7, 'שבעה': 7, 'שמונה': 8, 'תשע': 9, 'תשעה': 9, 'עשר': 10, 'עשרה': 10 };
+  function countIn(t) {
+    const d = t.match(/(\d{1,2})/); if (d) return Math.min(30, +d[1]);
+    for (const w in NUMS) if (new RegExp('(^|\\s|ב-?)' + w + '(\\s|$)').test(t)) return NUMS[w];
+    return 1;
+  }
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const KEYWORDS = [
+    [/^(?:תחזור |חזור )?(?:ל)?(?:בית|מסך הבית|הביתה)$/, 'HOME', 'בית'],
+    [/^(?:תחזור|חזור|אחורה|תחזור אחורה|חזרה)(?:\s.*)?$/, 'BACK', 'חזור'],
+    [/^(?:עצור|הפסק|תעצור|נגן|המשך|תמשיך|פליי|פאוז|pause|play|תפעיל)$/i, 'PLAY_PAUSE', 'נגן/עצור'],
+    [/^(?:השתק|תשתיק|שקט|בטל השתקה|תחזיר קול)$/, 'MUTE', 'השתקה'],
+    [/^(?:כבה|תכבה|כבה את הטלוויזיה|תכבה את הטלוויזיה|כיבוי)$/, 'POWER', 'כיבוי'],
+    [/^(?:דלג|תדלג|הבא|הפרק הבא|השיר הבא|הסרטון הבא)$/, 'NEXT', 'הבא'],
+    [/^(?:הקודם|הפרק הקודם|השיר הקודם|הסרטון הקודם)$/, 'PREV', 'הקודם'],
+    [/^(?:קדימה|הרץ קדימה|תריץ קדימה)(?:\s.*)?$/, 'FF', 'קדימה'], [/^(?:הרץ אחורה|תריץ אחורה|אחורה בסרטון)(?:\s.*)?$/, 'REW', 'אחורה בסרטון'],
+    [/^(?:תגביר|הגבר|תגביר את הקול|יותר חזק|חזק יותר|ווליום למעלה|קול למעלה)(?:\s.*)?$/, 'VOL_UP', 'הגברה'],
+    [/^(?:תנמיך|הנמך|תחליש|יותר חלש|חלש יותר|ווליום למטה|קול למטה|תוריד את הקול)(?:\s.*)?$/, 'VOL_DOWN', 'הנמכה'],
+    [/^(?:למעלה)(?:\s.*)?$/, 'UP', 'למעלה'], [/^(?:למטה)(?:\s.*)?$/, 'DOWN', 'למטה'],
+    [/^(?:ימינה)(?:\s.*)?$/, 'RIGHT', 'ימינה'], [/^(?:שמאלה)(?:\s.*)?$/, 'LEFT', 'שמאלה'],
+    [/^(?:אישור|אוקיי|ok|בחר|תבחר|תלחץ|לחץ|כנס|תיכנס)$/i, 'OK', 'אישור'],
+    [/^(?:ערוץ הבא|ערוץ למעלה)$/, 'CH_UP', 'ערוץ הבא'], [/^(?:ערוץ קודם|ערוץ למטה)$/, 'CH_DOWN', 'ערוץ קודם'],
+    [/^(?:מקור|כניסה|hdmi|אייץ' די אם איי)(?:\s.*)?$/i, 'INPUT', 'מקור'], [/^(?:הגדרות|תפתח הגדרות)$/, 'SETTINGS', 'הגדרות'],
+  ];
+  const isYoutube = (a) => !a || /smarttube|teamsmart|youtube/i.test(a.pkg + a.label);
+  // מחלק משפט לשלבים: "תפתח X ותחפש Y ואז תגביר" → [תפתח X] [תחפש Y] [תגביר]
+  function steps(t) {
+    return t.replace(/\s+(?:ואז|אחר כך|ואחר כך|ואחרי זה)\s+/g, ' | ')
+      .replace(/\s+ו(?=(?:ת|ה)?(?:חפש|פתח|כנס|כתוב|גביר|נמיך|שתיק|כבה|עצור|נגן|לחץ|חזור|דלג)|תפתח|תחפש|תכתוב|תגביר|תנמיך|תלחץ|תחזור|תדלג|תעצור|תכבה)/g, ' | ')
+      .split('|').map((x) => x.trim()).filter(Boolean);
+  }
   function runPhrase(text) {
-    const t = text.trim().replace(/[.!?,]+$/g, '');
-    let m;
-    if ((m = t.match(/^(?:תחפש|חפש|חיפוש)\s+(?:ב?יוטיוב\s+|ב?סמארט ?טיוב\s+)?(.+)/))) {
-      call('youtube', { q: m[1] }); return 'מחפש: ' + m[1];
-    }
-    if ((m = t.match(/^(?:תפתח|פתח|תיכנס ל|תכנס ל|כנס ל|תעבור ל|עבור ל|תדליק את|תראה)\s*(.+)/))) {
-      const a = findApp(m[1]);
-      if (a) { call('launch', { pkg: a.pkg }); return 'פותח את ' + a.label; }
+    const t0 = text.trim().replace(/[.!?,"״]+/g, ' ').replace(/\s+/g, ' ').trim();
+    const parts = steps(t0);
+    const plan = []; let lastApp = null;
+    for (let i = 0; i < parts.length; i++) {
+      const t = parts[i].replace(/^(?:בבקשה|תעשה|אפשר|תוכל)\s+/, '');
+      let m;
+      // חיפוש: ביוטיוב ישר לתוצאות; באפליקציה אחרת — פותחים, לוחצים חיפוש וכותבים
+      if ((m = t.match(/^(?:ת?חפש|חיפוש|תמצא|מצא|תשים|שים|תנגן)\s+(.+?)(?:\s+ב(יוטיוב|סמארט ?טיוב|נטפליקס|.+?))?$/)) && !/^(?:את )?הקול/.test(m[1])) {
+        let q = m[1].replace(/^(?:את|לי)\s+/, ''), where = m[2] ? findApp(m[2]) : lastApp;
+        if (m[2] && !where) q = q + ' ב' + m[2];
+        if (isYoutube(where)) plan.push({ say: 'מחפש ביוטיוב: ' + q, run: () => call('youtube', { q }) });
+        else {
+          if (where !== lastApp) plan.push({ say: 'פותח את ' + where.label, run: async () => { await call('launch', { pkg: where.pkg }); await wait(4000); } });
+          plan.push({ say: 'מחפש: ' + q, run: async () => { await call('key', { k: 'SEARCH' }); await wait(1500); await call('text', { t: q }); await wait(400); await call('key', { k: 'ENTER' }); } });
+        }
+        lastApp = where; continue;
+      }
+      if ((m = t.match(/^(?:תפתח|פתח|תיכנס ל|תכנס ל|כנס ל|תעבור ל|עבור ל|תדליק את|תדליק|תראה|תעלה)\s*(?:את\s+)?(.+)/))) {
+        const a = findApp(m[1]);
+        if (!a) return null;
+        plan.push({ say: 'פותח את ' + a.label, run: async () => { await call('launch', { pkg: a.pkg }); if (i < parts.length - 1) await wait(isYoutube(a) ? 1500 : 4000); } });
+        lastApp = a; continue;
+      }
+      if ((m = t.match(/^(?:תכתוב|כתוב|תקליד|הקלד)\s+(.+)/))) { const q = m[1]; plan.push({ say: 'כותב: ' + q, run: () => call('text', { t: q }) }); continue; }
+      if (/^(?:תזרז|זרז|תנקה|נקה)(?:\s.*)?$/.test(t)) { plan.push({ say: 'מזרז את הטלוויזיה', run: () => call('boost', {}) }); continue; }
+      let hit = null;
+      for (const [re, k, label] of KEYWORDS) if (re.test(t)) { hit = [k, label]; break; }
+      if (hit) {
+        const n = /VOL_|UP|DOWN|LEFT|RIGHT|BACK|FF|REW/.test(hit[0]) ? countIn(t) : 1;
+        plan.push({ say: hit[1] + (n > 1 ? ' ×' + n : ''), run: () => call('key', n > 1 ? { k: hit[0], n } : { k: hit[0] }) });
+        continue;
+      }
+      const a = findApp(t);
+      if (a) { plan.push({ say: 'פותח את ' + a.label, run: async () => { await call('launch', { pkg: a.pkg }); await wait(3000); } }); lastApp = a; continue; }
       return null;
     }
-    const keys = [
-      [/^(בית|מסך הבית|תחזור הביתה)$/, 'HOME', 'בית'], [/^(חזור|אחורה|תחזור)$/, 'BACK', 'חזור'],
-      [/^(עצור|הפסק|תעצור|נגן|המשך|תמשיך|פליי|pause|play)$/i, 'PLAY_PAUSE', 'נגן/עצור'],
-      [/^(השתק|תשתיק|שקט)$/, 'MUTE', 'השתקה'], [/^(כבה|תכבה|כבה את הטלוויזיה)$/, 'POWER', 'כיבוי'],
-      [/^(קדימה|הרץ קדימה)$/, 'FF', 'קדימה'], [/^(אחורה בסרטון|הרץ אחורה)$/, 'REW', 'אחורה'],
-      [/^(למעלה)$/, 'UP', 'למעלה'], [/^(למטה)$/, 'DOWN', 'למטה'], [/^(ימינה)$/, 'RIGHT', 'ימינה'], [/^(שמאלה)$/, 'LEFT', 'שמאלה'],
-      [/^(אישור|אוקיי|ok|בחר)$/i, 'OK', 'אישור'],
-    ];
-    for (const [re, k, label] of keys) if (re.test(t)) { call('key', { k }); return label; }
-    const a = findApp(t);
-    if (a) { call('launch', { pkg: a.pkg }); return 'פותח את ' + a.label; }
-    return null;
+    if (!plan.length) return null;
+    (async () => { for (const p of plan) await p.run(); })();
+    return plan.map((p) => p.say).join(' ← ');
   }
   function showHeard(text) {
     const h = $('heard');
