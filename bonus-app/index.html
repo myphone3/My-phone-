@@ -267,6 +267,8 @@ details.fold .fold-body { display: flex; flex-direction: column; gap: 10px; padd
 .or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .85rem; }
 .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 
+.mail-bak { position: fixed; left: 12px; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 29; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 16px; padding: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.25); display: grid; gap: 8px; }
+.mail-bak[hidden] { display: none; }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 30; background: var(--ink); color: var(--bg); border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; font-weight: 600; width: max-content; max-width: calc(100% - 32px); box-shadow: 0 6px 20px rgba(0,0,0,.25); }
 .toast button { background: transparent; border: 0; color: var(--soft); font-weight: 800; text-decoration: underline; }
 @media (prefers-reduced-motion: no-preference) {
@@ -1114,6 +1116,11 @@ details.fold .fold-body { display: flex; flex-direction: column; gap: 10px; padd
 <div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo" hidden>ביטול</button></div>
 
 <script src="/supabase.js"></script>
+    <div class="mail-bak" id="mailBak" hidden role="dialog" aria-label="גיבוי למייל">
+      <b>📧 לשלוח לעצמך גיבוי למייל?</b>
+      <div class="hint">אקסל של כל החודשים + קובץ לשחזור. בוחרים Gmail ושולחים לכתובת שלך.</div>
+      <div class="btns"><button class="btn primary" type="button" id="mailBakGo">שליחת גיבוי</button><button class="btn ghost" type="button" id="mailBakNo">לא עכשיו</button></div>
+    </div>
 <script>
 (function () {
   "use strict";
@@ -2321,8 +2328,8 @@ details.fold .fold-body { display: flex; flex-direction: column; gap: 10px; padd
       toast(okMsg + file.name);
     }
   }
-  async function exportExcel(ms, btn) {
-    btn.disabled = true;
+  async function exportExcel(ms, btn, onlyFile) {
+    if (btn) btn.disabled = true;
     try {
       var X = await loadXlsx();
       var wb = X.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] };
@@ -2350,12 +2357,40 @@ details.fold .fold-body { display: flex; flex-direction: column; gap: 10px; padd
       X.utils.book_append_sheet(wb, ws2, "רישומים");
       var fname = "bonus-" + (ms.length === 1 ? ms[0] : ms[0] + "_to_" + ms[ms.length - 1]) + ".xlsx";
       var buf = X.write(wb, { type: "array", bookType: "xlsx" });
-      await shareFile(new File([buf], fname, { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), "הקובץ ירד: ");
-    } catch (e) { toast("לא הצלחתי ליצור קובץ אקסל. בדוק חיבור לאינטרנט ונסה שוב."); }
-    finally { btn.disabled = false; }
+      var xf = new File([buf], fname, { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+      if (onlyFile) return xf;
+      await shareFile(xf, "הקובץ ירד: ");
+    } catch (e) { if (onlyFile) throw e; toast("לא הצלחתי ליצור קובץ אקסל. בדוק חיבור לאינטרנט ונסה שוב."); }
+    finally { if (btn) btn.disabled = false; }
   }
   $("xlBtn").addEventListener("click", function () { var ms = shareMonths(); if (!ms.length) { toast("בחר לפחות חודש אחד"); return; } exportExcel(ms, $("xlBtn")); });
   $("xlAll").addEventListener("click", function () { exportExcel(availableMonths().slice().sort(), $("xlAll")); });
+
+  // ---------- גיבוי למייל אחרי ששולחים לבוס ----------
+  // אחרי השליחה בוואטסאפ, כשחוזרים לאפליקציה: כפתור אחד ששולח לעצמך את כל הגיבוי (אקסל + קובץ שחזור)
+  var mailAfterSend = false;
+  $("waLink").addEventListener("click", function () { mailAfterSend = true; });
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden || !mailAfterSend) return;
+    mailAfterSend = false;
+    setTimeout(function () { $("mailBak").hidden = false; }, 400);
+  });
+  $("mailBakNo").addEventListener("click", function () { $("mailBak").hidden = true; });
+  $("mailBakGo").addEventListener("click", async function () {
+    var btn = $("mailBakGo"); btn.disabled = true;
+    try {
+      var day = todayStr();
+      var files = [await exportExcel(availableMonths().slice().sort(), null, true), new File([backupJson()], "bonus-backup-" + day + ".json", { type: "application/json" })];
+      var text = "גיבוי יומן הבונוסים מ־" + day + ". קובץ האקסל לקריאה, וקובץ ה־json לשחזור (הגדרות ← גיבוי ← בחירת קובץ גיבוי).";
+      if (navigator.canShare && navigator.canShare({ files: files })) {
+        try { await navigator.share({ files: files, title: "גיבוי בונוסים " + day, text: text }); $("mailBak").hidden = true; } catch (e) {}
+      } else {
+        files.forEach(function (f) { var a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000); });
+        toast("שני קבצי הגיבוי ירדו. אפשר לצרף אותם למייל"); $("mailBak").hidden = true;
+      }
+    } catch (e) { toast("לא הצלחתי להכין את הגיבוי. בדוק חיבור לאינטרנט ונסה שוב."); }
+    btn.disabled = false;
+  });
 
   // ---------- bonus settings (categories, types, prices) ----------
   function renderTargets() {
