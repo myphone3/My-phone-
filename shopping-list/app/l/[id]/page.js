@@ -7,7 +7,7 @@ import { ShopGate } from '@/components/Gate';
 import ItemPic from '@/components/ItemPic';
 import { parseText, fmtQty } from '@/lib/parse';
 import { getMyName, setMyName, rememberList, getPref, setPref, getCachedList, setCachedList, clearCachedList } from '@/lib/local';
-import { catOrderOf, assigneeOf, currentStore, keyOf, shekel, unitPrice } from '@/lib/order';
+import { catOrderOf, assigneeOf, currentStore, keyOf, shekel, unitPrice, listAsText } from '@/lib/order';
 import {
   Sheet, ItemSheet, PasteSheet, MenuSheet, NameSheet, ShareSheet, SplitSheet, StoreSheet, STATUS, colorFor,
 } from './sheets';
@@ -359,6 +359,10 @@ function ListPage() {
             </div>
           </div>
           {counts.total > 0 && <button className="btn primary finish" onClick={() => setFinish(true)}>סיום קנייה</button>}
+          {counts.total > counts.found && (
+            <button className="icon-btn" aria-label="שליחת מה שנשאר לקנות בוואטסאפ"
+              onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(listAsText(list, items, { onlyLeft: true }))}`, '_blank')}>💬</button>
+          )}
           <button className="icon-btn" onClick={() => setSheet('menu')} aria-label="תפריט">⋯</button>
         </div>
         {filter !== 'all' && (

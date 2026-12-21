@@ -667,7 +667,7 @@ export function ShareSheet({ list, id, me, hasName, participants, online, onClos
       <h3>👥 שיתוף הרשימה</h3>
       <div className="share-card">
         <div style={{ fontWeight: 800 }}>מצרפים חברים בשלב אחד</div>
-        <div className="small muted" style={{ marginTop: 2 }}>שולחים להם את הקישור. מי שלוחץ עליו — נמצא ברשימה ורואה הכל בזמן אמת. בלי הרשמה.</div>
+        <div className="small muted" style={{ marginTop: 2 }}>שולחים להם את הקישור. מי שלוחץ עליו נכנס עם Google ונמצא ברשימה, ורואה הכול בזמן אמת. מי שאין לו את האפליקציה? שלחו לו את הרשימה עצמה בוואטסאפ (💬 למעלה).</div>
         <button className="btn primary block" style={{ marginTop: 12 }} onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank')}>
           💬 שלח הזמנה בוואטסאפ
         </button>

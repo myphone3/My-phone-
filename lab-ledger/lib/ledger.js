@@ -54,6 +54,26 @@ function render(){
   bind();
 }
 
+// סיכום חודשי: כל חודש בשורה — כמה נכנס, כמה יצא, ומה הרווח. לחיצה על חודש פותחת אותו
+function monthsCard(){
+  const rows=[];
+  for(let i=0;i<6;i++){
+    const d=new Date(cur.y,cur.m-i,1),k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
+    const mt=data.tx.filter(t=>ym(t.date)===k);
+    if(!mt.length&&i)continue;
+    const inc=sum(mt.filter(t=>t.type==="in")),out=sum(mt.filter(t=>t.type==="out"&&t.kind!=="setup")),p=inc-out;
+    rows.push({y:d.getFullYear(),m:d.getMonth(),inc,out,p});
+  }
+  if(rows.length<2)return "";
+  const max=Math.max(...rows.map(r=>Math.max(r.inc,r.out)),1);
+  return `<section class="card"><h2>📅 סיכום לפי חודשים</h2><div class="hint">נכנס, יצא (בלי ציוד הקמה), ומה נשאר ברווח</div>
+  ${rows.map(r=>`<div class="split" data-month="${r.y}-${r.m}" role="button" tabindex="0" style="min-height:48px;gap:10px${r.y===cur.y&&r.m===cur.m?";font-weight:700":""}">
+    <span style="min-width:64px">${MONTHS[r.m]}${r.y!==now.getFullYear()?` ${String(r.y).slice(2)}`:""}</span>
+    <span style="flex:1;display:grid;gap:3px"><i style="display:block;height:6px;border-radius:3px;background:var(--in, #2e9d6a);width:${r.inc/max*100}%"></i><i style="display:block;height:6px;border-radius:3px;background:var(--out);width:${r.out/max*100}%"></i></span>
+    <span class="num" style="min-width:76px;text-align:left;color:${r.p>=0?"var(--in, #2e9d6a)":"var(--out)"}">${r.p<0?"−":""}${fmt(Math.abs(r.p))}</span></div>`).join("")}
+  </section>`;
+}
+
 function home(){
   const mt=data.tx.filter(t=>ym(t.date)===key()),outs=mt.filter(t=>t.type==="out");
   const inc=sum(mt.filter(t=>t.type==="in"));
@@ -94,6 +114,8 @@ function home(){
 
   ${alerts.length?`<section class="card alert-warn" data-go="stock" role="button" tabindex="0"><div class="split" style="color:var(--ink)"><h2>📦 ${alerts.length} חלקים צריך להזמין</h2><span class="hint">למלאי ›</span></div>
     ${alerts.slice(0,3).map(o=>`<div class="split"><span>${esc(o.name)}</span><span class="pill ${o.state==="out"?"bad":"mid"}">${o.state==="out"?"נגמר":`נשארו <span class="num">${o.left}</span>`}</span></div>`).join("")}</section>`:""}
+
+${monthsCard()}
 
   <section class="card">
     <div class="split" style="color:var(--ink)"><h2>לאן הלך הכסף החודש</h2><button class="link" id="explain">מה ההבדל?</button></div>
@@ -255,6 +277,7 @@ function bindItems(){
 }
 function bind(){
   document.querySelectorAll("#view [data-open]").forEach(el=>{const f=()=>openTx(el.dataset.open);el.onclick=f;el.onkeydown=e=>{if(e.key==="Enter")f()}});
+  document.querySelectorAll("#view [data-month]").forEach(el=>{const f=()=>{const[y,m]=el.dataset.month.split("-");cur={y:+y,m:+m};render();scrollTo(0,0)};el.onclick=f;el.onkeydown=e=>{if(e.key==="Enter")f()}});
   document.querySelectorAll("#view [data-go]").forEach(el=>{const f=()=>{tab=el.dataset.go;render()};el.onclick=f;el.onkeydown=e=>{if(e.key==="Enter")f()}});
   document.querySelectorAll("[data-filter]").forEach(el=>el.onclick=()=>{filter=el.dataset.filter;render()});
   document.querySelectorAll("[data-sf]").forEach(el=>el.onclick=()=>{sfilter=el.dataset.sf;render()});

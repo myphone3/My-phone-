@@ -18,30 +18,39 @@ export default function ImeiScan({ ctx, onPick }) {
   const add = (list) => setFound((f) => [...new Set([...f, ...list])]);
 
   useEffect(() => {
-    let stream, stop = false, timer;
+    let stream, stop = false, timer, controls;
+    const onCodes = (raw) => {
+      const nums = raw.map((c) => String(c).replace(/\D/g, '')).filter((n) => n.length === 15 || n.length === 14);
+      if (nums.length) { add(nums); navigator.vibrate?.(60); }
+    };
     (async () => {
-      if (!('BarcodeDetector' in window) || !navigator.mediaDevices?.getUserMedia) { setLive(false); return; }
+      if (!navigator.mediaDevices?.getUserMedia) { setLive(false); return; }
       try {
-        const det = new window.BarcodeDetector({ formats: ['code_128', 'code_39', 'ean_13', 'qr_code', 'data_matrix'] });
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 } } });
-        if (stop) return;
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
-        setLive(true);
-        const tick = async () => {
+        if ('BarcodeDetector' in window) {
+          // אנדרואיד: הקורא המובנה של הטלפון
+          const det = new window.BarcodeDetector({ formats: ['code_128', 'code_39', 'ean_13', 'qr_code', 'data_matrix'] });
+          stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 } } });
           if (stop) return;
-          try {
-            const codes = await det.detect(videoRef.current);
-            const nums = codes.map((c) => String(c.rawValue).replace(/\D/g, '')).filter((n) => n.length === 15 || n.length === 14);
-            if (nums.length) { add(nums.map((n) => (n.length === 15 ? n : n))); navigator.vibrate?.(60); }
-          } catch {}
-          timer = setTimeout(tick, 350);
-        };
-        tick();
+          videoRef.current.srcObject = stream;
+          await videoRef.current.play();
+          setLive(true);
+          const tick = async () => {
+            if (stop) return;
+            try { onCodes((await det.detect(videoRef.current)).map((c) => c.rawValue)); } catch {}
+            timer = setTimeout(tick, 350);
+          };
+          tick();
+        } else {
+          // אייפון: אין קורא מובנה — סורקים עם ספריית zxing (ברקודים רגילים, לא רק QR)
+          const { BrowserMultiFormatReader } = await import('@zxing/browser');
+          const reader = new BrowserMultiFormatReader();
+          controls = await reader.decodeFromConstraints({ video: { facingMode: 'environment', width: { ideal: 1920 } } }, videoRef.current, (res) => { if (res) onCodes([res.getText()]); });
+          if (stop) controls.stop(); else setLive(true);
+        }
       } catch { setLive(false); }
     })();
-    return () => { stop = true; clearTimeout(timer); stream?.getTracks().forEach((t) => t.stop()); };
-  }, []);
+    return () => { stop = true; clearTimeout(timer); stream?.getTracks().forEach((t) => t.stop()); try { controls?.stop(); } catch {} };
+  }, []); // eslint-disable-line
 
   async function photo(file) {
     setBusy(true); setErr('');
