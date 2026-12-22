@@ -34,6 +34,8 @@ object PowerWatch {
                     Intent.ACTION_SCREEN_OFF -> {
                         beforeOff = RemoteAccessibility.instance?.foregroundPackage()
                         main.removeCallbacksAndMessages(null)
+                        // הזמן הכי טוב להתעדכן: כשמכבים את הטלוויזיה (אף אחד לא צופה)
+                        Updater.checkNow(app, force = false, screenOff = true)
                     }
                     Intent.ACTION_SCREEN_ON -> onScreenOn(app)
                 }

@@ -17,8 +17,8 @@ import java.util.concurrent.TimeUnit
 object Updater {
     private const val TAG = "Updater"
     private const val BASE = "https://myphone3.github.io/My-phone-/"
-    private const val EVERY_MS = 3 * 60 * 60 * 1000L
-    private const val QUIET_MS = 15 * 60 * 1000L
+    private const val EVERY_MS = 60 * 60 * 1000L
+    private const val QUIET_MS = 5 * 60 * 1000L
 
     @Volatile var state = ""
         private set
@@ -43,15 +43,15 @@ object Updater {
         context.packageManager.getPackageInfo(context.packageName, 0).longVersionCode
     } catch (e: Exception) { 0L }
 
-    fun checkNow(context: Context, force: Boolean) {
+    fun checkNow(context: Context, force: Boolean, screenOff: Boolean = false) {
         val app = context.applicationContext
         val h = handler ?: Handler(HandlerThread("updater-now").apply { start() }.looper)
         h.post {
-            try { check(app, force) } catch (t: Throwable) { state = "error: $t"; Log.w(TAG, "check", t) }
+            try { check(app, force, screenOff) } catch (t: Throwable) { state = "error: $t"; Log.w(TAG, "check", t) }
         }
     }
 
-    private fun check(context: Context, force: Boolean) {
+    private fun check(context: Context, force: Boolean, screenOff: Boolean = false) {
         val current = currentVersion(context)
         val latest = http.newCall(Request.Builder().url(BASE + "version.json?t=" + System.currentTimeMillis()).build()).execute().use { r ->
             if (!r.isSuccessful) { state = "check failed ${r.code}"; return }
@@ -60,10 +60,12 @@ object Updater {
         if (latest <= current) { state = "up to date ($current)"; return }
         val prefs = context.getSharedPreferences("updater", Context.MODE_PRIVATE)
         // אם ההתקנה של אותה גרסה כבר נכשלה פעמיים - לא מנסים שוב לבד
+        // (אחרי יום מנסים שוב, למקרה שהתקלה הייתה זמנית)
+        if (System.currentTimeMillis() - prefs.getLong("failed_at", 0) > 24 * 60 * 60 * 1000L) prefs.edit().putInt("failures", 0).apply()
         if (!force && prefs.getLong("failed_version", -1) == latest && prefs.getInt("failures", 0) >= 2) {
             state = "update $latest failed before"; return
         }
-        val busy = System.currentTimeMillis() - Commands.lastUse < QUIET_MS || MirrorServer.isActive || AirPlayServer.isActive
+        val busy = !screenOff && (System.currentTimeMillis() - Commands.lastUse < QUIET_MS || MirrorServer.isActive || AirPlayServer.isActive)
         if (busy && !force) { state = "update $latest waiting (in use)"; return }
         if (!AdbBridge.connected) { state = "update $latest waiting (no adb)"; return }
 
@@ -86,7 +88,7 @@ object Updater {
         val error = AdbBridge.installApk(file)
         if (currentVersion(context) > current) { state = "updated"; return }
         val failures = if (prefs.getLong("failed_version", -1) == latest) prefs.getInt("failures", 0) + 1 else 1
-        prefs.edit().putLong("failed_version", latest).putInt("failures", failures).apply()
+        prefs.edit().putLong("failed_version", latest).putInt("failures", failures).putLong("failed_at", System.currentTimeMillis()).apply()
         state = "install failed: ${error ?: "unknown"}"
         file.delete()
     }
