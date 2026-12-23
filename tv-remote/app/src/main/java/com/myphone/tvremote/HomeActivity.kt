@@ -54,6 +54,17 @@ class HomeActivity : Activity() {
     private val main = Handler(Looper.getMainLooper())
     private val loader = Executors.newFixedThreadPool(2)
 
+    // ===== מהירות =====
+    // אייקונים ותמונות נשמרים בזיכרון: חזרה למסך הבית מציגה אותם מיד, בלי לטעון שוב
+    private val icons = object : android.util.LruCache<String, Drawable>(160) {}
+    private fun cachedIcon(key: String, load: () -> Drawable?): Drawable? = icons.get(key) ?: load()?.also { icons.put(key, it) }
+    // טלוויזיה חלשה (זיכרון קטן): בלי זום מתמשך על תמונת הרקע - הוא תופס את המעבד בכל פריים ומאט את התזוזה בין האפליקציות
+    private val weakTv by lazy {
+        val am = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
+        val mem = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
+        am.isLowRamDevice || mem.totalMem < 3L * 1024 * 1024 * 1024
+    }
+
     private lateinit var bgFront: ImageView
     private lateinit var bgBack: ImageView
     private lateinit var clock: TextView
@@ -457,6 +468,7 @@ class HomeActivity : Activity() {
         fun zoom(v: ImageView) {
             v.scaleX = 1f
             v.scaleY = 1f
+            if (weakTv) return
             v.animate().scaleX(1.08f).scaleY(1.08f).setDuration(zoomMs).setInterpolator(LinearInterpolator()).start()
         }
         if (top.alpha > 0.5f) {
@@ -599,6 +611,8 @@ class HomeActivity : Activity() {
         grid.removeAllViews()
         val visible = apps.filter { showHidden || it.pkg !in hidden }
         for (app in visible) grid.addView(appTile(app, dimmed = app.pkg in hidden))
+        // חנות האפליקציות: אם עוד לא מותקנת - כפתור שמתקין אותה
+        if (apps.none { it.pkg == StoreInstaller.PKG }) grid.addView(actionTile("🛍️\nלהתקין את\nחנות האפליקציות") { installStore() })
         grid.addView(actionTile(if (showHidden) "🙈\nהסתר מוסתרות" else "👀\nהצג מוסתרות") {
             showHidden = !showHidden
             render()
@@ -618,8 +632,8 @@ class HomeActivity : Activity() {
         val image = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
         card.addView(image, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         loader.execute {
-            val banner = loadBanner(app)
-            val icon = if (banner == null) try { app.info.loadIcon(packageManager) } catch (e: Exception) { null } else null
+            val banner = cachedIcon("b:" + app.pkg) { loadBanner(app) }
+            val icon = if (banner == null) cachedIcon("i:" + app.pkg) { try { app.info.loadIcon(packageManager) } catch (e: Exception) { null } } else null
             main.post {
                 if (banner != null) {
                     image.setImageDrawable(banner)
@@ -689,8 +703,10 @@ class HomeActivity : Activity() {
         }
         val icon = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
         tile.addView(icon, LinearLayout.LayoutParams(dp(72), dp(72)))
-        loader.execute {
-            val drawable = try { app.info.loadIcon(packageManager) } catch (e: Exception) { null }
+        val ready = icons.get("i:" + app.pkg)
+        if (ready != null) icon.setImageDrawable(ready)
+        else loader.execute {
+            val drawable = cachedIcon("i:" + app.pkg) { try { app.info.loadIcon(packageManager) } catch (e: Exception) { null } }
             main.post { icon.setImageDrawable(drawable) }
         }
         tile.setOnClickListener { launch(app) }
@@ -704,6 +720,20 @@ class HomeActivity : Activity() {
         }
         tile.layoutParams = tileParams()
         return tile
+    }
+
+    private fun installStore() {
+        if (StoreInstaller.busy) return
+        Toast.makeText(this, "מוריד ומתקין את חנות האפליקציות…", Toast.LENGTH_LONG).show()
+        Thread {
+            val error = StoreInstaller.install(this)
+            runOnUiThread {
+                if (error == null) {
+                    Toast.makeText(this, "✓ חנות האפליקציות הותקנה", Toast.LENGTH_LONG).show()
+                    StoreInstaller.open(this)
+                } else Toast.makeText(this, if (error == "no_adb") "צריך קודם לאשר את החיבור של השלט (ניפוי באגים)" else "ההתקנה לא הצליחה. נסו שוב בעוד דקה", Toast.LENGTH_LONG).show()
+            }
+        }.start()
     }
 
     private fun actionTile(label: String, onClick: () -> Unit): View = text(label, 14f, "#C9B8F0").apply {

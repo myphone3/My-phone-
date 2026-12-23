@@ -155,6 +155,10 @@ object Commands {
         "delete_download" -> if (StorageReport.deleteDownload(params["name"].orEmpty())) ok() else fail("not deleted")
         "clean_downloads" -> ok(StorageReport.cleanDownloads())
         "uninstall" -> if (StorageReport.uninstall(context, params["pkg"].orEmpty())) ok() else fail("not removed")
+        "install_store" -> {
+            val error = if (StoreInstaller.installed(context)) null else StoreInstaller.install(context)
+            if (error == null) { StoreInstaller.open(context); ok(JSONObject().put("ok", true)) } else fail(error)
+        }
         "boost" -> ok(JSONObject().put("ok", true).put("freedMb", Speed.boost(context)))
         "trim" -> ok(JSONObject().put("ok", true).put("freed", StorageReport.trimCaches(context)))
         "photos" -> {

@@ -534,6 +534,7 @@
       <summary><span class="fold-ico">⟳</span><span class="fold-t"><b>עדכון</b><small>הגרסה שמותקנת בטלוויזיה</small></span><span class="chev">›</span></summary>
       <div class="fold-body">
       <div class="toggle-row" style="gap:10px;margin-top:6px"><span id="tvVersion">גרסה בטלוויזיה: …</span><button id="updateNow" style="padding:8px 14px">⟳ עדכן עכשיו</button></div>
+      <button id="installStore" class="wide-btn" style="margin-top:10px;width:100%;padding:12px">🛍️ להתקין בטלוויזיה את חנות האפליקציות</button>
       <p class="note">האפליקציה בטלוויזיה מתעדכנת לבד (כשלא משתמשים בשלט). הכפתור מעדכן מיד - השלט יתנתק לכמה שניות.</p>
       </div>
     </details>
@@ -1858,6 +1859,10 @@
       else { e.target.checked = !on; toast('לא הצלחנו. נסו שוב'); }
     });
   });
+  $('installStore').onclick = () => {
+    toast('מוריד ומתקין בטלוויזיה… (עד דקה)');
+    call('install_store', {}, 120000).then((r) => toast(r.ok ? '✓ החנות הותקנה ונפתחה בטלוויזיה' : (r.body && r.body.error === 'no_adb' ? 'צריך קודם לאשר בטלוויזיה את החיבור של השלט' : 'ההתקנה לא הצליחה. נסו שוב')));
+  };
   window.poll = poll;
   poll();
   setInterval(() => { if (!document.hidden) poll(); }, 3000);
