@@ -15,3 +15,27 @@
 5. **כל פרויקט נבנה רק כשהתיקייה שלו השתנתה** ("Ignored Build Step" בהגדרות של כל פרויקט ב-Vercel). פרויקט חדש — להגדיר לו את זה מההתחלה.
 6. **שינוי במשתני סביבה (סודות, מפתחות) נכנס לתוקף רק בעדכון הבא** של אותו פרויקט. לכן מוסיפים משתנים *לפני* העדכון שעומד לעלות, ולא אחריו.
 7. לפני עדכון ידני (Redeploy) — לבדוק שאין דרך לחכות לעדכון שכבר מתוכנן.
+
+## מפת הפרויקט (לעבודה עתידית)
+כל האפליקציות ב-repo `myphone3/My-phone-` (ציבורי). Vercel team `team_lCaXrHkFHBL2FXEndgcmO2Ft`.
+
+| אפליקציה | תיקייה / ענף | כתובת | בסיס נתונים |
+|---|---|---|---|
+| חנות האפליקציות (אתר + APK) | `store/`, `android-apps/` (main) | apps-store-silk.vercel.app | — |
+| מידע לחנות | `meida/` (main) | meida-myphone3.vercel.app | myphone `iiaxizrezhczgutqijbe` |
+| רשימת קניות | `shopping-list/` | shopping-list-myphone3.vercel.app | myphone |
+| מתכונים (+ טלוויזיה) | `recipes/`, `android-tv/` | matkonim-myphone3.vercel.app | myphone |
+| סולמות וחבלים | `game/` | sulamot-beta.vercel.app | myphone |
+| קופת המעבדה | `lab-ledger/` | lab-ledger-myphone3.vercel.app | myphone |
+| קבלות ואחריות | `warranty/` | kabalot-kappa.vercel.app | myphone |
+| אתר החנות | שורש (main) | my-phone-iota.vercel.app | — |
+| יומן בונוסים | ענף `bonus-app` | newphone-bonus.vercel.app | bonus-tracker `lgdtbdhzbfjtmkllktty` |
+| שעון נוכחות | `attendance/` | shaon-nochechut.vercel.app | פרויקט Supabase נפרד `mkqjysfflavzfkckiuil` (ארגון אחר, בלי גישה) |
+| שלט לטלוויזיה | ענף `tv-remote` | APK + myphone3.github.io/My-phone-/ | Realtime של myphone |
+| בייביסיטר | ענף `baby-monitor` | APK | — |
+
+- **כניסה:** כל האפליקציות עם Google דרך `public/meida-auth.html` (פרויקט myphone). רשימת הפריטים של כל משתמש: טבלת `user_apps` + `ua_*`. הבונוסים: פונקציית Edge `google-login` שמחברת את Google לחשבון הבונוסים לפי מייל.
+- **בונוסים לא עולה לבד ל-Vercel** אחרי push לענף `bonus-app` — צריך deployment ידני (create_deployment עם gitSource של הענף).
+- **שלט וטלוויזיה:** push לענף `tv-remote` → GitHub Actions בונה APK ומעלה ל-Pages (`version.json`). הטלוויזיה מתעדכנת לבד (כל שעה / כשמכבים אותה) דרך ADB. אפשר גם לכפות מהשלט בטלפון: הגדרות ← עדכון.
+- **cron בפרויקט myphone:** `kb-meida-reminders` (כל 5 דק'), `keep-other-apps-awake` (כל בוקר — "מעיר" את בונוסים ושעון נוכחות כדי שלא יירדמו במנוי החינמי).
+- **פתוח:** לאחר שבעל החנות מאשר שהכניסה עם Google לבונוסים עובדת — להוריד את הכניסה עם סיסמה. לאחר שמתקין את החנות בטלוויזיה — להעביר את עדכוני השלט לחנות. קובץ בונוסים ישן נשאר בהיסטוריית ה-git (בלי שמות/טלפונים; הוחלט להשאיר).
