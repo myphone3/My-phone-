@@ -606,13 +606,13 @@ class HomeActivity : Activity() {
         val across = favApps.size.coerceIn(1, 5)
         favWidth = ((designWidth - SAFE_SIDE * 2 - 40 - across * FAV_GAP) / across).coerceAtMost(210)
         for (app in favApps) favRow.addView(favoriteCard(app))
+        // חנות האפליקציות עוד לא מותקנת: כרטיס בולט בשורה הראשונה - לוחצים, והיא מותקנת
+        if (apps.none { it.pkg == StoreInstaller.PKG }) favRow.addView(storeCard())
         if (favApps.isEmpty()) favRow.addView(addFavoriteCard())
 
         grid.removeAllViews()
         val visible = apps.filter { showHidden || it.pkg !in hidden }
         for (app in visible) grid.addView(appTile(app, dimmed = app.pkg in hidden))
-        // חנות האפליקציות: אם עוד לא מותקנת - כפתור שמתקין אותה
-        if (apps.none { it.pkg == StoreInstaller.PKG }) grid.addView(actionTile("🛍️\nלהתקין את\nחנות האפליקציות") { installStore() })
         grid.addView(actionTile(if (showHidden) "🙈\nהסתר מוסתרות" else "👀\nהצג מוסתרות") {
             showHidden = !showHidden
             render()
@@ -670,6 +670,22 @@ class HomeActivity : Activity() {
                 marginStart = dp(FAV_GAP / 2)
                 marginEnd = dp(FAV_GAP / 2)
             }
+        }
+    }
+
+    private fun storeCard(): View {
+        val card = text("🛍️\nלהתקין את\nחנות האפליקציות", 16f, "#FFFFFF", bold = true).apply {
+            gravity = Gravity.CENTER
+            isFocusable = true
+            background = rounded(Color.parseColor("#6D4BD8"), 22f, Color.argb(160, 255, 255, 255))
+            setOnClickListener { installStore() }
+            onFocusChangeListener = focusAnimator(1.12f)
+        }
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            clipChildren = false
+            addView(card, LinearLayout.LayoutParams(dp(favWidth), dp(favWidth * 9 / 16)))
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(FAV_GAP) }
         }
     }
 

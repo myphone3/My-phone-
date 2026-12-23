@@ -51,6 +51,8 @@ object PowerWatch {
     }
 
     private fun onScreenOn(app: Context) {
+        // אחרי המתנה הטלוויזיה לפעמים "נעלמת" לאייפון (השידור ברשת נרדם) - מעירים את השיקוף מחדש
+        main.postDelayed({ if (!AirPlayServer.isActive) AirPlayServer.restart() }, 4000)
         if (!RemoteAccessibility.homeTakeover(app)) return
         RemoteAccessibility.wokeAt = System.currentTimeMillis()
         RemoteAccessibility.instance?.kick()
