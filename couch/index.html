@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>שניים על הספה</title>
+<meta name="description" content="שלושה משחקים לזוג: הטלוויזיה היא המסך, והטלפונים הם השלטים">
+<meta name="theme-color" content="#f5b82e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="שניים על הספה">
+<meta property="og:title" content="שניים על הספה"><meta property="og:description" content="משחק לזוג: הטלוויזיה היא המסך, והטלפונים הם השלטים">
+<link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Rubik:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light;--wall:#f5b82e;--ink:#1d1a16;--sofa:#0f4f4c;--her:#ff4f7b;--him:#2f7df6}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--sofa)}
+body{margin:0;background:var(--wall);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.in{max-width:1080px;margin:auto;padding-inline:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="/net.css">
+</head>
+<body>
+<style>
+header{display:flex;align-items:end;justify-content:space-between;gap:12px;padding-block:14px 8px}
+h1{margin:0;font:700 clamp(40px,7vw,64px)/.85 Karantina,Rubik,sans-serif}
+#snd{border:2px solid var(--ink);background:none;color:var(--ink);border-radius:99px;min-height:44px;padding:0 16px;font-weight:600;flex:none}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.tabs button{border:0;border-radius:12px;min-height:52px;padding:6px;background:#ffffff70;color:var(--ink);font:700 clamp(20px,3.4vw,30px)/1 Karantina,Rubik,sans-serif}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.tv{background:#14110e;border-radius:16px;padding:8px 8px 14px;box-shadow:0 14px 0 -4px #b97f0c}
+.tv canvas{display:block;width:100%;aspect-ratio:16/9;border-radius:8px;background:#000}
+</style>
+<div class="in">
+  <header><h1>שניים על הספה</h1><button id="snd">צליל פועל</button></header>
+  <div id="join"><img src="/icon-512.png" alt="">
+    <p>פותחים את המשחק בטלוויזיה, סורקים את הקוד או כותבים אותו כאן, וכל אחד בוחר צבע.</p>
+    <label for="code">הקוד מהטלוויזיה<input id="code" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="123456"></label>
+    <label for="nm">איך קוראים לך?<input id="nm" maxlength="10" autocomplete="off"></label>
+    <p id="err" role="alert"></p>
+    <div id="seats"><button id="b0">אני הוורוד</button><button id="b1">אני הכחול</button></div>
+    <button id="one">לשחק על מסך אחד, בלי טלוויזיה</button></div>
+  <div class="bar"><span id="net" role="status"></span><button id="full">מסך מלא</button><button id="leave">יציאה</button></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="tv"><canvas id="tv" width="1280" height="720" role="img" aria-label="מסך הטלוויזיה של המשחק"></canvas>
+    <div id="pair" hidden><div><h2>שניים על הספה</h2><p>סורקים את הקוד בטלפון. שני טלפונים, שני צבעים.<br>או באפליקציה, כותבים את המספר:</p><div id="num"></div><div class="who"><b id="w0"></b><b id="w1"></b></div></div><div id="qr"></div></div></div>
+</div>
+<style>
+.sofa{background:var(--sofa);margin-top:26px;border-radius:44px 44px 0 0;padding:20px 0 48px;color:#fff}
+.phones{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;max-width:720px;margin:auto}
+.ph{background:#0c0b0a;border-radius:28px;padding:7px;display:flex}
+.sc{flex:1;border-radius:22px;background:var(--c);color:#fff;min-height:270px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;text-align:center}
+.sc h2{margin:0;font:700 26px/1 Karantina,Rubik,sans-serif}
+.sc p{margin:0;font-size:14px;line-height:1.35}
+.sc canvas{width:100%;border-radius:8px;display:block}
+.sc button{border:0;border-radius:16px;background:#fff;color:var(--ink);font-weight:800;min-height:48px;padding:8px;width:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+.sc button:active,.sc button.on{background:#ffe27a}
+.sc button:disabled{opacity:.5}
+.sc .big{border-radius:50%;width:min(100%,170px);aspect-ratio:1;font-size:22px}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:min(100%,190px);direction:ltr}
+.pad button{aspect-ratio:1;min-height:44px;padding:0;display:grid;place-items:center}
+.pad svg{width:50%}
+.opts{display:grid;gap:6px;width:100%}
+.opts button{font-weight:600;font-size:15px;line-height:1.2}
+.how{max-width:720px;margin:20px auto 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.how p{margin:0;flex:1 1 260px}
+.how button{border:2px solid #fff;background:none;color:#fff;border-radius:99px;min-height:44px;padding:0 18px;font-weight:600}
+.how button[aria-pressed=true]{background:#fff;color:var(--sofa)}
+</style>
+<div class="sofa"><div class="in">
+  <div class="phones">
+    <div class="ph"><div class="sc" id="s0" style="--c:#c92452"></div></div>
+    <div class="ph"><div class="sc" id="s1" style="--c:#1c5fd0"></div></div>
+  </div>
+  <div class="how"><p id="how"></p><button id="bot" aria-pressed="false">לבד? המחשב משחק את הוורוד</button></div>
+</div></div>
+<script src="/vendor/supabase.js"></script>
+<script src="/vendor/qrcode.js"></script>
+<script src="/net.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),cv=$('tv'),c=cv.getContext('2d'),W=1280,H=720,T=Math.PI*2;
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.min(r,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
+const NAME=['ורוד','כחול'],COL=['#ff4f7b','#2f7df6'],DK=['#c22a53','#1b55b5'];
+const rnd=n=>Math.floor(Math.random()*n),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s).replace(/[&<>"']/g,''),PH=()=>Net.isPhone();
+let game='heist',phase='ready',t=0,bot=false,snd=true,ac,msg='';
+
+/* sound */
+function beep(f,d=.12,type='square',v=.05,to=f){if(!snd)return;try{ac=ac||new (self.AudioContext||self.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(Math.max(30,to),n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g).connect(ac.destination);o.start();o.stop(n+d)}catch(e){}}
+const tune=a=>a.forEach((f,i)=>setTimeout(()=>beep(f,.18),i*110));
+
+/* drawing helpers */
+function txt(s,x,y,size,col='#fff',al='center',font='Karantina'){c.font=`700 ${size}px ${font},Rubik,sans-serif`;c.direction='rtl';c.textAlign=al;c.textBaseline='middle';c.fillStyle=col;c.fillText(s,x,y)}
+function box(x,y,w,h,r,col){c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+function ell(x,y,a,b,col,rot=0){c.fillStyle=col;c.beginPath();c.ellipse(x,y,a,b,rot,0,T);c.fill()}
+function guy(x,y,r,p,o={}){ // feet at y+r
+ const lx=(o.lx||0)*r*.14,ly=(o.ly||0)*r*.1,sq=o.sq||0;
+ c.save();c.translate(x,y);if(o.rot)c.rotate(o.rot);c.scale((1+sq*.18)*(o.s??1),(1-sq*.18)*(o.s??1));
+ if(!o.noShadow)ell(0,r*1.02,r*.9,r*.22,'#0004');
+ const hair=p?'#3a2417':'#5b2a16';
+ if(!p){ell(-r*.92,-r*.1,r*.3,r*.62,hair,.25);ell(r*.92,-r*.1,r*.3,r*.62,hair,-.25)}
+ ell(-r*.4,r*.95,r*.28,r*.16,DK[p]);ell(r*.4,r*.95,r*.28,r*.16,DK[p]);
+ ell(0,0,r,r,COL[p]);
+ c.save();c.beginPath();c.arc(0,0,r,0,T);c.clip();ell(-r*.3,-r*.35,r*1.15,r*1.15,'#ffffff24');ell(0,r*1.15,r*1.1,r*.55,DK[p]);
+ c.fillStyle=hair;c.beginPath();c.ellipse(0,-r*.86,r*1.05,r*.5,0,0,T);c.fill();c.restore();
+ if(p){c.fillStyle=hair;c.beginPath();c.moveTo(-r*.5,-r*.8);c.quadraticCurveTo(-r*.1,-r*1.45,r*.6,-r*1.15);c.quadraticCurveTo(r*.35,-r*.95,r*.55,-r*.7);c.fill()}
+ else{ell(-r*.2,-r*1.02,r*.2,r*.14,'#ffe27a',.4);ell(r*.2,-r*1.02,r*.2,r*.14,'#ffe27a',-.4);ell(0,-r*1.02,r*.09,r*.09,'#e0a400')}
+ for(const s of[-1,1]){ell(s*r*.34+lx,-r*.06+ly,r*.21,r*.26,'#fff');ell(s*r*.34+lx*2,-r*.03+ly*2,r*.11,r*.14,'#1d1a16');ell(s*r*.6+lx,r*.26,r*.13,r*.08,'#ffffff55')}
+ c.strokeStyle='#1d1a16';c.lineWidth=r*.07;c.lineCap='round';c.beginPath();
+ if(o.sad)c.arc(lx,r*.52,r*.17,Math.PI*1.15,Math.PI*1.85);else c.arc(lx,r*.26,r*.22,.25,Math.PI-.25);c.stroke();
+ if(o.mask){c.fillStyle='#1d1a16';c.beginPath();c.roundRect(-r*.72+lx,-r*.3,r*1.44,r*.5,r*.2);c.fill();for(const s of[-1,1]){ell(s*r*.34+lx,-r*.05,r*.17,r*.17,'#fff');ell(s*r*.34+lx*2,-r*.03+ly*2,r*.09,r*.11,'#1d1a16')}}
+ c.restore()}
+function heart(x,y,s,col){c.fillStyle=col;c.beginPath();c.moveTo(x,y+s*.9);c.bezierCurveTo(x-s*1.5,y-s*.1,x-s*.8,y-s*1.1,x,y-s*.3);c.bezierCurveTo(x+s*.8,y-s*1.1,x+s*1.5,y-s*.1,x,y+s*.9);c.fill()}
+function banner(big,small){c.fillStyle='#000a';c.fillRect(0,H-250,W,250);txt(big,W/2,H-165,110);txt(small,W/2,H-68,36,'#ffe27a','center','Rubik')}
+
+/* ---------- 1. heist ---------- */
+const MAP=['###############','#S....L....#.D#','#.###.###.#...#','#.#.....#.#.#.#','#...###...L.#.#','###.#D#.###.#.#','#...#.L.....#.#','#D#...#.###...E','###############'];
+const cell=(x,y)=>(MAP[y]||'')[x]||'#';
+const PATHS=[[[3,3],[7,3],[7,6],[11,6],[7,6],[7,3]],[[11,2],[13,2],[13,7],[11,7]]];
+const dark=document.createElement('canvas');dark.width=W;dark.height=H;const dc=dark.getContext('2d');
+const heist={name:'השוד',how:'משתפים פעולה. הכחול הוא הגנב, ורואה רק את הפנס בטלוויזיה. לוורוד יש בטלפון את המפה והשומרים: הוא צועק לאן ללכת ומכבה לייזרים.',
+ init(){this.p={x:1,y:1,fx:1,fy:1,k:1,lx:1,ly:0};this.dir=null;this.gems=[[13,1],[5,5],[1,7]].map(a=>({x:a[0],y:a[1],got:0}));this.g=PATHS.map(w=>({w,i:0,k:0,x:w[0][0],y:w[0][1]}));this.time=80;this.off=0;this.cool=0;this.flash=0;this.mt=0;this.tick=0},
+ caught(why){this.p={x:1,y:1,fx:1,fy:1,k:1,lx:1,ly:0};this.dir=null;this.time-=5;this.flash=.7;msg=why;this.mt=1.8;beep(420,.5,'sawtooth',.07,90)},
+ pos(){const p=this.p;return[p.fx+(p.x-p.fx)*p.k,p.fy+(p.y-p.fy)*p.k]},
+ upd(d){if(this.rt&&performance.now()-this.rt>700){this.dir=null;this.rt=0}if((this.tick+=d)>.16&&Net.role=='tv'){this.tick=0;const[a,b]=this.pos();Net.send('pos',[a,b,...this.g.flatMap(g=>[g.x,g.y])].map(v=>+v.toFixed(2)))}this.time-=d;this.off=Math.max(0,this.off-d);this.flash=Math.max(0,this.flash-d);this.mt-=d;const cb=this.cool>0;this.cool=Math.max(0,this.cool-d);if(cb&&!this.cool){laserBtn();Net.push()}
+  const p=this.p;if(p.k<1)p.k=Math.min(1,p.k+d*4.6);
+  if(p.k>=1&&this.dir){const[a,b]=this.dir;p.lx=a;p.ly=b;if(cell(p.x+a,p.y+b)!='#'){p.fx=p.x;p.fy=p.y;p.x+=a;p.y+=b;p.k=0}}
+  for(const g of this.g){const a=g.w[g.i],b=g.w[(g.i+1)%g.w.length],L=Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]);g.k+=d*1.9/L;g.dx=Math.sign(b[0]-a[0]);g.dy=Math.sign(b[1]-a[1]);if(g.k>=1){g.k=0;g.i=(g.i+1)%g.w.length;g.x=b[0];g.y=b[1]}else{g.x=a[0]+(b[0]-a[0])*g.k;g.y=a[1]+(b[1]-a[1])*g.k}}
+  const[x,y]=this.pos();
+  if(this.g.some(g=>Math.hypot(g.x-x,g.y-y)<.62))return this.caught('השומר תפס אותך! מתחילים מהכניסה');
+  if(!this.off&&cell(Math.round(x),Math.round(y))=='L')return this.caught('לייזר! האזעקה הופעלה');
+  for(const g of this.gems)if(!g.got&&Math.hypot(g.x-x,g.y-y)<.5){g.got=1;Net.push();tune([880,1320]);msg=this.gems.every(q=>q.got)?'כל היהלומים אצלכם. רוצו ליציאה!':'יש יהלום!';this.mt=1.8}
+  if(cell(p.x,p.y)=='E'&&p.k>=1){if(this.gems.every(q=>q.got))return end('השוד הצליח!',`נשארו ${Math.ceil(this.time)} שניות על השעון`,1);if(this.mt<=0){msg='חסרים עוד יהלומים';this.mt=1}}
+  if(this.time<=0){this.time=0;end('המשטרה הגיעה…','עוד ניסיון? אפשר להחליף תפקידים',0)}},
+ world(){c.fillStyle='#2a1c3a';c.fillRect(0,0,W,H);
+  for(let y=0;y<9;y++)for(let x=0;x<15;x++){const m=cell(x,y),X=40+x*80,Y=y*80;
+   if(m=='#'){box(X,Y,80,80,0,'#7a2f3b');c.fillStyle='#94404a';c.fillRect(X,Y,80,56);c.fillStyle='#e0b04a';c.fillRect(X,Y+56,80,5);
+    if((x*7+y*3)%5==0&&cell(x,y+1)!='#'){box(X+18,Y+8,44,40,2,'#e0b04a');box(X+23,Y+13,34,30,0,(x+y)%2?'#4aa3a0':'#e8d9b0');ell(X+40,Y+30,8,10,(x+y)%2?'#ffe27a':'#7a2f3b')}}
+   else{box(X,Y,80,80,0,(x+y)%2?'#e9d8b6':'#d9c39a');
+    if(m=='L'){const vert=cell(x,y-1)=='#';c.strokeStyle=this.off?'#ff2b2b22':'#ff2b2b';c.lineWidth=6;for(const q of[22,42,62]){c.beginPath();vert?(c.moveTo(X+q,Y),c.lineTo(X+q,Y+80)):(c.moveTo(X,Y+q),c.lineTo(X+80,Y+q));c.stroke()}}
+    if(m=='E'){box(X+6,Y+6,68,68,6,'#1f9d55');txt('יציאה',X+40,Y+42,34)}}}
+  for(const g of this.gems)if(!g.got){const X=80+g.x*80,Y=40+g.y*80+Math.sin(t*4)*4;c.fillStyle='#6fe3ff';c.beginPath();c.moveTo(X-22,Y-8);c.lineTo(X-12,Y-20);c.lineTo(X+12,Y-20);c.lineTo(X+22,Y-8);c.lineTo(X,Y+20);c.fill();c.fillStyle='#d9f8ff';c.beginPath();c.moveTo(X-22,Y-8);c.lineTo(X-12,Y-20);c.lineTo(X,Y-8);c.fill()}
+  for(const g of this.g){const X=80+g.x*80,Y=40+g.y*80,a=Math.atan2(g.dy||0,g.dx||0);c.fillStyle='#ffe27a77';c.beginPath();c.moveTo(X,Y);c.arc(X,Y,120,a-.4,a+.4);c.fill();ell(X,Y+28,26,8,'#0004');ell(X,Y,28,30,'#2b3a55');ell(X,Y-6,20,18,'#f1c9a0');box(X-26,Y-34,52,18,6,'#15203a');box(X-6,Y-32,12,9,2,'#ffd23f');ell(X-7,Y-6,3,4,'#111');ell(X+7,Y-6,3,4,'#111')}},
+ draw(){this.world();const[x,y]=this.pos(),X=80+x*80,Y=40+y*80;
+  guy(X,Y,28,1,{mask:1,lx:this.p.lx,ly:this.p.ly,sq:this.p.k<1?Math.sin(this.p.k*Math.PI):0});
+  if(phase!='ready'){dc.globalCompositeOperation='source-over';dc.clearRect(0,0,W,H);dc.fillStyle='#07060df5';dc.fillRect(0,0,W,H);dc.globalCompositeOperation='destination-out';const FX=X+this.p.lx*46,FY=Y+this.p.ly*46,gr=dc.createRadialGradient(FX,FY,30,FX,FY,165);gr.addColorStop(0,'#000');gr.addColorStop(.6,'#000c');gr.addColorStop(1,'#0000');dc.fillStyle=gr;dc.fillRect(0,0,W,H);c.drawImage(dark,0,0)}
+  if(this.flash){c.fillStyle=`rgba(255,30,30,${this.flash*.7})`;c.fillRect(0,0,W,H)}
+  if(phase=='play'){box(W-190,14,170,58,14,'#000b');txt(Math.ceil(this.time)+' שנ׳',W-105,45,46,this.time<15?'#ff7a7a':'#fff');box(20,14,190,58,14,'#000b');txt(`יהלומים ${this.gems.filter(g=>g.got).length}/3`,115,45,40,'#8fe9ff');if(this.mt>0){box(W/2-330,H-86,660,68,16,'#000d');txt(msg,W/2,H-49,44,'#ffe27a')}}},
+ phones(){$('s0').innerHTML=`<h2>המוח · ${NAME[0]}</h2><canvas id="map" width="450" height="270"></canvas><button id="las">כיבוי לייזרים</button>`;
+  const A={u:'M12 4l8 12H4z',d:'M12 20L4 8h16z',l:'M4 12l12-8v16z',r:'M20 12L8 4v16z'},b=(k,n)=>`<button data-d="${k}" aria-label="${n}"><svg viewBox="0 0 24 24"><path d="${A[k]}" fill="currentColor"/></svg></button>`;
+  $('s1').innerHTML=`<h2>הגנב · ${NAME[1]}</h2><div class="pad"><i></i>${b('u','למעלה')}<i></i>${b('l','שמאלה')}<i></i>${b('r','ימינה')}<i></i>${b('d','למטה')}<i></i></div><p>מחזיקים כדי ללכת</p>`},
+ map(){const m=$('map');if(!m)return;const q=m.getContext('2d'),s=30;q.fillStyle='#3a0a18';q.fillRect(0,0,450,270);
+  for(let y=0;y<9;y++)for(let x=0;x<15;x++){const k=cell(x,y);if(k!='#'){q.fillStyle=k=='E'?'#37d67a':k=='L'?(this.off?'#ffd0dc':'#ff2b2b'):'#ffd0dc';q.fillRect(x*s,y*s,s,s)}}
+  const dot=(x,y,r,col)=>{q.fillStyle=col;q.beginPath();q.arc(x*s+15,y*s+15,r,0,T);q.fill()};
+  this.gems.forEach(g=>g.got||(q.fillStyle='#00a3c7',q.beginPath(),q.moveTo(g.x*s+15,g.y*s+2),q.lineTo(g.x*s+28,g.y*s+15),q.lineTo(g.x*s+15,g.y*s+28),q.lineTo(g.x*s+2,g.y*s+15),q.fill()));
+  this.g.forEach(g=>dot(g.x,g.y,13,'#1d1a16'));const[x,y]=this.pos();dot(x,y,13,'#2f7df6')}};
+function laserBtn(){const b=$('las');if(!b)return;b.disabled=heist.cool>0;b.textContent=heist.cool>0?'נטען…':'כיבוי לייזרים'}
+const DIR={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]};
+
+/* ---------- 2. bed ---------- */
+const bed={name:'מי נופל מהמיטה',how:'אחד נגד השני, כפתור אחד. הדמות מסתובבת לבד: לוחצים כשהחץ מכוון נכון, מחזיקים כדי לצבור כוח, ומשחררים. המיטה מתכווצת. ראשון ל־3.',
+ init(){this.sc=[0,0];this.round()},
+ round(){this.w=430;this.h=215;this.wait=1.2;this.fall=0;this.pl=[0,1].map(i=>({x:i?860:420,y:400,vx:0,vy:0,a:i?Math.PI:0,ch:0,hold:0,rot:i?-1:1,out:0,think:.5}));},
+ press(i){if(phase=='play'&&!this.fall&&this.wait<=0)this.pl[i].hold=1},
+ rel(i){const p=this.pl[i];if(!p.hold)return;p.hold=0;const v=320+p.ch*1050;p.vx+=Math.cos(p.a)*v;p.vy+=Math.sin(p.a)*v;p.ch=0;p.rot*=-1;beep(200,.2,'triangle',.1,500)},
+ upd(d){if(this.wait>0){this.wait-=d;return}
+  if(this.fall){this.fall-=d;const o=this.pl.find(p=>p.out);o.s=Math.max(0,o.s-d*.9);o.x+=o.vx*d*.4;o.y+=o.vy*d*.4+d*120;o.spin+=d*9;if(this.fall<=0){this.fall=0;const w=this.sc.findIndex(s=>s>=3);if(w>=0)end(`${NAME[w]} על המיטה!`,`${NAME[1-w]} על הספה הלילה`,1);else this.round()}return}
+  this.w=Math.max(190,this.w-d*9);this.h=Math.max(115,this.h-d*4.5);
+  this.pl.forEach((p,i)=>{if(p.hold&&p.rt&&performance.now()-p.rt>900){p.rt=0;this.rel(i)}if(p.hold)p.ch=Math.min(1,p.ch+d*1.5);else p.a+=p.rot*d*2.7;
+   if(bot&&i==0){const o=this.pl[1],near=Math.abs(p.x-640)>this.w-110||Math.abs(p.y-400)>this.h-80,tx=near?640:o.x,ty=near?400:o.y,df=Math.atan2(Math.sin(Math.atan2(ty-p.y,tx-p.x)-p.a),Math.cos(Math.atan2(ty-p.y,tx-p.x)-p.a));p.think-=d;if(!p.hold&&Math.abs(df)<.16&&p.think<0){p.hold=1;p.goal=near?.1:.25+Math.random()*.55}if(p.hold&&p.ch>=p.goal){this.rel(0);p.think=.35+Math.random()*.5}}
+   const f=Math.exp(-2.3*d);p.vx*=f;p.vy*=f;p.x+=p.vx*d;p.y+=p.vy*d});
+  const[a,b]=this.pl,dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1;if(L<112){const nx=dx/L,ny=dy/L,o=(112-L)/2,rv=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;a.x-=nx*o;a.y-=ny*o;b.x+=nx*o;b.y+=ny*o;if(rv>0){const j=rv*1.05;a.vx-=nx*j;a.vy-=ny*j;b.vx+=nx*j;b.vy+=ny*j;beep(130,.12,'square',.08,70);this.puff={x:(a.x+b.x)/2,y:(a.y+b.y)/2,t:.4}}}
+  if(this.puff&&(this.puff.t-=d)<0)this.puff=0;
+  for(const i of[0,1]){const p=this.pl[i];if(Math.abs(p.x-640)>this.w||Math.abs(p.y-400)>this.h){p.out=1;p.s=1;p.spin=0;this.pl.forEach(q=>{q.hold=0;q.ch=0});this.sc[1-i]++;this.fall=1.4;beep(700,.7,'triangle',.1,80);break}}},
+ draw(){c.fillStyle='#1c2f5c';c.fillRect(0,0,W,H);for(let i=0;i<9;i++){c.fillStyle=i%2?'#223a70':'#1f3566';c.fillRect(i*150-20,0,150,H)}
+  c.fillStyle='#8a4b2a';c.fillRect(0,600,W,120);ell(640,650,620,70,'#d8573c');ell(640,650,540,52,'#e87a55');
+  box(560,8,160,64,8,'#f5d98a');c.strokeStyle='#8a4b2a';c.lineWidth=6;c.strokeRect(563,11,154,58);
+  const w=this.w+46,h=this.h+46,x=640-w,y=400-h;box(x+14,y+40,w*2-28,h*2+20,30,'#0005');box(x-14,y-34,w*2+28,90,26,'#6b3418');box(x-14,y-34,w*2+28,20,12,'#8f4c28');box(x,y+18,w*2,h*2,30,'#c9a77a');box(x,y,w*2,h*2,30,'#fff6e6');
+  c.save();c.beginPath();c.roundRect(x,y,w*2,h*2,30);c.clip();c.fillStyle='#ffd0a8';c.fillRect(x,y+h*.75,w*2,h*2);c.fillStyle='#ff9f6b';for(let i=-2;i<16;i++)for(let j=0;j<8;j++)if((i+j)%2)c.fillRect(640-560+i*70,y+h*.75+j*70,70,70);c.fillStyle='#fff';c.fillRect(x,y+h*.75-14,w*2,28);c.restore();
+  for(const s of[-1,1])box(640+s*w*.48-w*.32,y+14,w*.64,h*.38,24,'#d5e6ff');
+  this.pl.forEach((p,i)=>{if(!p.out&&phase!='end'){const l=95+p.ch*75;c.save();c.translate(p.x,p.y);c.rotate(p.a);c.fillStyle=p.ch>.05?'#ff2b2b':'#1d1a16';c.beginPath();c.moveTo(62,-11);c.lineTo(l,-11);c.lineTo(l,-26);c.lineTo(l+34,0);c.lineTo(l,26);c.lineTo(l,11);c.lineTo(62,11);c.fill();c.restore()}});
+  [...this.pl.keys()].sort((a,b)=>this.pl[a].y-this.pl[b].y).forEach(i=>{const p=this.pl[i];guy(p.x,p.y,54,i,{lx:Math.cos(p.a),ly:Math.sin(p.a),sq:p.ch,sad:p.out,rot:p.out?p.spin:0,s:p.out?p.s:1,noShadow:p.out})});
+  if(this.puff){const k=1-this.puff.t/.4;for(let i=0;i<8;i++)ell(this.puff.x+Math.cos(i*T/8)*k*90,this.puff.y+Math.sin(i*T/8)*k*90,14*(1-k)+3,9*(1-k)+2,'#fff',i)}
+  txt(`${this.sc[0]} : ${this.sc[1]}`,640,42,58,'#1d1a16');c.direction='rtl';txt(NAME[0],790,42,54,COL[0]);txt(NAME[1],490,42,54,'#7fb0ff');
+  if(phase=='play'&&this.wait>0)txt(this.wait>.4?'מוכנים…':'דחפו!',640,400,150,'#1d1a16')},
+ phones(){for(const i of[0,1])$('s'+i).innerHTML=`<h2>${NAME[i]}</h2>`+(bot&&!i?'<p>המחשב משחק עכשיו</p><p></p>':`<button class="big" data-h="${i}">להחזיק<br>ולשחרר</button><p>ככל שמחזיקים יותר, הדחיפה חזקה יותר</p>`)}};
+
+/* ---------- 3. mind ---------- */
+const QS=[['מי יירדם ראשון באמצע סרט?',NAME],['מי מתחיל לאכול לפני שהגשנו?',NAME],['מי ילך לאיבוד עם ווייז פתוח?',NAME],['מי אומר ״חמש דקות ואני מוכן״ ומשקר?',NAME],['מי ישרוד יותר זמן על אי בודד?',NAME],['מי בוכה ראשון בסרט עצוב?',NAME],['מי יחזיק יותר זמן בלי הטלפון?',NAME],
+['מחר יום חופש. מה עושים?',['ים','ספה וסדרה','טיול','מסעדה']],['זכינו בלוטו. מה קונים ראשון?',['בית','טיסה','רכב','ארוחה מטורפת']],['אחת בלילה ורעבים. מה אוכלים?',['פיצה','טוסט','שוקולד','מה שנשאר בסיר']],['כוח על אחד לשנינו?',['לעוף','לקרוא מחשבות','לעצור זמן','להיות בלתי נראים']],['לאן טסים מחר בבוקר?',['איטליה','תאילנד','יוון','ניו יורק']],['חיית מחמד חדשה?',['כלב','חתול','תוכי','בלי, תודה']],['איזה סרט הערב?',['קומדיה','אימה','אקשן','רומנטי']],['מה הכי מעצבן בבית?',['כלים בכיור','גרביים על הרצפה','אור דלוק','מזגן']]];
+const mind={name:'קוראים מחשבות',how:'אותה שאלה לשניכם, בלי לדבר. בחרתם אותו דבר? הגשר מתארך. צריך 5 התאמות מתוך 8 שאלות כדי להיפגש באמצע.',
+ init(){this.q=QS.slice().sort(()=>Math.random()-.5).slice(0,8);this.n=0;this.hit=0;this.show=0;this.ask()},
+ ask(){this.pick=[null,null];this.left=12;this.show=0},
+ choose(i,k){if(phase!='play'||this.show||this.pick[i]!=null)return;this.pick[i]=k;beep(600+i*150,.08);if(this.pick.every(v=>v!=null))this.reveal();phones()},
+ reveal(){this.show=2.4;this.ok=this.pick[0]!=null&&this.pick[0]===this.pick[1];if(this.ok){this.hit++;tune([523,659,784])}else beep(220,.4,'sawtooth',.05,110)},
+ upd(d){if(this.show){this.show-=d;if(this.show<=0){this.show=0;this.n++;if(this.hit>=5)return end('נפגשתם באמצע!',`${this.hit} התאמות ב־${this.n} שאלות`,1);if(this.n>=8)return end('כמעט נפגשתם',`${this.hit} התאמות מתוך 8. צריך 5`,0);this.ask();phones()}return}
+  this.left-=d;if(this.left<=0){this.reveal();phones()}},
+ draw(){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#ff7a59');g.addColorStop(1,'#ffd48a');c.fillStyle=g;c.fillRect(0,0,W,H);ell(640,430,130,130,'#fff1c4');
+  c.fillStyle='#e8896a';c.beginPath();c.moveTo(0,520);for(let i=0;i<=8;i++)c.quadraticCurveTo(i*160+80,i%2?380:440,i*160+160,520);c.lineTo(W,H);c.lineTo(0,H);c.fill();
+  c.fillStyle='#4aa3b8';c.fillRect(0,660,W,60);
+  for(const s of[0,1]){c.save();if(s){c.translate(W,0);c.scale(-1,1)}c.fillStyle='#5a2a3c';c.beginPath();c.moveTo(0,540);c.lineTo(270,540);c.quadraticCurveTo(250,620,200,720);c.lineTo(0,720);c.fill();c.fillStyle='#7d3f4d';c.beginPath();c.moveTo(0,540);c.lineTo(270,540);c.lineTo(180,600);c.lineTo(120,720);c.lineTo(0,720);c.fill();box(0,526,276,22,10,'#6fae4a');c.restore()}
+  const S=74,k=this.hit;for(let i=0;i<k;i++)for(const s of[0,1]){const x=s?1010-(i+1)*S:270+i*S,y=536+Math.sin((i+1)/5*1.5)*16;box(x+2,y,S-4,16,4,'#8f4c28');box(x+2,y,S-4,6,3,'#c67b45');c.strokeStyle='#5a2a3c';c.lineWidth=5;c.beginPath();c.moveTo(x+6,y);c.lineTo(x+6,y-52);c.stroke()}
+  const off=k?k*S-(k>=5?16:40):-110,by=Math.abs(Math.sin(t*(this.show&&this.ok?9:3)))*(this.show&&this.ok?26:5),py=480+(k?Math.sin(k/5*1.5)*16:0);
+  const px=[1010-off,270+off];if(k>=5){px[0]=690;px[1]=590}
+  guy(px[0],py-by,50,0,{lx:-1,sad:this.show&&!this.ok});guy(px[1],py-by,50,1,{lx:1,sad:this.show&&!this.ok});
+  if(k>=5)heart(640,350+Math.sin(t*4)*8,46,'#e01e4f');
+  if(phase=='play'){const q=this.q[this.n];box(110,28,1060,130,26,'#1d1a16');txt(q[0],640,82,70);box(150,136,980,8,4,'#ffffff30');if(!this.show){const l=980*clamp(this.left/12,0,1);box(1130-l,136,l,8,4,'#ffe27a')}
+   for(const i of[0,1]){const a=this.show?(this.pick[i]==null?'לא ענה/תה':q[1][this.pick[i]]):this.pick[i]==null?'חושב/ת…':'בחר/ה!';const x=i?300:980;box(x-170,190,340,84,22,COL[i]);txt(a,x,233,48)}
+   if(this.show)txt(this.ok?'אותו ראש!':'לא הפעם',640,235,58,this.ok?'#fff':'#5a2a3c')}},
+ phones(){for(const i of[0,1]){const q=this.q[this.n],w=this.show||this.pick[i]!=null;$('s'+i).innerHTML=`<h2>${NAME[i]}</h2>`+(w?`<p style="font-size:17px">${this.show?'מסתכלים על הטלוויזיה':'נשלח בסוד. מחכים…'}</p><p></p>`:`<div class="opts">${q[1].map((o,k)=>`<button data-o="${k}" data-p="${i}">${o}</button>`).join('')}</div>`)}}};
+
+const G={heist,bed,mind};
+/* flow */
+let endT=['',''],conf=[];
+function end(a,b,win){phase='end';endT=[a,b];win?tune([523,659,784,1047]):tune([392,330,262]);conf=win?Array.from({length:90},()=>({x:rnd(W),y:-rnd(500),v:180+rnd(220),r:rnd(6),k:['#ff4f7b','#2f7df6','#ffe27a','#37d67a'][rnd(4)]})):[];phones()}
+function phones(){Net.push();if(phase=='play')return G[game].phones();for(const i of[0,1])$('s'+i).innerHTML=`<h2>${NAME[i]}</h2><button class="big" data-go="1">${phase=='end'?'עוד סיבוב':'מתחילים'}</button><p>${phase=='end'?endT[0]:'כל אחד מכם יכול ללחוץ'}</p>`}
+function tabsOn(){[...$('tabs').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==game));$('how').textContent=G[game].how;$('bot').hidden=game!='bed';$('bot').setAttribute('aria-pressed',bot)}
+function pick(k){game=k;phase='ready';G[k].init();tabsOn();phones()}
+$('tabs').innerHTML=Object.keys(G).map(k=>`<button data-t="${k}">${G[k].name}</button>`).join('');
+$('snd').onclick=()=>{snd=!snd;$('snd').textContent=snd?'צליל פועל':'צליל כבוי'};
+const held=new Map();
+/* every action goes through act(); on a phone it is sent to the TV */
+function act(p,a,v){
+ if(a=='tab'){if(G[v])pick(v);return}
+ if(a=='bot'){bot=!bot;$('bot').setAttribute('aria-pressed',bot);if(game=='bed')pick('bed');return}
+ if(a=='go'){if(phase!='play'){G[game].init();phase='play';beep(660,.1);phones()}return}
+ if(phase!='play')return;
+ if(a=='o'&&game=='mind'&&v>=0&&v<mind.q[mind.n][1].length)mind.choose(p,v);
+ if(a=='las'&&p==0&&game=='heist'&&!heist.cool){heist.off=3;heist.cool=7;laserBtn();beep(900,.3,'sine',.08,300);Net.push()}
+ if(a=='dir'&&p==1&&game=='heist'){heist.dir=DIR[v]||null;heist.rt=Net.role=='tv'?performance.now():0}
+ if(a=='h'&&game=='bed'&&!(bot&&p==0)){const q=bed.pl[p];if(v){if(!q.hold)bed.press(p);q.rt=Net.role=='tv'?performance.now():0}else bed.rel(p)}}
+const go=(p,a,v)=>PH()?Net.act(a,v):act(p,a,v);
+$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)go(0,'tab',b.dataset.t)};
+$('bot').onclick=()=>go(0,'bot');
+addEventListener('click',e=>{const b=e.target.closest('.sc button');if(!b)return;const d=b.dataset;
+ if(d.go)go(0,'go');else if(d.o){go(+d.p,'o',+d.o);if(PH())lastView='',b.closest('.opts').innerHTML='<p style="font-size:18px">נשלח בסוד</p>'}else if(b.id=='las')go(0,'las')});
+const push1=b=>b.dataset.d?go(1,'dir',b.dataset.d):go(+b.dataset.h,'h',1);
+addEventListener('pointerdown',e=>{const b=e.target.closest?.('[data-d],[data-h]');if(!b)return;e.preventDefault();b.classList.add('on');held.set(e.pointerId,b);push1(b)});
+const up=e=>{const b=held.get(e.pointerId);if(!b)return;held.delete(e.pointerId);b.classList.remove('on');if(b.dataset.h)go(+b.dataset.h,'h',0);else if(![...held.values()].some(x=>x.dataset.d))go(1,'dir','')};
+addEventListener('pointerup',up);addEventListener('pointercancel',up);
+setInterval(()=>{if(PH())held.forEach(push1)},250);
+/* what the TV tells the phones */
+const view=()=>({nm:NAME,g:game,ph:phase,e:endT[0],b:bot?1:0,q:game=='mind'?QS.indexOf(mind.q[mind.n]):-1,pk:mind.pick.map(v=>v==null?0:1),sh:mind.show?1:0,c:+(heist.cool>0),of:+(heist.off>0),gm:heist.gems.map(g=>g.got)});
+let lastView='';
+function fromTv(d){const k=JSON.stringify(d);if(k==lastView||!G[d.g]||!['ready','play','end'].includes(d.ph))return;lastView=k;
+ [0,1].forEach(i=>{if(d.nm?.[i])NAME[i]=esc(d.nm[i]).slice(0,10)});game=d.g;phase=d.ph;endT=[esc(d.e).slice(0,60),''];bot=!!d.b;const q=QS[d.q|0];if(q){mind.q=[q];mind.n=0}mind.pick=[0,1].map(i=>d.pk[i]?0:null);mind.show=d.sh?1:0;heist.cool=d.c?1:0;heist.off=d.of?1:0;heist.gems.forEach((g,i)=>g.got=d.gm[i]?1:0);tabsOn();phones();laserBtn()}
+addEventListener('contextmenu',e=>{if(e.target.closest('.sc'))e.preventDefault()});
+const KEY={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r'};
+addEventListener('keydown',e=>{if(PH()||phase!='play'||e.repeat&&game!='heist')return;if(game=='heist'&&KEY[e.key]){e.preventDefault();heist.dir=DIR[KEY[e.key]]}if(game=='bed'){if(e.code=='KeyA'&&!bot)bed.press(0);if(e.code=='KeyL')bed.press(1)}});
+addEventListener('keyup',e=>{if(KEY[e.key]&&heist.dir==DIR[KEY[e.key]])heist.dir=null;if(game=='bed'){if(e.code=='KeyA'&&!bot)bed.rel(0);if(e.code=='KeyL')bed.rel(1)}});
+let last=0;
+function frame(n){const d=Math.min(.04,(n-last)/1000||0);last=n;t+=d;const g=G[game];if(PH()){if(game=='heist'&&phase=='play')heist.map();return requestAnimationFrame(frame)}if(phase=='play')g.upd(d);c.setTransform(1,0,0,1,0,0);g.draw();if(game=='heist'&&phase=='play')heist.map();
+ if(phase=='ready')banner(g.name,{heist:'אחד רואה הכול, השני רץ בחושך',bed:'כפתור אחד, מיטה אחת, מנצח אחד',mind:'כמה אתם באמת אותו ראש?'}[game]);
+ if(phase=='end'){for(const p of conf){p.y+=p.v*d;p.r+=d*5;if(p.y>H)p.y=-20;c.save();c.translate(p.x,p.y);c.rotate(p.r);c.fillStyle=p.k;c.fillRect(-8,-5,16,10);c.restore()}banner(endT[0],endT[1])}
+ requestAnimationFrame(frame)}
+self.__g={G,get phase(){return phase},get game(){return game}};
+mind.init();mind.pick=[null,null];
+pick('heist');requestAnimationFrame(frame);
+Net.start({names:()=>NAME,name(p,n){if(NAME[p]===n)return false;NAME[p]=n;if(phase!='play')phones();return true},busy:()=>phase=='play',role(){lastView='';if(!PH()&&phase!='play')pick(game);else phones()},act,state:fromTv,pos(v){if(game!='heist'||v.length<6||v.some(x=>!Number.isFinite(x)))return;heist.p={x:v[0],y:v[1],fx:v[0],fy:v[1],k:1,lx:1,ly:0};heist.g.forEach((g,i)=>{g.x=v[2+i*2];g.y=v[3+i*2]})}},view);
+}
+</script>
+</body>
+</html>

@@ -4,4 +4,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "myphone-apps"
-include(":web", ":store", ":gametv")
+include(":web", ":store", ":gametv", ":couchtv")

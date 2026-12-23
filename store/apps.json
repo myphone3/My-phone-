@@ -6,6 +6,8 @@
   {"k":"warranty","n":"קבלות ואחריות","s":"מצלמים קבלה, ומקבלים תזכורת","g":"בית","url":"https://kabalot-kappa.vercel.app/","rev":1,"apk":{"pkg":"com.myphone.kabalot","tag":"kabalot-apk-latest","file":"kabalot.apk"}},
   {"k":"game","n":"סולמות וחבלים","s":"משחק לטלוויזיה עם התמונות שלכם","g":"בית","url":"https://sulamot-beta.vercel.app/","rev":1,"apk":{"pkg":"com.myphone.sulamot","file":"sulamot.apk","v":1,"color":"#0D6A88"},
    "tv":{"pkg":"com.myphone.sulamot.tv","file":"sulamot-tv.apk","v":1}},
+  {"k":"couch","n":"שניים על הספה","s":"שלושה משחקים לזוג, הטלפונים הם השלטים","g":"בית","url":"https://hasapa.vercel.app/","rev":1,"apk":{"pkg":"com.myphone.sapa","file":"sapa.apk","v":1,"color":"#F5B82E"},
+   "tv":{"pkg":"com.myphone.sapa.tv","file":"sapa-tv.apk","v":1}},
   {"k":"remote","n":"שלט מהפון","s":"שלט לטלוויזיה, חיפוש ושיקוף מסך","g":"בית","url":"https://myphone3.github.io/My-phone-/","rev":1,"apk":{"pkg":"com.myphone.tvremote.mirror","tag":"tv-remote-latest","file":"mirror.apk"},
    "tv":{"pkg":"com.myphone.tvremote","tag":"tv-remote-latest","file":"tv-remote.apk"}},
   {"k":"att","n":"שעון נוכחות","s":"שעות עבודה וחישוב שכר","g":"עבודה","url":"https://shaon-nochechut.vercel.app/","rev":1,"apk":{"pkg":"com.myphone.shaon","tag":"shaon-apk-latest","file":"shaon-nochechut.apk"}},
