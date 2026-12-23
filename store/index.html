@@ -26,7 +26,7 @@ ol{margin:12px 0;padding:0;list-style:none;counter-reset:n}li{counter-increment:
 #ts{position:fixed;left:16px;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));max-width:560px;margin:auto;background:#231a35;color:#fff;border-radius:14px;padding:13px 16px;text-align:center;z-index:9}#ts[hidden]{display:none}
 /* טלוויזיה */
 .tv{background:#1c1430;color:#fff;overflow:hidden}.tv main{max-width:none;padding:5vh 5vw}.tv h1{font-size:6vh;margin:0 0 1vh}.tv p{font-size:2.8vh;color:#cbbdf0}.tv nav{display:none}
-.tv .gr{display:grid;grid-template-columns:repeat(4,1fr);gap:3vh;margin-top:3vh}.tv .c{background:#2c2148;border-radius:3vh;padding:3vh;text-align:right;display:block;width:100%;outline:.6vh solid transparent;transition:transform .15s}.tv .c:focus{outline-color:#fff;transform:scale(1.04)}
+.tv .gr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2.4vh;margin-top:3vh}.tv .c{background:#2c2148;border-radius:3vh;padding:3vh;text-align:right;display:block;width:100%;outline:.6vh solid transparent;transition:transform .15s}.tv .c:focus{outline-color:#fff;transform:scale(1.04)}
 .tv .c img{width:14vh;height:14vh;border-radius:3.2vh;display:block;margin-bottom:2vh}.tv .c b{font-size:3.8vh;display:block}.tv .c small{font-size:2.6vh;color:#cbbdf0;display:block;min-height:7.4vh}.tv .c span{display:block;background:#5b3cc4;border-radius:9vh;text-align:center;font-weight:600;font-size:3vh;padding:1.2vh;margin-top:1.6vh}.tv .c span.n{background:#ffffff22}.tv #ts{bottom:5vh;font-size:3vh}
 .tv .foot{display:flex;gap:2vh;margin-top:3.4vh}.tv .foot button{background:#2c2148;border-radius:9vh;font-size:2.8vh;padding:1.6vh 4vh;outline:.6vh solid transparent}.tv .foot button:focus{outline-color:#fff}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -37,7 +37,7 @@ ol{margin:12px 0;padding:0;list-style:none;counter-reset:n}li{counter-increment:
 (function(){
 var $=function(i){return document.getElementById(i)},N=window.HanutApp||null,TV=location.pathname==='/tv';
 var UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),AND=/Android/.test(UA),ALONE=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
-var GH='https://github.com/myphone3/My-phone-/releases/download/',STORE={k:'store',n:'האפליקציות שלנו',apk:{pkg:'com.myphone.hanut',file:'store.apk',v:2}};
+var GH='https://github.com/myphone3/My-phone-/releases/download/',STORE={k:'store',n:'האפליקציות שלנו',apk:{pkg:'com.myphone.hanut',file:'store.apk',v:3}};
 var apps=[],up=null,inst={},busy={},tab='all',tt;
 function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
 function say(t){$('ts').textContent=t;$('ts').hidden=false;clearTimeout(tt);tt=setTimeout(function(){$('ts').hidden=true},4500)}

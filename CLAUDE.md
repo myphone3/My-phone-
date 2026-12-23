@@ -27,6 +27,7 @@
 | מתכונים (+ טלוויזיה) | `recipes/`, `android-tv/` | matkonim-myphone3.vercel.app | myphone |
 | סולמות וחבלים | `game/` | sulamot-beta.vercel.app | myphone |
 | שניים על הספה (3 משחקים לזוג) | `couch/`, `android-apps/couchtv` | hasapa.vercel.app (טלוויזיה: `/tv`) | Realtime של myphone, בלי טבלאות |
+| האי שלנו (משחק אסטרטגיה לזוג) | `island/`, `android-apps/islandtv` | haishelanu.vercel.app (טלוויזיה: `/tv`) | Realtime של myphone, בלי טבלאות |
 | קופת המעבדה | `lab-ledger/` | lab-ledger-myphone3.vercel.app | myphone |
 | קבלות ואחריות | `warranty/` | kabalot-kappa.vercel.app | myphone |
 | אתר החנות | שורש (main) | my-phone-iota.vercel.app | — |

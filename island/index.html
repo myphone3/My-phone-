@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>האי שלנו</title>
+<meta name="description" content="משחק אסטרטגיה לזוג: האי בטלוויזיה, והקלפים הסודיים בטלפונים">
+<meta name="theme-color" content="#0c4a66"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="האי שלנו">
+<meta property="og:title" content="האי שלנו"><meta property="og:description" content="משחק אסטרטגיה לזוג: האי בטלוויזיה, והקלפים הסודיים בטלפונים">
+<link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Rubik:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light;--sea:#0c4a66;--ink:#1d1712;--deep:#081c28}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--deep)}
+body{margin:0;background:var(--sea);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #ffd84a;outline-offset:2px}
+.in{max-width:1080px;margin:auto;padding-inline:12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="/net.css">
+<style>.bar{color:#fff}.hand:first-of-type>div{overflow:visible}
+.hand:first-of-type>div:nth-child(1){background:url(/img/c_wood.jpg) center/cover}.hand:first-of-type>div:nth-child(2){background:url(/img/c_brick.jpg) center/cover}.hand:first-of-type>div:nth-child(3){background:url(/img/c_sheep.jpg) center/cover}.hand:first-of-type>div:nth-child(4){background:url(/img/c_wheat.jpg) center/cover}.hand:first-of-type>div:nth-child(5){background:url(/img/c_ore.jpg) center/cover}
+.act{box-shadow:0 1px 3px #0003,inset 0 0 0 1px #0000001a}.act img{width:24px;height:24px;margin-inline-start:-2px}.act.go,.roll,.pad .ok{box-shadow:0 3px 8px #0005,inset 0 1px 0 #fff5}.hand button img{width:34px;height:34px}.many img{width:40px;height:40px}.rt img{width:24px;height:24px}h1{letter-spacing:-.01em}</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-block:10px}
+h1{margin:0;font:700 clamp(40px,7vw,60px)/.85 Frank Ruhl Libre,Rubik,sans-serif;color:#fff}
+header div{display:flex;gap:6px}
+header button{border:2px solid #fff;background:none;color:#fff;border-radius:99px;min-height:44px;padding:0 12px;font-weight:600;font-size:14px}
+header button[aria-pressed=true]{background:#fff;color:var(--deep)}
+.tv{background:#14110e;border-radius:14px;padding:6px 6px 12px}
+.tv{display:grid}.tv canvas{grid-area:1/1;display:block;width:100%;aspect-ratio:16/9;border-radius:8px}
+</style>
+<div class="in">
+  <header><h1>האי שלנו</h1><div><button id="bot" aria-pressed="false">נגד המחשב</button><button id="new">משחק חדש</button></div></header>
+  <div id="join"><img src="/icon-512.png" alt="">
+    <p>פותחים את המשחק בטלוויזיה, סורקים את הקוד או כותבים אותו כאן, וכל אחד בוחר צבע.</p>
+    <label for="code">הקוד מהטלוויזיה<input id="code" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="123456"></label>
+    <label for="nm">איך קוראים לך?<input id="nm" maxlength="10" autocomplete="off"></label>
+    <p id="err" role="alert"></p>
+    <div id="seats"><button id="b0">אני הוורוד</button><button id="b1">אני הכחול</button></div>
+    <button id="one">לשחק על מסך אחד, בלי טלוויזיה</button></div>
+  <div class="bar"><span id="net" role="status"></span><button id="full">מסך מלא</button><button id="leave">יציאה</button></div>
+  <div class="tv"><canvas id="tv" width="1920" height="1080" role="img" aria-label="לוח המשחק בטלוויזיה"></canvas>
+    <div id="pair" hidden><div><h2>האי שלנו</h2><p>סורקים את הקוד בטלפון. שני טלפונים, שני צבעים.<br>או באפליקציה, כותבים את המספר:</p><div id="num"></div><div class="who"><b id="w0"></b><b id="w1"></b></div></div><div id="qr"></div></div></div>
+</div>
+<style>
+.low{background:var(--deep);color:#fff;margin-top:16px;padding:14px 0 40px;border-radius:36px 36px 0 0}
+.phones{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;max-width:760px;margin:auto}
+.ph{background:#0a0f11;border-radius:26px;padding:6px;display:flex}
+.sc{flex:1;border-radius:20px;background:linear-gradient(#faf6ec,#efe7d6);color:var(--ink);min-height:360px;padding:0 7px 10px;display:flex;flex-direction:column;gap:7px;overflow:hidden}
+.sc.off{background:#d9d3c5}
+.sc h2{margin:0 -7px;padding:8px 10px 6px;background:var(--c);color:#fff;font:700 25px/1 Frank Ruhl Libre,Rubik,sans-serif;display:flex;justify-content:space-between}
+.hand{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.hand>*{border:2px solid #0002;border-radius:9px;background:#fff;padding:2px 0 1px;text-align:center;font-weight:800;font-size:16px;line-height:1.2;min-height:44px}
+.hand img{display:block;width:26px;height:26px;margin:auto}
+.hand>:nth-child(1){--k:#2f7a3a}.hand>:nth-child(2){--k:#c2582f}.hand>:nth-child(3){--k:#8cc152}.hand>:nth-child(4){--k:#e0ac34}.hand>:nth-child(5){--k:#7b8791}
+.hand:first-of-type{gap:4px;margin-top:2px}.hand:first-of-type>div{aspect-ratio:.714;border:0;border-radius:8px;background:var(--k);box-shadow:0 3px 7px #0007,0 0 0 1px #0003;position:relative;padding:0}
+.hand:first-of-type>div.z{opacity:.45;filter:saturate(.35)}.hand:first-of-type img{display:none}.hand:first-of-type b{position:absolute;top:-4px;inset-inline-end:0;min-width:22px;height:22px;border-radius:11px;background:#2b1c10;color:#fff;font-size:14px;display:grid;place-items:center;border:2px solid #fff6df}
+.phone .hand:first-of-type b{min-width:32px;height:32px;border-radius:16px;font-size:19px}
+.hand .z{opacity:.4}.hand button.on{border-color:var(--c);background:var(--c);color:#fff;opacity:1}
+.sc p{margin:0;font-size:14px;line-height:1.35;text-align:center}
+.act{border:0;border-radius:12px;min-height:44px;padding:4px 9px;background:#fff;box-shadow:inset 0 0 0 2px #0002;font-weight:600;font-size:15px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:4px}
+.act span{display:flex;flex:none}.act img{width:16px;height:16px;margin-inline-start:-3px}
+.act:disabled{opacity:.42;cursor:default}
+.act.go{background:var(--c);color:#fff;justify-content:center;font-weight:800}
+.roll{margin:auto;border:0;border-radius:50%;width:min(100%,150px);aspect-ratio:1;background:var(--c);color:#fff;font-weight:800;font-size:20px}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:min(100%,186px);direction:ltr;margin:auto}
+.pad button{border:0;border-radius:14px;aspect-ratio:1;min-height:44px;background:#fff;box-shadow:inset 0 0 0 2px #0002;display:grid;place-items:center;padding:0;font-weight:800;font-size:15px}
+.pad .ok{background:var(--c);color:#fff}.pad svg{width:46%}
+.act.mid{justify-content:center}.two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.devs{display:flex;flex-wrap:wrap;gap:5px}.dv{border:0;border-radius:10px;min-height:44px;padding:4px 9px;background:#17262b;color:#fff;font-weight:600;font-size:13px;flex:1 1 auto;display:grid;place-items:center}button.dv:disabled,span.dv{background:#8a8577}
+.many{display:flex;flex-wrap:wrap;gap:2px;justify-content:center}.many img{width:30px;height:30px}.rt{display:inline-flex;align-items:center;font-size:13px;direction:ltr;margin:0 2px}.rt img{width:16px;height:16px}
+.rules{max-width:760px;margin:20px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 24px}
+.rules p{margin:0;font-size:15px}
+</style>
+<div class="low"><div class="in">
+  <div class="phones">
+    <div class="ph"><div class="sc" id="s0" style="--c:#c92452"></div></div>
+    <div class="ph"><div class="sc" id="s1" style="--c:#1c5fd0"></div></div>
+  </div>
+  <div class="rules">
+    <p><b>המטרה:</b> ראשון ל־10 נקודות. יישוב 1, עיר 2, הדרך הארוכה ביותר (מ־5 כבישים) 2, הצבא הגדול (מ־3 אבירים) 2.</p>
+    <p><b>כל תור:</b> מטילים קוביות. כל שטח עם המספר שיצא נותן קלף לכל יישוב שנוגע בו, ושניים לעיר.</p>
+    <p><b>השודד</b> תמיד מתחיל במדבר, באמצע האי.</p>
+    <p><b>יצא 7?</b> מי שמחזיק יותר מ־7 קלפים זורק חצי לבחירתו, ואז מזיזים את השודד: הוא חוסם שטח וגונב קלף.</p>
+    <p><b>מסחר:</b> 4 תמורת 1 עם הבנק, 3 או 2 תמורת 1 דרך נמל שבניתם לידו, וכל עסקה שתסכימו עליה ביניכם.</p>
+    <p><b>קלפי פיתוח:</b> אביר, נקודת ניצחון, שני כבישים, שפע ומונופול. קלף אחד בתור, ולא בתור שבו נקנה.</p>
+  </div>
+</div></div>
+<script src="/vendor/supabase.js"></script>
+<script src="/vendor/qrcode.js"></script>
+<script src="/net.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),cv=$('tv'),c=cv.getContext('2d'),W=1280,H=720,K=1.5,T=Math.PI*2; // K: the screen is drawn at 1920x1080
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.min(r,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
+const esc=s=>String(s).replace(/[&<>"'`]/g,'').slice(0,10);
+const NAME=['ורוד','כחול'],COL=['#ff4f7b','#2f7df6'],DK=['#b81f49','#1b55b5'],WIN=10;
+const RES=['wood','brick','sheep','wheat','ore'],RN=['עץ','לבנים','כבשים','חיטה','אבן'],R5=[0,1,2,3,4];
+const COST={path:[1,1,0,0,0],house:[1,1,1,1,0],villa:[0,0,0,2,3],card:[0,0,1,1,1]},MAX={path:15,house:5,villa:4};
+const LAB={path:'כביש',house:'יישוב',villa:'עיר',card:'קלף פיתוח'};
+const DEV=['אביר','נקודת ניצחון','שני כבישים','שפע','מונופול'];
+const PHASES=['place','roll','wait','main','trade','offer','drop','pick','end'],MODES=['house','path','villa','cat'];
+const rnd=n=>Math.floor(Math.random()*n),sum=a=>a.reduce((x,y)=>x+y,0),Z=()=>[0,0,0,0,0];
+const shuf=a=>{for(let i=a.length;i>1;){const j=rnd(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+let ac;const beep=(f,d=.12,ty='triangle',v=.08,to=f)=>{if(Net.isPhone())return;try{ac=ac||new (self.AudioContext||self.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type=ty;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(to,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g).connect(ac.destination);o.start();o.stop(n+d)}catch(e){}};
+const tune=a=>a.forEach((f,i)=>setTimeout(()=>beep(f,.2),i*110));
+
+/* ---- drawing ---- */
+function ell(q,x,y,a,b,col,r=0){q.fillStyle=col;q.beginPath();q.ellipse(x,y,a,b,r,0,T);q.fill()}
+function box(q,x,y,w,h,r,col){q.fillStyle=col;q.beginPath();q.roundRect(x,y,w,h,r);q.fill()}
+function poly(q,p,col){q.fillStyle=col;q.beginPath();p.forEach(([x,y],i)=>i?q.lineTo(x,y):q.moveTo(x,y));q.closePath();q.fill()}
+function txt(q,s,x,y,z,col='#fff',f='Frank Ruhl Libre'){q.font=`700 ${z}px '${f}',Rubik,serif`;q.direction='rtl';q.textAlign='center';q.textBaseline='middle';q.fillStyle=col;q.fillText(s,x,y)}
+/* ---- pictures: every object was modelled and rendered in 3D (Blender), all under the same sun ---- */
+const PIC={},KINDS=['wood','brick','sheep','wheat','ore','sand'];
+const files=['sea.jpg',...KINDS.flatMap(k=>k=='sand'?['t_sand_1.webp']:[`t_${k}_1.webp`,`t_${k}_2.webp`]),...[0,1].flatMap(p=>['house','city','road0','road1','road2'].map(n=>`p_${n}_${p}.webp`)),'p_robber.webp','p_disc.webp',...[1,2,3,4,5,6].map(n=>`p_die${n}.webp`),...[0,1,2,3,4].map(k=>`i_${k}.webp`)];
+const loadPics=done=>Promise.all(files.map(f=>new Promise(r=>{const m=new Image();m.onload=()=>{PIC[f.split('.')[0]]=m;r()};m.onerror=()=>r();m.src='/img/'+f}))).then(done);
+const spr=(q,n,x,y,w,h=w,up=0,f=1)=>{const m=PIC[n];if(m){const u=66*f;q.drawImage(m,x-w*u/2,y-h*u/2-up*u,w*u,h*u)}};
+const icon=(q,k,x,y,s)=>{const m=PIC['i_'+k];if(m)q.drawImage(m,x-s,y-s,s*2,s*2)};
+const IMG=[0,1,2,3,4].map(k=>`/img/i_${k}.webp`),im=k=>`<img src="${IMG[k]}" alt="${RN[k]}">`;
+const house=(q,x,y,p,big)=>spr(q,(big?'p_city_':'p_house_')+p,x,y,1.2,1.2,.12,big?1.36:1.42);
+const stick=(q,a,b,p)=>{const dx=b.x-a.x,dy=b.y-a.y,k=Math.abs(dx)<4?0:dx*dy<0?1:2;spr(q,`p_road${k}_${p}`,(a.x+b.x)/2,(a.y+b.y)/2,1.2,1.2,.12,1.16)};
+const thief=(x,y)=>spr(c,'p_robber',x,y+12,1.3,1.4,.2,1.42);
+const die=(x,y,v)=>{const j=rolling?Math.sin(t*34+x)*9:0;c.save();c.translate(x,y+j);if(rolling)c.rotate(Math.sin(t*23+x)*.5);spr(c,'p_die'+v,0,4,1.6,1.2,0,1.5);c.restore()};
+const glass=(q,x,y,w,h,r,line)=>{box(q,x,y,w,h,r,'#071b27d1');q.strokeStyle=line||'#ffffff2b';q.lineWidth=line?3.5:1.2;q.beginPath();q.roundRect(x,y,w,h,r);q.stroke()};
+const lab=(q,s,x,y,z,col,al)=>{q.font=`500 ${z}px Rubik,system-ui,sans-serif`;q.direction='rtl';q.textAlign=al;q.textBaseline='middle';q.fillStyle=col;q.fillText(s,x,y)};
+
+/* ---- board geometry ---- */
+const S=66,CX=640,CY=334,hexes=[],V=[],E=[],ek={};
+for(let r=-2;r<=2;r++)for(let q=-2;q<=2;q++)if(Math.abs(q+r)<=2){const h={x:CX+S*Math.sqrt(3)*(q+r/2),y:CY+S*1.5*r,q,r,v:[]};
+ for(let i=0;i<6;i++){const a=Math.PI/3*i-Math.PI/2,x=h.x+S*Math.cos(a),y=h.y+S*Math.sin(a);let id=V.findIndex(v=>Math.hypot(v.x-x,v.y-y)<4);if(id<0){id=V.length;V.push({x,y,h:[],e:[],n:[]})}h.v.push(id);V[id].h.push(hexes.length)}
+ for(let i=0;i<6;i++){const a=h.v[i],b=h.v[(i+1)%6],k=Math.min(a,b)+'-'+Math.max(a,b);if(ek[k]==null){ek[k]=E.length;E.push({a,b,c:0,x:(V[a].x+V[b].x)/2,y:(V[a].y+V[b].y)/2});V[a].e.push(ek[k]);V[b].e.push(ek[k]);V[a].n.push(b);V[b].n.push(a)}E[ek[k]].c++}
+ hexes.push(h)}
+const coast=E.map((e,i)=>i).filter(i=>E[i].c==1).sort((a,b)=>Math.atan2(E[a].y-CY,E[a].x-CX)-Math.atan2(E[b].y-CY,E[b].x-CX));
+const HARB=[0,3,6,10,13,16,20,23,26].map(i=>coast[i]);
+const adj=(a,b)=>Math.max(Math.abs(a.q-b.q),Math.abs(a.r-b.r),Math.abs(a.q+a.r-b.q-b.r))==1;
+const pips=n=>n?6-Math.abs(7-n):0;
+const base=document.createElement('canvas');base.width=W*K;base.height=H*K;
+
+const MIDDLE=hexes.findIndex(h=>!h.q&&!h.r); // the desert, where the robber always starts
+/* ---- state: G is plain JSON, so it is saved and sent as is ---- */
+let G,t=0,bot=false,fly=[],conf=[],seq=0,rolling=0,glow=Array(19).fill(0);
+const total=p=>sum(G.res[p]),bank=k=>19-G.res[0][k]-G.res[1][k];
+const can=(p,k)=>COST[k].every((n,r)=>G.res[p][r]>=n);
+const pay=(p,k)=>COST[k].forEach((n,r)=>G.res[p][r]-=n);
+const count=(p,k)=>k=='path'?G.eo.filter(o=>o===p).length:G.vo.filter((o,i)=>o===p&&!!G.vb[i]==(k=='villa')).length;
+const open=p=>G.vo.reduce((s,o,i)=>s+(o===p?1+G.vb[i]:0),0)+(G.lr===p?2:0)+(G.la===p?2:0);
+const points=p=>open(p)+G.dev[p][1];
+const rate=(p,k)=>HARB.reduce((m,e,i)=>G.vo[E[e].a]===p||G.vo[E[e].b]===p?Math.min(m,G.hb[i]==5?3:G.hb[i]==k?2:4):m,4);
+const say=s=>G.msg=s;
+function fresh(){seq++;const ks=shuf([0,0,0,0,1,1,1,2,2,2,2,3,3,3,3,4,4,4]);ks.splice(MIDDLE,0,5);let ns,ok=0;
+ for(let z=0;z<800&&!ok;z++){const n=shuf([2,3,3,4,4,5,5,6,6,8,8,9,9,10,10,11,11,12]);ns=ks.map(k=>k==5?0:n.pop());ok=!hexes.some((a,i)=>pips(ns[i])==5&&hexes.some((b,j)=>pips(ns[j])==5&&adj(a,b)))}
+ G={ks,ns,hb:shuf([0,1,2,3,4,5,5,5,5]),vo:Array(54).fill(-1),vb:Array(54).fill(0),eo:Array(72).fill(-1),res:[Z(),Z()],dev:[Z(),Z()],nw:Z(),kn:[0,0],played:0,
+  deck:shuf([...Array(14).fill(0),...Array(5).fill(1),2,2,3,3,4,4]),cur:0,setup:0,phase:'place',mode:'house',last:-1,cat:MIDDLE,dice:[3,4],lr:-1,la:-1,free:0,back:'main',
+  offer:null,tr:{g:Z(),w:Z()},drop:[0,0],ds:[Z(),Z()],pick:null,win:-1,msg:'',sel:0};
+ fly=[];conf=[];rolling=0;paintBase();say(`${NAME[0]}, איפה היישוב הראשון שלך?`);begin('house')}
+
+/* ---- static board ---- */
+function paintBase(){const q=base.getContext('2d');q.setTransform(K,0,0,K,0,0);q.fillStyle='#0c4a66';q.fillRect(0,0,W,H);if(!PIC.sea)return;q.drawImage(PIC.sea,0,0,W,H);
+ HARB.forEach((ei,i)=>{const e=E[ei],a=Math.atan2(e.y-CY,e.x-CX),r=-Math.sin(a)>.9?46.2:52.8,x=e.x+Math.cos(a)*r,y=e.y+Math.sin(a)*r-17,k=G.hb[i];if(k==5)txt(q,'3:1',x,y,21,'#2a1c12');else{icon(q,k,x-12,y,10);txt(q,'2:1',x+12,y,17,'#2a1c12')}});
+ hexes.forEach((h,i)=>{const k=G.ks[i];q.save();q.shadowColor='#2a1a0acc';q.shadowBlur=9*K;q.shadowOffsetX=5*K;q.shadowOffsetY=5*K;q.fillStyle='#5a3d28';q.beginPath();for(let j=0;j<6;j++){const a=Math.PI/3*j-Math.PI/2;q.lineTo(h.x+S*.93*Math.cos(a),h.y+S*.93*Math.sin(a))}q.fill();q.restore();
+  spr(q,`t_${KINDS[k]}_${k==5?1:1+(i*7+k)%2}`,h.x,h.y,2,2.5,.17)});
+ hexes.forEach((h,i)=>{const n=G.ns[i];if(!n)return;const ink=pips(n)==5?'#b0121b':'#1d1712',X=h.x,Y=h.y+17;spr(q,'p_disc',X,Y,.9,.9,.02,1.02);txt(q,String(n),X,Y-3,27,ink);for(let j=0;j<pips(n);j++)ell(q,X+(j-(pips(n)-1)/2)*4.4,Y+12,1.5,1.5,ink)})}
+const hexP=(h,k)=>[0,1,2,3,4,5].map(i=>{const a=Math.PI/3*i-Math.PI/2;return[h.x+S*k*Math.cos(a),h.y+S*k*Math.sin(a)]});
+
+/* ---- rules ---- */
+const freeV=i=>G.vo[i]<0&&V[i].n.every(n=>G.vo[n]<0);
+function spots(k,p){
+ if(G.setup>=4&&k!='cat'&&count(p,k)>=MAX[k])return[];
+ if(k=='house')return V.map((v,i)=>i).filter(i=>freeV(i)&&(G.setup<4||V[i].e.some(e=>G.eo[e]===p)));
+ if(k=='villa')return V.map((v,i)=>i).filter(i=>G.vo[i]===p&&!G.vb[i]);
+ if(k=='path')return E.map((e,i)=>i).filter(i=>{const e=E[i];if(G.eo[i]>=0)return 0;if(G.setup<4)return e.a==G.last||e.b==G.last;return[e.a,e.b].some(v=>G.vo[v]===p||G.vo[v]<0&&V[v].e.some(x=>G.eo[x]===p))});
+ return hexes.map((h,i)=>i).filter(i=>i!=G.cat)}
+const at=(k,i)=>k=='path'?E[i]:k=='cat'?hexes[i]:V[i];
+const value=i=>{const ks=new Set;return V[i].h.reduce((s,h)=>{ks.add(G.ks[h]);return s+pips(G.ns[h])},0)+ks.size};
+function begin(k){G.mode=k;G.phase='place';const cs=spots(k,G.cur);G.sel=k=='house'||k=='villa'?cs.slice().sort((a,b)=>value(b)-value(a))[0]:k=='cat'?cs.reduce((a,b)=>Math.hypot(hexes[a].x-CX,hexes[a].y-CY)<Math.hypot(hexes[b].x-CX,hexes[b].y-CY)?a:b):cs[0];changed()}
+function nav(dx,dy){const o=at(G.mode,G.sel);let best=-1,bs=1e9;for(const i of spots(G.mode,G.cur)){if(i==G.sel)continue;const a=at(G.mode,i),x=a.x-o.x,y=a.y-o.y,f=x*dx+y*dy,s=Math.abs(x*dy)+Math.abs(y*dx);if(f<8)continue;const z=f+s*1.8;if(z<bs){bs=z;best=i}}if(best>=0){G.sel=best;beep(500,.05)}}
+function road(p){let best=0;const go=(v,used)=>{best=Math.max(best,used.size);if(used.size&&G.vo[v]===1-p)return;for(const e of V[v].e)if(G.eo[e]===p&&!used.has(e)){used.add(e);go(E[e].a==v?E[e].b:E[e].a,used);used.delete(e)}};V.forEach((_,i)=>go(i,new Set));return best}
+function longest(){const r=[road(0),road(1)],h=G.lr;if(h>=0&&r[h]>=5&&r[h]>=r[1-h])return;const w=r[0]==r[1]?-1:r[0]>r[1]?0:1;G.lr=w>=0&&r[w]>=5?w:-1;if(G.lr>=0&&G.lr!=h)say(`הדרך הארוכה ביותר עוברת אל ${NAME[G.lr]}: 2 נקודות`)}
+function gain(p,k,n,from){G.res[p][k]+=n;for(let i=0;i<n;i++){const[fx,fy]=from.v?PT(from.x,from.y):[from.x,from.y];fly.push({k,x:fx,y:fy,tx:p?150:1130,ty:290,d:-i*.15-fly.length*.05})}}
+const MID={x:640,y:334};
+function won(){const p=G.cur;if(G.setup<4||points(p)<WIN)return 0;G.win=p;G.phase='end';say('');tune([523,659,784,1047]);party();changed();return 1}
+function party(){conf=Array.from({length:100},()=>({x:rnd(W),y:-rnd(600),v:160+rnd(220),r:rnd(6),k:[COL[0],COL[1],'#ffd84a','#fff'][rnd(4)]}))}
+function to(ph){if(won())return;G.phase=ph;changed()}
+function confirm(){const p=G.cur,k=G.mode,s=G.sel;if(!spots(k,p).includes(s))return;beep(300,.15,'square',.05,600);
+ if(k=='cat'){G.cat=s;const o=1-p;if(hexes[s].v.some(v=>G.vo[v]===o)&&total(o)){const bag=R5.flatMap(r=>Array(G.res[o][r]).fill(r)),r=bag[rnd(bag.length)];G.res[o][r]--;gain(p,r,1,hexes[s]);say(`השודד גנב קלף מ${NAME[o]}!`)}else say('השודד התמקם. אין ממי לגנוב');return to(G.back)}
+ if(k=='path'){G.eo[s]=p;if(G.setup<4){G.setup++;G.last=-1;G.cur=[0,1,1,0,0][G.setup];if(G.setup<4){say(`${NAME[G.cur]}, תורך לבחור מקום ליישוב`);return begin('house')}say('האי מוכן. יוצאים לדרך!');return to('roll')}
+  if(G.free>0)G.free--;else pay(p,'path');longest();if(won())return;if(G.free>0&&spots('path',p).length)return begin('path');G.free=0;return to('main')}
+ G.vo[s]=p;
+ if(k=='house'){if(G.setup<4){G.last=s;if(G.setup>=2)for(const h of V[s].h)if(G.ks[h]<5)gain(p,G.ks[h],1,hexes[h]);say(`${NAME[p]}, לאן יוצא הכביש?`);return begin('path')}pay(p,'house');say(`${NAME[p]}: יישוב חדש!`);longest()}
+ else{pay(p,'villa');G.vb[s]=1;say(`${NAME[p]}: יישוב הפך לעיר!`)}
+ to('main')}
+function roll(){G.phase='wait';changed();rolling=.9;const my=seq;for(let i=0;i<6;i++)setTimeout(()=>beep(180+rnd(200),.05,'square',.04),i*130);
+ setTimeout(()=>{if(my!=seq)return;rolling=0;G.dice=[1+rnd(6),1+rnd(6)];const s=sum(G.dice);
+  if(s==7){beep(500,.5,'sawtooth',.05,200);G.back='main';G.drop=[0,1].map(p=>total(p)>7?Math.floor(total(p)/2):0);G.ds=[Z(),Z()];if(sum(G.drop)){say('יצא 7! מי שיש לו יותר מ־7 קלפים זורק חצי');return to('drop')}say(`יצא 7! ${NAME[G.cur]}, לאן הולך השודד?`);return begin('cat')}
+  const due=[Z(),Z()],src=[];hexes.forEach((h,i)=>{if(G.ns[i]!=s)return;glow[i]=1.6;if(i==G.cat)return;for(const v of h.v)if(G.vo[v]>=0){const n=1+G.vb[v];due[G.vo[v]][G.ks[i]]+=n;src.push([G.vo[v],G.ks[i],n,h])}});
+  const left=R5.map(bank),both=R5.map(k=>due[0][k]&&due[1][k]&&due[0][k]+due[1][k]>left[k]);let any=0;
+  for(const[p,k,n,h]of src){if(both[k])continue;const m=Math.min(n,left[k]);left[k]-=m;if(m){gain(p,k,m,h);any=1}}
+  say(any?`יצא ${s}. הקלפים נשלחו לטלפונים`:`יצא ${s}. הפעם אף אחד לא קיבל`);if(any)tune([660,880]);to('main')},900)}
+function buyCard(){if(!can(G.cur,'card')||!G.deck.length)return;pay(G.cur,'card');const d=G.deck.pop();G.dev[G.cur][d]++;G.nw[d]++;tune([600,750]);say(`${NAME[G.cur]}: קלף פיתוח חדש, סודי`);to('main')}
+const playable=(p,d)=>p==G.cur&&!G.played&&d!=1&&G.dev[p][d]-G.nw[d]>0&&(G.phase=='main'||G.phase=='roll'&&d==0)&&(d!=2||spots('path',p).length);
+function playCard(p,d){if(!playable(p,d))return;G.dev[p][d]--;G.played=1;tune([500,700,900]);const n=NAME[p];
+ if(d==0){G.kn[p]++;if(G.kn[p]>=3&&G.la!==p&&(G.la<0||G.kn[p]>G.kn[1-p]))G.la=p;G.back=G.phase;if(won())return;say(`${n}: אביר! לאן הולך השודד?`);return begin('cat')}
+ if(d==2){G.free=2;say(`${n}: שני כבישים בחינם`);return begin('path')}
+ G.pick={k:d,l:[]};say(d==3?`${n}: קלף שפע, שני משאבים לבחירה`:`${n}: מונופול!`);to('pick')}
+function pickRes(k){const p=G.cur,o=1-p;if(G.pick.k==4){const n=G.res[o][k];G.res[o][k]=0;if(n)gain(p,k,n,{x:o?150:1130,y:290});say(`מונופול על ${RN[k]}: ${n} קלפים עברו ל${NAME[p]}`);G.pick=null;return to('main')}
+ if(bank(k)<1)return;gain(p,k,1,MID);G.pick.l.push(k);if(G.pick.l.length>1){G.pick=null;return to('main')}changed()}
+function endTurn(){G.cur=1-G.cur;G.nw=Z();G.played=0;G.tr={g:Z(),w:Z()};say(`התור של ${NAME[G.cur]}`);to('roll')}
+function bankOk(p){const{g,w}=G.tr;return sum(w)>0&&R5.every(k=>g[k]<=G.res[p][k]&&!(g[k]&&w[k])&&g[k]%rate(p,k)==0&&w[k]<=bank(k))&&R5.reduce((s,k)=>s+g[k]/rate(p,k),0)==sum(w)}
+const dealOk=p=>{const{g,w}=G.tr;return sum(g)>0&&sum(w)>0&&R5.every(k=>g[k]<=G.res[p][k]&&!(g[k]&&w[k]))};
+
+/* ---- every tap ends here, from this screen or from a phone ---- */
+const DIRS={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]},isR=v=>R5.includes(v);
+function act(p,a,v){const ph=G.phase,cur=p==G.cur;
+ if(a=='new')return ph=='end'||p<0||v===1?fresh():0;
+ if(a=='bot'){bot=!bot;$('bot').setAttribute('aria-pressed',bot);return changed()}
+ if(ph=='drop'){const n=G.drop[p],d=G.ds[p];if(!n)return;if(a=='x'&&isR(v)&&sum(d)<n&&d[v]<G.res[p][v]){d[v]++;return changed()}if(a=='clr'){G.ds[p]=Z();return changed()}
+  if(a=='ok'&&sum(d)==n){R5.forEach(k=>G.res[p][k]-=d[k]);G.drop[p]=0;if(!sum(G.drop)){say(`${NAME[G.cur]}, לאן הולך השודד?`);return begin('cat')}changed()}return}
+ if(ph=='offer'){if(a=='no'){say('אין עסקה');return to('main')}if(a=='yes'&&!cur){const{g,w}=G.offer,q=G.cur;if(R5.some(k=>G.res[p][k]<w[k]||G.res[q][k]<g[k]))return;R5.forEach(k=>{G.res[q][k]+=w[k]-g[k];G.res[p][k]+=g[k]-w[k]});G.tr={g:Z(),w:Z()};say('עסקה!');tune([660,990]);to('main')}return}
+ if(!cur)return;
+ if(a=='dev')return isR(v)&&playCard(p,v);
+ if(ph=='roll'&&a=='roll')return roll();
+ if(ph=='place'){if(DIRS[a])return nav(...DIRS[a]);if(a=='ok')return confirm();if(a=='back'&&G.setup>=4&&G.mode!='cat'&&!G.free)return to('main');return}
+ if(ph=='pick'&&a=='x'&&isR(v))return pickRes(v);
+ if(ph=='main'){if(COST[a]&&a!='card'&&can(p,a)&&spots(a,p).length)return begin(a);if(a=='card')return buyCard();if(a=='trade')return to('trade');if(a=='end')return endTurn();return}
+ if(ph=='trade'){if((a=='g'||a=='w')&&isR(v)){const l=G.tr[a];if(a=='g'?l[v]<G.res[p][v]:l[v]<9)l[v]++;return changed()}if(a=='clr'){G.tr={g:Z(),w:Z()};return changed()}if(a=='back')return to('main');
+  if(a=='bank'&&bankOk(p)){R5.forEach(k=>{G.res[p][k]-=G.tr.g[k];if(G.tr.w[k])gain(p,k,G.tr.w[k],MID)});G.tr={g:Z(),w:Z()};say(`${NAME[p]}: עסקה עם הבנק`);return to('main')}
+  if(a=='offer'&&dealOk(p)&&!bot){G.offer=JSON.parse(JSON.stringify(G.tr));say(`${NAME[p]}: יש לי הצעה בשבילך`);return to('offer')}}}
+
+/* ---- computer player (Odeya) ---- */
+let botT=0;
+function botGo(){if(!bot||Net.role=='home'||G.phase=='end'||G.phase=='wait'||botT||Net.isPhone())return;if(!(G.cur==0||G.phase=='drop'&&G.drop[0]))return;const my=seq;
+ botT=setTimeout(()=>{botT=0;if(my!=seq||!bot)return;const ph=G.phase,me=G.res[0];
+ if(ph=='drop'){if(G.drop[0]){while(sum(G.ds[0])<G.drop[0]){const k=R5.slice().sort((a,b)=>me[b]-G.ds[0][b]-me[a]+G.ds[0][a])[0];G.ds[0][k]++}act(0,'ok')}return}
+ if(G.cur!=0)return;
+ const catHurts=hexes[G.cat].v.some(v=>G.vo[v]===0);
+ if(ph=='roll')return playable(0,0)&&catHurts?playCard(0,0):roll();
+ if(ph=='place'){const cs=spots(G.mode,0),f=v=>freeV(v)?value(v):V[v].n.filter(freeV).reduce((s,n)=>Math.max(s,value(n)*.6),0),own=v=>G.vo[v]===0||V[v].e.some(x=>G.eo[x]===0);
+  const sc=G.mode=='path'?i=>Math.max(own(E[i].a)?0:f(E[i].a),own(E[i].b)?0:f(E[i].b)):G.mode=='cat'?i=>hexes[i].v.reduce((s,v)=>s+(G.vo[v]===1?1:G.vo[v]===0?-1.5:0),0)*(pips(G.ns[i])||.1):value;
+  G.sel=cs.slice().sort((a,b)=>sc(b)-sc(a))[0];return setTimeout(()=>{if(my==seq&&G.phase=='place'&&G.cur==0)confirm()},500)}
+ const hs=spots('house',0).length,goal=spots('villa',0).length&&me[4]+me[3]>1?'villa':hs?'house':spots('path',0).length?'path':'card',need=R5.find(r=>COST[goal][r]>me[r]);
+ if(ph=='pick')return pickRes(need??rnd(5));
+ if(ph=='trade'||ph=='offer')return to('main');
+ for(const k of['villa','house'])if(can(0,k)&&spots(k,0).length)return begin(k);
+ for(const d of[2,3,4,0])if(playable(0,d)&&(d||G.kn[0]>=2||catHurts))return playCard(0,d);
+ if(can(0,'path')&&spots('path',0).length&&(!hs||total(0)>7))return begin('path');
+ const give=R5.find(r=>me[r]-COST[goal][r]>=rate(0,r));if(need!=null&&give!=null&&bank(need)){me[give]-=rate(0,give);gain(0,need,1,MID);return to('main')}
+ if(can(0,'card')&&G.deck.length&&(total(0)>5||!hs))return buyCard();
+ endTurn()},600)}
+
+/* ---- phones ---- */
+const AR={u:'M12 4l8 12H4z',d:'M12 20L4 8h16z',l:'M4 12l12-8v16z',r:'M20 12L8 4v16z'};
+const B=(a,v,h,cls='act',off=0)=>`<button class="${cls}" data-a="${a}" data-v="${v}" ${off?'disabled':''}>${h}</button>`;
+const row=(a,cnt,dim)=>`<div class="hand">${R5.map(k=>`<button data-a="${a}" data-v="${k}" aria-label="${RN[k]}" class="${cnt[k]?'on':dim?.(k)?'z':''}">${im(k)}${cnt[k]||'+'}</button>`).join('')}</div>`;
+const many=l=>R5.flatMap(k=>Array(l[k]).fill(im(k))).join('');
+function phones(){for(const p of[0,1]){const el=$('s'+p),mine=p==G.cur,ph=G.phase,me=G.res[p];let b='';const ar=(k,n)=>`<button data-a="${k}" aria-label="${n}"><svg viewBox="0 0 24 24"><path d="${AR[k]}" fill="currentColor"/></svg></button>`;
+ const cards=()=>{const l=[0,2,3,4].filter(d=>G.dev[p][d]);return(l.length||G.dev[p][1]?`<div class="devs">${l.map(d=>B('dev',d,`${DEV[d]} ×${G.dev[p][d]}`,'dv',!playable(p,d))).join('')}${G.dev[p][1]?`<span class="dv">נקודת ניצחון ×${G.dev[p][1]}</span>`:''}</div>`:'')};
+ if(ph=='end')b=`<p style="margin:auto;font-size:20px;font-weight:800">${p==G.win?'האי שלך!':'כמעט. נקמה?'}</p>`+B('new','','משחק חדש','act go');
+ else if(bot&&p==0)b=`<p style="margin:auto">המחשב משחק את ${NAME[0]}</p>`;
+ else if(ph=='drop'){const n=G.drop[p];b=n?`<p><b>זורקים ${n} קלפים</b><br>נבחרו ${sum(G.ds[p])}</p>${row('x',G.ds[p],k=>me[k]<=G.ds[p][k])}${B('ok','','לזרוק','act go',sum(G.ds[p])!=n)}${B('clr','','לבחור מחדש','act mid')}`:'<p style="margin:auto">מחכים שהשני יזרוק קלפים</p>'}
+ else if(ph=='offer'&&!mine)b=`<p style="margin-top:auto"><b>${NAME[1-p]}: יש לי הצעה</b></p><p>מקבלים</p><div class="many">${many(G.offer.g)}</div><p>נותנים</p><div class="many">${many(G.offer.w)}</div>${B('yes','','סגרנו','act go',R5.some(k=>me[k]<G.offer.w[k]))}${B('no','','לא הפעם','act mid')}`;
+ else if(!mine)b=`<p style="margin:auto">התור של ${NAME[G.cur]}.<br>הקלפים שלך סודיים</p>${cards()}`;
+ else if(ph=='roll')b=B('roll','','להטיל קוביות','roll')+cards();
+ else if(ph=='wait')b='<p style="margin:auto">הקוביות באוויר…</p>';
+ else if(ph=='offer')b='<p style="margin:auto">ההצעה נשלחה. מחכים…</p>'+B('no','','לבטל','act mid');
+ else if(ph=='pick')b=`<p style="margin-top:auto"><b>${G.pick.k==4?'איזה משאב לוקחים מהשני?':`בוחרים משאב (${G.pick.l.length+1} מתוך 2)`}</b></p><div style="margin-bottom:auto">${row('x',Z(),k=>G.pick.k==3&&!bank(k))}</div>`;
+ else if(ph=='place')b=`<p>${{house:'איפה היישוב?',path:'איפה הכביש?',villa:'איזה יישוב הופך לעיר?',cat:'לאן הולך השודד?'}[G.mode]}</p><div class="pad"><i></i>${ar('u','למעלה')}<i></i>${ar('l','שמאלה')}<button class="ok" data-a="ok">כאן</button>${ar('r','ימינה')}<i></i>${ar('d','למטה')}<i></i></div>${G.setup>=4&&G.mode!='cat'&&!G.free?B('back','','ביטול','act mid'):''}`;
+ else if(ph=='trade')b=`<p><b>אני נותן/ת</b></p>${row('g',G.tr.g,k=>me[k]<=G.tr.g[k])}<p><b>אני רוצה</b></p>${row('w',G.tr.w)}<p>בנק: ${R5.map(k=>`<span class="rt">${im(k)}${rate(p,k)}:1</span>`).join('')}</p>${B('bank','','לבנק','act go',!bankOk(p))}${bot?'':B('offer','',`להציע ל${NAME[1-p]}`,'act go',!dealOk(p))}<div class="two">${B('clr','','לנקות','act mid')}${B('back','','חזרה','act mid')}</div>`;
+ else b=Object.keys(COST).map(k=>B(k,'',`${LAB[k]}<span>${many(COST[k])}</span>`,'act',!(can(p,k)&&(k=='card'?G.deck.length:spots(k,p).length)))).join('')+cards()+`<div class="two">${B('trade','','מסחר','act mid')}${B('end','','סיום תור','act go')}</div>`;
+ el.classList.toggle('off',!mine&&!['end','offer','drop'].includes(ph));el.innerHTML=`<h2><span>${NAME[p]}</span><span>${points(p)} נק׳</span></h2><div class="hand">${R5.map(k=>`<div class="${me[k]?'':'z'}" aria-label="${RN[k]}: ${me[k]}">${im(k)}<b>${me[k]}</b></div>`).join('')}</div>${b}`}}
+function changed(){phones();Net.push();save();botGo()}
+const save=()=>{if(!Net.isPhone())try{localStorage.setItem('island2',JSON.stringify({G,bot}))}catch(e){}};
+const go=(p,a,v)=>Net.isPhone()?Net.act(a,v):act(p,a,v);
+document.addEventListener('click',e=>{const b=e.target.closest('.sc button');if(!b)return;const d=b.dataset;go(b.closest('#s0')?0:1,d.a,/^\d$/.test(d.v)?+d.v:'')});
+const PT=(x,y)=>[x,y];
+cv.onclick=e=>{if(G.phase!='place'||bot&&G.cur==0)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;G.sel=spots(G.mode,G.cur).reduce((a,b)=>{const A=at(G.mode,a),C=at(G.mode,b);const[ax,ay]=PT(A.x,A.y),[bx,by]=PT(C.x,C.y);return Math.hypot(ax-x,ay-y)<=Math.hypot(bx-x,by-y)?a:b})};
+let sure=0;$('new').onclick=()=>{if(sure||G.phase=='end'||G.setup<1){sure=0;$('new').textContent='משחק חדש';return Net.isPhone()?Net.act('new',1):act(-1,'new')}sure=1;$('new').textContent='בטוח?';setTimeout(()=>{sure=0;$('new').textContent='משחק חדש'},3000)};
+$('bot').onclick=()=>Net.isPhone()?Net.act('bot'):act(-1,'bot');
+addEventListener('keydown',e=>{const k={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r'}[e.key];if(k&&!Net.isPhone()&&G.phase=='place'){e.preventDefault();nav(...DIRS[k])}});
+
+/* ---- checking a state that came from a save or from the TV ---- */
+function valid(s){const A=(a,n,lo,hi)=>Array.isArray(a)&&a.length==n&&a.every(v=>Number.isInteger(v)&&v>=lo&&v<=hi),I=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi,q=o=>o&&A(o.g,5,0,19)&&A(o.w,5,0,19);
+ return s&&A(s.ks,19,0,5)&&A(s.ns,19,0,12)&&A(s.hb,9,0,5)&&A(s.vo,54,-1,1)&&A(s.vb,54,0,1)&&A(s.eo,72,-1,1)&&[0,1].every(p=>A(s.res?.[p],5,0,19)&&A(s.dev?.[p],5,0,25)&&A(s.ds?.[p],5,0,19))&&A(s.nw,5,0,25)&&A(s.kn,2,0,14)&&A(s.drop,2,0,60)&&A(s.dice,2,1,6)&&Array.isArray(s.deck)&&A(s.deck,s.deck.length,0,4)&&I(s.played,0,1)&&I(s.cur,0,1)&&I(s.setup,0,4)&&I(s.last,-1,53)&&I(s.cat,0,18)&&I(s.lr,-1,1)&&I(s.la,-1,1)&&I(s.free,0,2)&&I(s.win,-1,1)&&PHASES.includes(s.phase)&&MODES.includes(s.mode)&&['roll','main'].includes(s.back)&&q(s.tr)&&(s.offer===null||q(s.offer))&&(s.phase!='offer'||s.offer)&&(s.pick===null||I(s.pick.k,3,4)&&Array.isArray(s.pick.l))&&(s.phase!='pick'||s.pick)&&(s.phase!='end'||s.win>=0)}
+const view=()=>({nm:NAME,G:{...G,msg:'',sel:0,deck:G.deck.map(()=>0)},bot});
+let lastView='';
+function fromTv(d){const k=JSON.stringify(d);if(k==lastView||!valid(d?.G))return;lastView=k;[0,1].forEach(i=>{if(d.nm?.[i])NAME[i]=esc(d.nm[i])});G=d.G;bot=!!d.bot;$('bot').setAttribute('aria-pressed',bot);phones()}
+
+/* ---- frame ---- */
+let last=0;
+function frame(n){requestAnimationFrame(frame);const d=Math.min(.05,(n-last)/1000||0);last=n;t+=d;if(rolling>0)rolling=Math.max(.02,rolling-d);if(Net.isPhone())return;c.setTransform(K,0,0,K,0,0);const cur=G.cur,aim=G.phase=='place'&&G.sel>=0;
+ {c.drawImage(base,0,0,W,H);
+ hexes.forEach((h,i)=>{if(glow[i]>0){glow[i]-=d;c.globalAlpha=Math.max(0,Math.min(1,glow[i])*(.45+.25*Math.sin(t*14)));poly(c,hexP(h,.9),'#fff');c.globalAlpha=1}});
+ E.forEach((e,i)=>{if(G.eo[i]<0)return;stick(c,V[e.a],V[e.b],G.eo[i])});
+ }
+ if(G.phase=='place')for(const i of spots(G.mode,cur)){const a=at(G.mode,i),[x,y]=PT(a.x,a.y-(G.mode=='cat'?34:0)),r=G.mode=='cat'?10:8;ell(c,x,y,r,r*.85,'#fff');ell(c,x,y,5,4.3,COL[cur])}
+ {V.map((v,i)=>i).sort((a,b)=>V[a].y-V[b].y).forEach(i=>G.vo[i]>=0&&house(c,V[i].x,V[i].y,G.vo[i],G.vb[i]));
+ const ch=hexes[G.cat];thief(ch.x+(G.cat==MIDDLE?0:33),ch.y-(G.cat==MIDDLE?0:15))}
+ if(aim){const o=at(G.mode,G.sel),[ax,ay]=PT(o.x,o.y),a={x:ax,y:ay},r=30+Math.sin(t*6)*4;c.strokeStyle='#fff';c.lineWidth=11;c.beginPath();c.ellipse(a.x,a.y,r,r,0,0,T);c.stroke();c.strokeStyle=COL[cur];c.lineWidth=6;c.stroke();{if(G.mode=='house'||G.mode=='villa')house(c,a.x,a.y-6,cur,G.mode=='villa');if(G.mode=='cat')thief(a.x,a.y)}}
+ for(const p of[0,1]){const x=p?10:1054,w=216,m=x+w/2,on=p==cur&&G.phase!='end';glass(c,x,20,w,404,22,on?COL[p]:'');if(on){c.save();c.globalAlpha=.16+.07*Math.sin(t*3);box(c,x,20,w,404,22,COL[p]);c.restore()}
+  spr(c,'p_city_'+p,m,96,1.2,1.2,.12,1.9);txt(c,NAME[p],m,160,38);txt(c,String(open(p)),m,216,68,'#fff');lab(c,`נקודות מתוך ${WIN}`,m,258,15,'#ffffffb0','center');c.fillStyle='#ffffff2e';c.fillRect(x+22,278,w-44,1);
+  [['קלפים ביד',total(p)],['קלפי פיתוח',sum(G.dev[p])],['דרך ארוכה',road(p),G.lr===p],['אבירים',G.kn[p],G.la===p]].forEach(([a,b,h],i)=>{const y=302+i*31;if(h)box(c,x+12,y-14,w-24,28,9,'#e9b949');lab(c,a+(h?' +2':''),x+w-22,y,18,h?'#1d1712':'#ffffffd9','right');lab(c,String(b),x+22,y,20,h?'#1d1712':'#fff','left')})}
+ glass(c,1054,438,216,150,22);die(1110,512,rolling?1+rnd(6):G.dice[0]);die(1210,512,rolling?1+rnd(6):G.dice[1]);
+ glass(c,10,438,216,64,22);lab(c,'קלפי פיתוח בקופה',204,470,17,'#ffffffd9','right');lab(c,String(G.deck.length),30,470,22,'#fff','left');
+ fly=fly.filter(f=>{f.d+=d*1.1;if(f.d<0)return 1;const k=Math.min(1,f.d),z=k*k*(3-2*k);icon(c,f.k,f.x+(f.tx-f.x)*z,f.y+(f.ty-f.y)*z-Math.sin(k*Math.PI)*90,34);return k<1});
+ if(G.msg){c.font="700 34px 'Frank Ruhl Libre',Rubik,serif";const w0=c.measureText(G.msg).width,z=w0>1000?26:34,w=Math.min(1240,w0*z/34+70);glass(c,640-w/2,662,w,50,25);txt(c,G.msg,640,688,z)}
+ if(G.phase=='end'){c.fillStyle='#06151fd9';c.fillRect(0,0,W,H);for(const p of conf){p.y+=p.v*d;p.r+=d*5;if(p.y>H)p.y=-20;c.save();c.translate(p.x,p.y);c.rotate(p.r);c.fillStyle=p.k;c.fillRect(-8,-5,16,10);c.restore()}spr(c,'p_city_'+G.win,640,250+Math.sin(t*2)*6,1.2,1.2,.12,5);txt(c,`האי של ${NAME[G.win]}!`,640,470,130);txt(c,`${points(G.win)} נקודות נגד ${points(1-G.win)}`,640,570,54,'#ffd84a')}}
+self.__i={get G(){return G},points,bankOk,rate,total,E,V,HARB};
+let old;try{old=JSON.parse(localStorage.getItem('island2'))}catch(e){}
+if(old&&valid(old.G)){G=old.G;G.msg=String(G.msg||'').slice(0,90);if(!(G.sel>=0))G.sel=0;bot=!!old.bot;$('bot').setAttribute('aria-pressed',bot);if(G.phase=='wait')G.phase='roll';if(G.phase=='place'&&!spots(G.mode,G.cur).includes(G.sel))G.sel=spots(G.mode,G.cur)[0];if(G.phase=='end')party();paintBase()}else fresh();
+Net.start({names:()=>NAME,name(p,n){if(NAME[p]===n)return false;const o=NAME[p];NAME[p]=n;G.msg=G.msg.split(o).join(n);phones();return true},busy:()=>Net.any()&&(G.setup>0||bot),role(){lastView='';changed()},act,state:fromTv,pos(){}},view);
+changed();loadPics(paintBase);document.fonts?.ready.then(paintBase);requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

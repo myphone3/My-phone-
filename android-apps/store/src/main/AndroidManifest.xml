@@ -11,7 +11,7 @@
         <package android:name="com.myphone.kabalot" /><package android:name="com.myphone.sulamot" /><package android:name="com.myphone.tvremote.mirror" />
         <package android:name="com.myphone.shaon" /><package android:name="com.myphone.bonus" /><package android:name="com.myphone.lab" />
         <package android:name="com.myphone.meida" /><package android:name="com.myphone.newphone" /><package android:name="app.matkonim.tv" />
-        <package android:name="com.myphone.sulamot.tv" /><package android:name="com.myphone.sapa" /><package android:name="com.myphone.sapa.tv" /><package android:name="com.myphone.tvremote" />
+        <package android:name="com.myphone.sulamot.tv" /><package android:name="com.myphone.sapa" /><package android:name="com.myphone.sapa.tv" /><package android:name="com.myphone.haiy" /><package android:name="com.myphone.haiy.tv" /><package android:name="com.myphone.tvremote" />
         <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="https" /></intent>
     </queries>
     <application android:allowBackup="true" android:icon="@mipmap/ic_launcher" android:banner="@drawable/banner" android:label="האפליקציות שלנו"
