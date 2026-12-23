@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>האי שלנו</title>
-<meta name="description" content="משחק אסטרטגיה לזוג: האי בטלוויזיה, והקלפים הסודיים בטלפונים">
+<meta name="description" content="משחק אסטרטגיה ל־2 עד 4 שחקנים: האי בטלוויזיה, והקלפים הסודיים בטלפונים">
 <meta name="theme-color" content="#0c4a66"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="האי שלנו">
-<meta property="og:title" content="האי שלנו"><meta property="og:description" content="משחק אסטרטגיה לזוג: האי בטלוויזיה, והקלפים הסודיים בטלפונים">
+<meta property="og:title" content="האי שלנו"><meta property="og:description" content="משחק אסטרטגיה ל־2 עד 4 שחקנים: האי בטלוויזיה, והקלפים הסודיים בטלפונים">
 <link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Rubik:wght@400;600;800&display=swap">
 <style>
@@ -35,17 +35,18 @@ header button[aria-pressed=true]{background:#fff;color:var(--deep)}
 .tv{display:grid}.tv canvas{grid-area:1/1;display:block;width:100%;aspect-ratio:16/9;border-radius:8px}
 </style>
 <div class="in">
-  <header><h1>האי שלנו</h1><div><button id="bot" aria-pressed="false">נגד המחשב</button><button id="new">משחק חדש</button></div></header>
+  <header><h1>האי שלנו</h1><div><button id="new">משחק חדש</button></div></header>
   <div id="join"><img src="/icon-512.png" alt="">
     <p>פותחים את המשחק בטלוויזיה, סורקים את הקוד או כותבים אותו כאן, וכל אחד בוחר צבע.</p>
     <label for="code">הקוד מהטלוויזיה<input id="code" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="123456"></label>
     <label for="nm">איך קוראים לך?<input id="nm" maxlength="10" autocomplete="off"></label>
     <p id="err" role="alert"></p>
-    <div id="seats"><button id="b0">אני הוורוד</button><button id="b1">אני הכחול</button></div>
+    <p><b>באיזה צבע משחקים?</b></p>
+    <div id="seats"><button id="b0">ורוד</button><button id="b1">כחול</button><button id="b2">לבן</button><button id="b3">שחור</button></div>
     <button id="one">לשחק על מסך אחד, בלי טלוויזיה</button></div>
   <div class="bar"><span id="net" role="status"></span><button id="full">מסך מלא</button><button id="leave">יציאה</button></div>
   <div class="tv"><canvas id="tv" width="1920" height="1080" role="img" aria-label="לוח המשחק בטלוויזיה"></canvas>
-    <div id="pair" hidden><div><h2>האי שלנו</h2><p>סורקים את הקוד בטלפון. שני טלפונים, שני צבעים.<br>או באפליקציה, כותבים את המספר:</p><div id="num"></div><div class="who"><b id="w0"></b><b id="w1"></b></div></div><div id="qr"></div></div></div>
+    <div id="pair" hidden><div><h2>האי שלנו</h2><p>2 עד 4 שחקנים. סורקים בטלפון ובוחרים צבע,<br>או כותבים באפליקציה את המספר:</p><div id="num"></div><div class="who"><b id="w0"></b><b id="w1"></b><b id="w2"></b><b id="w3"></b></div><p id="ready"></p></div><div id="qr"></div></div></div>
 </div>
 <style>
 .low{background:var(--deep);color:#fff;margin-top:16px;padding:14px 0 40px;border-radius:36px 36px 0 0}
@@ -74,20 +75,36 @@ header button[aria-pressed=true]{background:#fff;color:var(--deep)}
 .act.mid{justify-content:center}.two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .devs{display:flex;flex-wrap:wrap;gap:5px}.dv{border:0;border-radius:10px;min-height:44px;padding:4px 9px;background:#17262b;color:#fff;font-weight:600;font-size:13px;flex:1 1 auto;display:grid;place-items:center}button.dv:disabled,span.dv{background:#8a8577}
 .many{display:flex;flex-wrap:wrap;gap:2px;justify-content:center}.many img{width:30px;height:30px}.rt{display:inline-flex;align-items:center;font-size:13px;direction:ltr;margin:0 2px}.rt img{width:16px;height:16px}
+.act.go,.roll,.pad .ok,.hand button.on,.sc h2{color:var(--t)!important}
+.sc{position:relative}.ph[hidden]{display:none}
+.feed{display:flex;align-items:center;gap:8px;background:#0b2431;color:#fff;border-radius:12px;padding:7px 11px;font-weight:600;font-size:16px;line-height:1.3;min-height:52px}.feed .sum{flex:none;display:grid;place-items:center;min-width:42px;height:42px;border-radius:11px;background:#fff;color:#1d1712;font-size:24px;font-weight:800}.feed .sum.r{color:#b0121b}
+.log{margin:auto 0 0;padding:8px 4px 0;border-top:1px solid #0002;list-style:none;font-size:14px;line-height:1.45;color:#4b4238;max-height:132px;overflow:auto}
+body:not(.phone) .feed,body:not(.phone) .log{display:none}
+.devs{flex-direction:column}.dv.dv{display:block;text-align:start;padding:8px 11px;line-height:1.3}.dv small{display:block;font-weight:400;font-size:13px;opacity:.9;margin-top:2px}
+.ask{position:absolute;inset:0;z-index:5;background:#0b1a22d9;display:grid;place-items:center;padding:14px;border-radius:20px}.ask>div{background:#faf6ec;border-radius:18px;padding:18px 14px;width:100%;max-width:340px;display:grid;gap:11px;text-align:center}.ask h3{margin:0;font:700 28px/1 Frank Ruhl Libre,Rubik,serif}.ask p{font-size:16px!important}
+.phone .ask{position:fixed;border-radius:0}.dv small{text-align:right;width:100%}
+.pad8{width:min(100%,250px)}.phone .phone .ask{position:fixed;border-radius:0}.dv small{text-align:right;width:100%}
+.pad8{width:min(100%,290px)}.pad button{touch-action:none;user-select:none;-webkit-user-select:none}.pad button:active{background:#ffe9a8}
+#lob{max-width:460px;margin:0 auto 14px;display:grid;gap:10px;text-align:center}#lob[hidden]{display:none}#lob p{margin:0}#lob div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#lob button{border:0;border-radius:14px;min-height:54px;background:#fff;color:#1d1712;font-weight:800;font-size:17px}
+.who2{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.who2 b{border-radius:99px;padding:7px 16px;font-size:17px}
+@keyframes hey{0%,60%{box-shadow:inset 0 0 0 9px #ffc02e}100%{box-shadow:inset 0 0 0 0 #ffc02e00}}.sc.hey{animation:hey 1.6s}
 .rules{max-width:760px;margin:20px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 24px}
 .rules p{margin:0;font-size:15px}
 </style>
 <div class="low"><div class="in">
+  <div id="lob" hidden></div>
   <div class="phones">
-    <div class="ph"><div class="sc" id="s0" style="--c:#c92452"></div></div>
-    <div class="ph"><div class="sc" id="s1" style="--c:#1c5fd0"></div></div>
+    <div class="ph"><div class="sc" id="s0" style="--c:#c92452;--t:#fff"></div></div>
+    <div class="ph"><div class="sc" id="s1" style="--c:#1c5fd0;--t:#fff"></div></div>
+    <div class="ph"><div class="sc" id="s2" style="--c:#dfd6c2;--t:#1d1712"></div></div>
+    <div class="ph"><div class="sc" id="s3" style="--c:#24242b;--t:#fff"></div></div>
   </div>
   <div class="rules">
     <p><b>המטרה:</b> ראשון ל־10 נקודות. יישוב 1, עיר 2, הדרך הארוכה ביותר (מ־5 כבישים) 2, הצבא הגדול (מ־3 אבירים) 2.</p>
     <p><b>כל תור:</b> מטילים קוביות. כל שטח עם המספר שיצא נותן קלף לכל יישוב שנוגע בו, ושניים לעיר.</p>
     <p><b>השודד</b> תמיד מתחיל במדבר, באמצע האי.</p>
     <p><b>יצא 7?</b> מי שמחזיק יותר מ־7 קלפים זורק חצי לבחירתו, ואז מזיזים את השודד: הוא חוסם שטח וגונב קלף.</p>
-    <p><b>מסחר:</b> 4 תמורת 1 עם הבנק, 3 או 2 תמורת 1 דרך נמל שבניתם לידו, וכל עסקה שתסכימו עליה ביניכם.</p>
+    <p><b>מסחר:</b> 4 תמורת 1 עם הבנק, 3 או 2 תמורת 1 דרך נמל שבניתם לידו, וכל עסקה שתסכימו עליה ביניכם. ההצעה נשלחת לכולם, והראשון שמסכים סוגר.</p>
     <p><b>קלפי פיתוח:</b> אביר, נקודת ניצחון, שני כבישים, שפע ומונופול. קלף אחד בתור, ולא בתור שבו נקנה.</p>
   </div>
 </div></div>
@@ -99,12 +116,14 @@ header button[aria-pressed=true]{background:#fff;color:var(--deep)}
 const $=i=>document.getElementById(i),cv=$('tv'),c=cv.getContext('2d'),W=1280,H=720,K=1.5,T=Math.PI*2; // K: the screen is drawn at 1920x1080
 if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.min(r,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
 const esc=s=>String(s).replace(/[&<>"'`]/g,'').slice(0,10);
-const NAME=['ורוד','כחול'],COL=['#ff4f7b','#2f7df6'],DK=['#b81f49','#1b55b5'],WIN=10;
+const NAME=['ורוד','כחול','לבן','שחור'],P4=[0,1,2,3],WIN=10;
+const COL=['#ff4f7b','#2f7df6','#ffffff','#17171b'],OUT=['#fff','#fff','#2a1c12','#fff'],LINE=['#ff4f7b','#2f7df6','#ffffff','#a3a9b6'];
 const RES=['wood','brick','sheep','wheat','ore'],RN=['עץ','לבנים','כבשים','חיטה','אבן'],R5=[0,1,2,3,4];
 const COST={path:[1,1,0,0,0],house:[1,1,1,1,0],villa:[0,0,0,2,3],card:[0,0,1,1,1]},MAX={path:15,house:5,villa:4};
 const LAB={path:'כביש',house:'יישוב',villa:'עיר',card:'קלף פיתוח'};
+const DESC=['מזיזים את השודד וגונבים קלף. מי שמגיע ל־3 אבירים ראשון מקבל את הצבא הגדול: 2 נקודות','שווה נקודה אחת. נספר לבד, ונשאר סודי עד הסוף','בונים עכשיו שני כבישים בחינם','לוקחים מהבנק שני קלפים לבחירתך','בוחרים משאב אחד, וכל שאר השחקנים נותנים לך את כל מה שיש להם ממנו'];
 const DEV=['אביר','נקודת ניצחון','שני כבישים','שפע','מונופול'];
-const PHASES=['place','roll','wait','main','trade','offer','drop','pick','end'],MODES=['house','path','villa','cat'];
+const PHASES=['place','roll','wait','main','trade','offer','drop','pick','end','lobby','rob'],MODES=['house','path','villa','cat'];
 const rnd=n=>Math.floor(Math.random()*n),sum=a=>a.reduce((x,y)=>x+y,0),Z=()=>[0,0,0,0,0];
 const shuf=a=>{for(let i=a.length;i>1;){const j=rnd(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
 let ac;const beep=(f,d=.12,ty='triangle',v=.08,to=f)=>{if(Net.isPhone())return;try{ac=ac||new (self.AudioContext||self.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type=ty;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(to,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g).connect(ac.destination);o.start();o.stop(n+d)}catch(e){}};
@@ -117,7 +136,7 @@ function poly(q,p,col){q.fillStyle=col;q.beginPath();p.forEach(([x,y],i)=>i?q.li
 function txt(q,s,x,y,z,col='#fff',f='Frank Ruhl Libre'){q.font=`700 ${z}px '${f}',Rubik,serif`;q.direction='rtl';q.textAlign='center';q.textBaseline='middle';q.fillStyle=col;q.fillText(s,x,y)}
 /* ---- pictures: every object was modelled and rendered in 3D (Blender), all under the same sun ---- */
 const PIC={},KINDS=['wood','brick','sheep','wheat','ore','sand'];
-const files=['sea.jpg',...KINDS.flatMap(k=>k=='sand'?['t_sand_1.webp']:[`t_${k}_1.webp`,`t_${k}_2.webp`]),...[0,1].flatMap(p=>['house','city','road0','road1','road2'].map(n=>`p_${n}_${p}.webp`)),'p_robber.webp','p_disc.webp',...[1,2,3,4,5,6].map(n=>`p_die${n}.webp`),...[0,1,2,3,4].map(k=>`i_${k}.webp`)];
+const files=['sea.jpg',...KINDS.flatMap(k=>k=='sand'?['t_sand_1.webp']:[`t_${k}_1.webp`,`t_${k}_2.webp`]),...P4.flatMap(p=>['house','city','road0','road1','road2'].map(n=>`p_${n}_${p}.webp`)),'p_robber.webp','p_disc.webp',...[1,2,3,4,5,6].map(n=>`p_die${n}.webp`),...[0,1,2,3,4].map(k=>`i_${k}.webp`)];
 const loadPics=done=>Promise.all(files.map(f=>new Promise(r=>{const m=new Image();m.onload=()=>{PIC[f.split('.')[0]]=m;r()};m.onerror=()=>r();m.src='/img/'+f}))).then(done);
 const spr=(q,n,x,y,w,h=w,up=0,f=1)=>{const m=PIC[n];if(m){const u=66*f;q.drawImage(m,x-w*u/2,y-h*u/2-up*u,w*u,h*u)}};
 const icon=(q,k,x,y,s)=>{const m=PIC['i_'+k];if(m)q.drawImage(m,x-s,y-s,s*2,s*2)};
@@ -143,25 +162,28 @@ const base=document.createElement('canvas');base.width=W*K;base.height=H*K;
 
 const MIDDLE=hexes.findIndex(h=>!h.q&&!h.r); // the desert, where the robber always starts
 /* ---- state: G is plain JSON, so it is saved and sent as is ---- */
-let G,t=0,bot=false,fly=[],conf=[],seq=0,rolling=0,glow=Array(19).fill(0);
-const total=p=>sum(G.res[p]),bank=k=>19-G.res[0][k]-G.res[1][k];
+let G,t=0,fly=[],conf=[],seq=0,rolling=0,glow=Array(19).fill(0);
+const total=p=>sum(G.res[p]),bank=k=>19-G.res.reduce((s,r)=>s+r[k],0),inSetup=()=>G.setup<2*G.on.length,others=p=>G.on.filter(q=>q!=p);
 const can=(p,k)=>COST[k].every((n,r)=>G.res[p][r]>=n);
 const pay=(p,k)=>COST[k].forEach((n,r)=>G.res[p][r]-=n);
 const count=(p,k)=>k=='path'?G.eo.filter(o=>o===p).length:G.vo.filter((o,i)=>o===p&&!!G.vb[i]==(k=='villa')).length;
 const open=p=>G.vo.reduce((s,o,i)=>s+(o===p?1+G.vb[i]:0),0)+(G.lr===p?2:0)+(G.la===p?2:0);
 const points=p=>open(p)+G.dev[p][1];
 const rate=(p,k)=>HARB.reduce((m,e,i)=>G.vo[E[e].a]===p||G.vo[E[e].b]===p?Math.min(m,G.hb[i]==5?3:G.hb[i]==k?2:4):m,4);
-const say=s=>G.msg=s;
-function fresh(){seq++;const ks=shuf([0,0,0,0,1,1,1,2,2,2,2,3,3,3,3,4,4,4]);ks.splice(MIDDLE,0,5);let ns,ok=0;
+const say=s=>{G.msg=s;if(s){G.log.unshift(s);G.log.length=Math.min(G.log.length,12)}};
+function fresh(on=[0,1],bot=-1){seq++;const ks=shuf([0,0,0,0,1,1,1,2,2,2,2,3,3,3,3,4,4,4]);ks.splice(MIDDLE,0,5);let ns,ok=0;
  for(let z=0;z<800&&!ok;z++){const n=shuf([2,3,3,4,4,5,5,6,6,8,8,9,9,10,10,11,11,12]);ns=ks.map(k=>k==5?0:n.pop());ok=!hexes.some((a,i)=>pips(ns[i])==5&&hexes.some((b,j)=>pips(ns[j])==5&&adj(a,b)))}
- G={ks,ns,hb:shuf([0,1,2,3,4,5,5,5,5]),vo:Array(54).fill(-1),vb:Array(54).fill(0),eo:Array(72).fill(-1),res:[Z(),Z()],dev:[Z(),Z()],nw:Z(),kn:[0,0],played:0,
-  deck:shuf([...Array(14).fill(0),...Array(5).fill(1),2,2,3,3,4,4]),cur:0,setup:0,phase:'place',mode:'house',last:-1,cat:MIDDLE,dice:[3,4],lr:-1,la:-1,free:0,back:'main',
-  offer:null,tr:{g:Z(),w:Z()},drop:[0,0],ds:[Z(),Z()],pick:null,win:-1,msg:'',sel:0};
- fly=[];conf=[];rolling=0;paintBase();say(`${NAME[0]}, איפה היישוב הראשון שלך?`);begin('house')}
+ G={ks,ns,hb:shuf([0,1,2,3,4,5,5,5,5]),vo:Array(54).fill(-1),vb:Array(54).fill(0),eo:Array(72).fill(-1),on,bot,turn:0,oid:0,rolled:0,log:[],ans:[0,0,0,0],vic:[],res:P4.map(Z),dev:P4.map(Z),nw:Z(),kn:[0,0,0,0],played:0,
+  deck:shuf([...Array(14).fill(0),...Array(5).fill(1),2,2,3,3,4,4]),cur:on[0],setup:0,phase:'place',mode:'house',last:-1,cat:MIDDLE,dice:[3,4],lr:-1,la:-1,free:0,back:'main',
+  offer:null,tr:{g:Z(),w:Z()},drop:[0,0,0,0],ds:P4.map(Z),pick:null,win:-1,msg:'',sel:0};
+ fly=[];conf=[];rolling=0;paintBase();say(`${NAME[on[0]]}, איפה היישוב הראשון שלך?`);begin('house')}
+function lobby(){fresh();G.phase='lobby';G.msg='';G.log=[];changed()}
 
 /* ---- static board ---- */
 function paintBase(){const q=base.getContext('2d');q.setTransform(K,0,0,K,0,0);q.fillStyle='#0c4a66';q.fillRect(0,0,W,H);if(!PIC.sea)return;q.drawImage(PIC.sea,0,0,W,H);
- HARB.forEach((ei,i)=>{const e=E[ei],a=Math.atan2(e.y-CY,e.x-CX),r=-Math.sin(a)>.9?46.2:52.8,x=e.x+Math.cos(a)*r,y=e.y+Math.sin(a)*r-17,k=G.hb[i];if(k==5)txt(q,'3:1',x,y,21,'#2a1c12');else{icon(q,k,x-12,y,10);txt(q,'2:1',x+12,y,17,'#2a1c12')}});
+ HARB.forEach((ei,i)=>{const e=E[ei],a=Math.atan2(e.y-CY,e.x-CX),r=-Math.sin(a)>.9?46.2:52.8,x=e.x+Math.cos(a)*r,y=Math.max(23,e.y+Math.sin(a)*r-19),k=G.hb[i],w=k==5?64:92;
+  q.save();q.shadowColor='#04182599';q.shadowBlur=8*K;q.shadowOffsetY=3*K;box(q,x-w/2,y-21,w,42,12,'#fffaf0');q.restore();q.strokeStyle=['#2f7a3a','#c2512b','#7db544','#dba527','#6d7884','#8a6a45'][k];q.lineWidth=3.5;q.beginPath();q.roundRect(x-w/2,y-21,w,42,12);q.stroke();
+  q.font="800 25px Rubik,system-ui,sans-serif";q.direction='ltr';q.textAlign='center';q.textBaseline='middle';q.fillStyle='#1d1712';if(k==5)q.fillText('3:1',x,y+1);else{icon(q,k,x-23,y,19);q.fillText('2:1',x+21,y+1)}});
  hexes.forEach((h,i)=>{const k=G.ks[i];q.save();q.shadowColor='#2a1a0acc';q.shadowBlur=9*K;q.shadowOffsetX=5*K;q.shadowOffsetY=5*K;q.fillStyle='#5a3d28';q.beginPath();for(let j=0;j<6;j++){const a=Math.PI/3*j-Math.PI/2;q.lineTo(h.x+S*.93*Math.cos(a),h.y+S*.93*Math.sin(a))}q.fill();q.restore();
   spr(q,`t_${KINDS[k]}_${k==5?1:1+(i*7+k)%2}`,h.x,h.y,2,2.5,.17)});
  hexes.forEach((h,i)=>{const n=G.ns[i];if(!n)return;const ink=pips(n)==5?'#b0121b':'#1d1712',X=h.x,Y=h.y+17;spr(q,'p_disc',X,Y,.9,.9,.02,1.02);txt(q,String(n),X,Y-3,27,ink);for(let j=0;j<pips(n);j++)ell(q,X+(j-(pips(n)-1)/2)*4.4,Y+12,1.5,1.5,ink)})}
@@ -170,148 +192,186 @@ const hexP=(h,k)=>[0,1,2,3,4,5].map(i=>{const a=Math.PI/3*i-Math.PI/2;return[h.x
 /* ---- rules ---- */
 const freeV=i=>G.vo[i]<0&&V[i].n.every(n=>G.vo[n]<0);
 function spots(k,p){
- if(G.setup>=4&&k!='cat'&&count(p,k)>=MAX[k])return[];
- if(k=='house')return V.map((v,i)=>i).filter(i=>freeV(i)&&(G.setup<4||V[i].e.some(e=>G.eo[e]===p)));
+ if(!inSetup()&&k!='cat'&&count(p,k)>=MAX[k])return[];
+ if(k=='house')return V.map((v,i)=>i).filter(i=>freeV(i)&&(inSetup()||V[i].e.some(e=>G.eo[e]===p)));
  if(k=='villa')return V.map((v,i)=>i).filter(i=>G.vo[i]===p&&!G.vb[i]);
- if(k=='path')return E.map((e,i)=>i).filter(i=>{const e=E[i];if(G.eo[i]>=0)return 0;if(G.setup<4)return e.a==G.last||e.b==G.last;return[e.a,e.b].some(v=>G.vo[v]===p||G.vo[v]<0&&V[v].e.some(x=>G.eo[x]===p))});
+ if(k=='path')return E.map((e,i)=>i).filter(i=>{const e=E[i];if(G.eo[i]>=0)return 0;if(inSetup())return e.a==G.last||e.b==G.last;return[e.a,e.b].some(v=>G.vo[v]===p||G.vo[v]<0&&V[v].e.some(x=>G.eo[x]===p))});
  return hexes.map((h,i)=>i).filter(i=>i!=G.cat)}
 const at=(k,i)=>k=='path'?E[i]:k=='cat'?hexes[i]:V[i];
 const value=i=>{const ks=new Set;return V[i].h.reduce((s,h)=>{ks.add(G.ks[h]);return s+pips(G.ns[h])},0)+ks.size};
 function begin(k){G.mode=k;G.phase='place';const cs=spots(k,G.cur);G.sel=k=='house'||k=='villa'?cs.slice().sort((a,b)=>value(b)-value(a))[0]:k=='cat'?cs.reduce((a,b)=>Math.hypot(hexes[a].x-CX,hexes[a].y-CY)<Math.hypot(hexes[b].x-CX,hexes[b].y-CY)?a:b):cs[0];changed()}
-function nav(dx,dy){const o=at(G.mode,G.sel);let best=-1,bs=1e9;for(const i of spots(G.mode,G.cur)){if(i==G.sel)continue;const a=at(G.mode,i),x=a.x-o.x,y=a.y-o.y,f=x*dx+y*dy,s=Math.abs(x*dy)+Math.abs(y*dx);if(f<8)continue;const z=f+s*1.8;if(z<bs){bs=z;best=i}}if(best>=0){G.sel=best;beep(500,.05)}}
-function road(p){let best=0;const go=(v,used)=>{best=Math.max(best,used.size);if(used.size&&G.vo[v]===1-p)return;for(const e of V[v].e)if(G.eo[e]===p&&!used.has(e)){used.add(e);go(E[e].a==v?E[e].b:E[e].a,used);used.delete(e)}};V.forEach((_,i)=>go(i,new Set));return best}
-function longest(){const r=[road(0),road(1)],h=G.lr;if(h>=0&&r[h]>=5&&r[h]>=r[1-h])return;const w=r[0]==r[1]?-1:r[0]>r[1]?0:1;G.lr=w>=0&&r[w]>=5?w:-1;if(G.lr>=0&&G.lr!=h)say(`הדרך הארוכה ביותר עוברת אל ${NAME[G.lr]}: 2 נקודות`)}
-function gain(p,k,n,from){G.res[p][k]+=n;for(let i=0;i<n;i++){const[fx,fy]=from.v?PT(from.x,from.y):[from.x,from.y];fly.push({k,x:fx,y:fy,tx:p?150:1130,ty:290,d:-i*.15-fly.length*.05})}}
+/* one step in one of eight directions: nearest spot, strongly preferring the ones straight ahead */
+function step(list,k,from,dx,dy){const o=at(k,from);let best=-1,bs=1e9;for(const i of list){if(i==from)continue;const a=at(k,i),x=a.x-o.x,y=a.y-o.y,L=Math.hypot(x,y),q=(x*dx+y*dy)/L;if(q<.2)continue;const z=L/q**5;if(z<bs){bs=z;best=i}}return best}
+function nav(dx,dy){const i=step(spots(G.mode,G.cur),G.mode,G.sel,dx,dy);if(i>=0){G.sel=i;beep(500,.05)}}
+function road(p){let best=0;const go=(v,used)=>{best=Math.max(best,used.size);if(used.size&&G.vo[v]>=0&&G.vo[v]!==p)return;for(const e of V[v].e)if(G.eo[e]===p&&!used.has(e)){used.add(e);go(E[e].a==v?E[e].b:E[e].a,used);used.delete(e)}};V.forEach((_,i)=>go(i,new Set));return best}
+function longest(){const r=P4.map(p=>G.on.includes(p)?road(p):0),h=G.lr,m=Math.max(...r),top=P4.filter(p=>r[p]==m);if(h>=0&&m>=5&&r[h]==m)return;G.lr=m>=5&&top.length==1?top[0]:-1;if(G.lr>=0&&G.lr!=h)say(`הדרך הארוכה ביותר עוברת אל ${NAME[G.lr]}: 2 נקודות`)}
+function gain(p,k,n,from){G.res[p][k]+=n;for(let i=0;i<n;i++){const[fx,fy]=from.v?PT(from.x,from.y):[from.x,from.y];fly.push({k,x:fx,y:fy,tx:spot(p).m,ty:spot(p).y+120,d:-i*.15-fly.length*.05})}}
 const MID={x:640,y:334};
-function won(){const p=G.cur;if(G.setup<4||points(p)<WIN)return 0;G.win=p;G.phase='end';say('');tune([523,659,784,1047]);party();changed();return 1}
-function party(){conf=Array.from({length:100},()=>({x:rnd(W),y:-rnd(600),v:160+rnd(220),r:rnd(6),k:[COL[0],COL[1],'#ffd84a','#fff'][rnd(4)]}))}
+function won(){const p=G.cur;if(inSetup()||points(p)<WIN)return 0;G.win=p;G.phase='end';say('');tune([523,659,784,1047]);party();changed();return 1}
+function party(){conf=Array.from({length:100},()=>({x:rnd(W),y:-rnd(600),v:160+rnd(220),r:rnd(6),k:[LINE[G.win],LINE[G.win],'#ffd84a','#fff'][rnd(4)]}))}
 function to(ph){if(won())return;G.phase=ph;changed()}
 function confirm(){const p=G.cur,k=G.mode,s=G.sel;if(!spots(k,p).includes(s))return;beep(300,.15,'square',.05,600);
- if(k=='cat'){G.cat=s;const o=1-p;if(hexes[s].v.some(v=>G.vo[v]===o)&&total(o)){const bag=R5.flatMap(r=>Array(G.res[o][r]).fill(r)),r=bag[rnd(bag.length)];G.res[o][r]--;gain(p,r,1,hexes[s]);say(`השודד גנב קלף מ${NAME[o]}!`)}else say('השודד התמקם. אין ממי לגנוב');return to(G.back)}
- if(k=='path'){G.eo[s]=p;if(G.setup<4){G.setup++;G.last=-1;G.cur=[0,1,1,0,0][G.setup];if(G.setup<4){say(`${NAME[G.cur]}, תורך לבחור מקום ליישוב`);return begin('house')}say('האי מוכן. יוצאים לדרך!');return to('roll')}
+ if(k=='cat'){G.cat=s;G.vic=others(p).filter(o=>total(o)&&hexes[s].v.some(v=>G.vo[v]===o));if(G.vic.length>1){say(`${NAME[p]}, ממי גונבים?`);return to('rob')}if(G.vic.length)return steal(G.vic[0]);say('השודד התמקם. אין ממי לגנוב');return to(G.back)}
+ if(k=='path'){G.eo[s]=p;if(inSetup()){const n=G.on.length;G.setup++;G.turn++;G.last=-1;G.cur=G.on[G.setup<n?G.setup:G.setup<2*n?2*n-1-G.setup:0];if(inSetup()){say(`${NAME[G.cur]}, תורך לבחור מקום ליישוב`);return begin('house')}say('האי מוכן. יוצאים לדרך!');return to('roll')}
   if(G.free>0)G.free--;else pay(p,'path');longest();if(won())return;if(G.free>0&&spots('path',p).length)return begin('path');G.free=0;return to('main')}
  G.vo[s]=p;
- if(k=='house'){if(G.setup<4){G.last=s;if(G.setup>=2)for(const h of V[s].h)if(G.ks[h]<5)gain(p,G.ks[h],1,hexes[h]);say(`${NAME[p]}, לאן יוצא הכביש?`);return begin('path')}pay(p,'house');say(`${NAME[p]}: יישוב חדש!`);longest()}
+ if(k=='house'){if(inSetup()){G.last=s;if(G.setup>=G.on.length)for(const h of V[s].h)if(G.ks[h]<5)gain(p,G.ks[h],1,hexes[h]);say(`${NAME[p]}, לאן יוצא הכביש?`);return begin('path')}pay(p,'house');say(`${NAME[p]}: יישוב חדש!`);longest()}
  else{pay(p,'villa');G.vb[s]=1;say(`${NAME[p]}: יישוב הפך לעיר!`)}
  to('main')}
+function steal(o){const p=G.cur,bag=R5.flatMap(r=>Array(G.res[o][r]).fill(r)),r=bag[rnd(bag.length)];G.res[o][r]--;gain(p,r,1,hexes[G.cat]);G.vic=[];say(`השודד של ${NAME[p]} גנב קלף מ${NAME[o]}!`);to(G.back)}
 function roll(){G.phase='wait';changed();rolling=.9;const my=seq;for(let i=0;i<6;i++)setTimeout(()=>beep(180+rnd(200),.05,'square',.04),i*130);
- setTimeout(()=>{if(my!=seq)return;rolling=0;G.dice=[1+rnd(6),1+rnd(6)];const s=sum(G.dice);
-  if(s==7){beep(500,.5,'sawtooth',.05,200);G.back='main';G.drop=[0,1].map(p=>total(p)>7?Math.floor(total(p)/2):0);G.ds=[Z(),Z()];if(sum(G.drop)){say('יצא 7! מי שיש לו יותר מ־7 קלפים זורק חצי');return to('drop')}say(`יצא 7! ${NAME[G.cur]}, לאן הולך השודד?`);return begin('cat')}
-  const due=[Z(),Z()],src=[];hexes.forEach((h,i)=>{if(G.ns[i]!=s)return;glow[i]=1.6;if(i==G.cat)return;for(const v of h.v)if(G.vo[v]>=0){const n=1+G.vb[v];due[G.vo[v]][G.ks[i]]+=n;src.push([G.vo[v],G.ks[i],n,h])}});
-  const left=R5.map(bank),both=R5.map(k=>due[0][k]&&due[1][k]&&due[0][k]+due[1][k]>left[k]);let any=0;
+ setTimeout(()=>{if(my!=seq)return;rolling=0;G.dice=[1+rnd(6),1+rnd(6)];G.rolled=1;const s=sum(G.dice),me=NAME[G.cur];
+  if(s==7){beep(500,.5,'sawtooth',.05,200);G.back='main';G.drop=P4.map(p=>total(p)>7?Math.floor(total(p)/2):0);G.ds=P4.map(Z);if(sum(G.drop)){say(me+': יצא 7! מי שיש לו יותר מ־7 קלפים זורק חצי');return to('drop')}say(`${me}: יצא 7! לאן הולך השודד?`);return begin('cat')}
+  const due=P4.map(Z),src=[];hexes.forEach((h,i)=>{if(G.ns[i]!=s)return;glow[i]=1.6;if(i==G.cat)return;for(const v of h.v)if(G.vo[v]>=0){const n=1+G.vb[v];due[G.vo[v]][G.ks[i]]+=n;src.push([G.vo[v],G.ks[i],n,h])}});
+  const left=R5.map(bank),both=R5.map(k=>due.filter(d=>d[k]).length>1&&due.reduce((a,d)=>a+d[k],0)>left[k]);let any=0;
   for(const[p,k,n,h]of src){if(both[k])continue;const m=Math.min(n,left[k]);left[k]-=m;if(m){gain(p,k,m,h);any=1}}
-  say(any?`יצא ${s}. הקלפים נשלחו לטלפונים`:`יצא ${s}. הפעם אף אחד לא קיבל`);if(any)tune([660,880]);to('main')},900)}
+  const got=G.on.map(p=>[p,sum(due[p].map((n,k)=>both[k]?0:n))]).filter(a=>a[1]);say(`${me}: יצא ${s}. `+(any?'קיבלו קלפים: '+got.map(([p,n])=>`${NAME[p]} ${n}`).join(', '):'הפעם אף אחד לא קיבל'));if(any)tune([660,880]);to('main')},900)}
 function buyCard(){if(!can(G.cur,'card')||!G.deck.length)return;pay(G.cur,'card');const d=G.deck.pop();G.dev[G.cur][d]++;G.nw[d]++;tune([600,750]);say(`${NAME[G.cur]}: קלף פיתוח חדש, סודי`);to('main')}
 const playable=(p,d)=>p==G.cur&&!G.played&&d!=1&&G.dev[p][d]-G.nw[d]>0&&(G.phase=='main'||G.phase=='roll'&&d==0)&&(d!=2||spots('path',p).length);
 function playCard(p,d){if(!playable(p,d))return;G.dev[p][d]--;G.played=1;tune([500,700,900]);const n=NAME[p];
- if(d==0){G.kn[p]++;if(G.kn[p]>=3&&G.la!==p&&(G.la<0||G.kn[p]>G.kn[1-p]))G.la=p;G.back=G.phase;if(won())return;say(`${n}: אביר! לאן הולך השודד?`);return begin('cat')}
+ if(d==0){G.kn[p]++;if(G.kn[p]>=3&&G.la!==p&&(G.la<0||G.kn[p]>G.kn[G.la]))G.la=p;G.back=G.phase;if(won())return;say(`${n}: אביר! לאן הולך השודד?`);return begin('cat')}
  if(d==2){G.free=2;say(`${n}: שני כבישים בחינם`);return begin('path')}
  G.pick={k:d,l:[]};say(d==3?`${n}: קלף שפע, שני משאבים לבחירה`:`${n}: מונופול!`);to('pick')}
-function pickRes(k){const p=G.cur,o=1-p;if(G.pick.k==4){const n=G.res[o][k];G.res[o][k]=0;if(n)gain(p,k,n,{x:o?150:1130,y:290});say(`מונופול על ${RN[k]}: ${n} קלפים עברו ל${NAME[p]}`);G.pick=null;return to('main')}
+function pickRes(k){const p=G.cur;if(G.pick.k==4){let n=0;for(const o of others(p)){const m=G.res[o][k];if(!m)continue;G.res[o][k]=0;n+=m;gain(p,k,m,{x:spot(o).m,y:spot(o).y+120})}say(`מונופול על ${RN[k]}: ${n} קלפים עברו ל${NAME[p]}`);G.pick=null;return to('main')}
  if(bank(k)<1)return;gain(p,k,1,MID);G.pick.l.push(k);if(G.pick.l.length>1){G.pick=null;return to('main')}changed()}
-function endTurn(){G.cur=1-G.cur;G.nw=Z();G.played=0;G.tr={g:Z(),w:Z()};say(`התור של ${NAME[G.cur]}`);to('roll')}
+function endTurn(){G.cur=G.on[(G.on.indexOf(G.cur)+1)%G.on.length];G.turn++;G.nw=Z();G.played=0;G.tr={g:Z(),w:Z()};say(`התור של ${NAME[G.cur]}`);to('roll')}
 function bankOk(p){const{g,w}=G.tr;return sum(w)>0&&R5.every(k=>g[k]<=G.res[p][k]&&!(g[k]&&w[k])&&g[k]%rate(p,k)==0&&w[k]<=bank(k))&&R5.reduce((s,k)=>s+g[k]/rate(p,k),0)==sum(w)}
 const dealOk=p=>{const{g,w}=G.tr;return sum(g)>0&&sum(w)>0&&R5.every(k=>g[k]<=G.res[p][k]&&!(g[k]&&w[k]))};
 
 /* ---- every tap ends here, from this screen or from a phone ---- */
-const DIRS={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]},isR=v=>R5.includes(v);
+const D7=Math.SQRT1_2,DIRS={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0],ur:[D7,-D7],ul:[-D7,-D7],dr:[D7,D7],dl:[-D7,D7]},isR=v=>R5.includes(v);
 function act(p,a,v){const ph=G.phase,cur=p==G.cur;
- if(a=='new')return ph=='end'||p<0||v===1?fresh():0;
- if(a=='bot'){bot=!bot;$('bot').setAttribute('aria-pressed',bot);return changed()}
+ if(a=='new')return ph=='end'||p<0||v===1?lobby():0;
+ if(ph=='lobby'){if(a!='go')return;const on=Net.role=='tv'?Net.seats():P4.slice(0,Math.max(2,Math.min(4,v|0)));if(Net.role!='tv')return fresh(on,v===1?1:-1);if(on.length>1)return fresh(on);if(on.length){const b=on[0]?0:1;return fresh([on[0],b],b)}return}
+ if(ph=='end'||!G.on.includes(p))return;
  if(ph=='drop'){const n=G.drop[p],d=G.ds[p];if(!n)return;if(a=='x'&&isR(v)&&sum(d)<n&&d[v]<G.res[p][v]){d[v]++;return changed()}if(a=='clr'){G.ds[p]=Z();return changed()}
   if(a=='ok'&&sum(d)==n){R5.forEach(k=>G.res[p][k]-=d[k]);G.drop[p]=0;if(!sum(G.drop)){say(`${NAME[G.cur]}, לאן הולך השודד?`);return begin('cat')}changed()}return}
- if(ph=='offer'){if(a=='no'){say('אין עסקה');return to('main')}if(a=='yes'&&!cur){const{g,w}=G.offer,q=G.cur;if(R5.some(k=>G.res[p][k]<w[k]||G.res[q][k]<g[k]))return;R5.forEach(k=>{G.res[q][k]+=w[k]-g[k];G.res[p][k]+=g[k]-w[k]});G.tr={g:Z(),w:Z()};say('עסקה!');tune([660,990]);to('main')}return}
+ if(ph=='offer'){if(a=='no'){if(cur){say(`${NAME[p]} ביטל/ה את ההצעה`);return to('main')}if(G.ans[p])return;G.ans[p]=1;if(others(G.cur).every(q=>G.ans[q])){say('אין עסקה הפעם');return to('main')}return changed()}if(a=='yes'&&!cur){const{g,w}=G.offer,q=G.cur;if(R5.some(k=>G.res[p][k]<w[k]||G.res[q][k]<g[k]))return;R5.forEach(k=>{G.res[q][k]+=w[k]-g[k];G.res[p][k]+=g[k]-w[k]});G.tr={g:Z(),w:Z()};say(`עסקה! ${NAME[q]} ו${NAME[p]} החליפו קלפים`);tune([660,990]);to('main')}return}
  if(!cur)return;
  if(a=='dev')return isR(v)&&playCard(p,v);
  if(ph=='roll'&&a=='roll')return roll();
- if(ph=='place'){if(DIRS[a])return nav(...DIRS[a]);if(a=='ok')return confirm();if(a=='back'&&G.setup>=4&&G.mode!='cat'&&!G.free)return to('main');return}
+ if(ph=='place'){if(DIRS[a])return nav(...DIRS[a]);if(a=='ok')return confirm();if(a=='back'&&!inSetup()&&G.mode!='cat'&&!G.free)return to('main');return}
+ if(ph=='rob'&&a=='vic'&&G.vic.includes(v))return steal(v);
  if(ph=='pick'&&a=='x'&&isR(v))return pickRes(v);
  if(ph=='main'){if(COST[a]&&a!='card'&&can(p,a)&&spots(a,p).length)return begin(a);if(a=='card')return buyCard();if(a=='trade')return to('trade');if(a=='end')return endTurn();return}
  if(ph=='trade'){if((a=='g'||a=='w')&&isR(v)){const l=G.tr[a];if(a=='g'?l[v]<G.res[p][v]:l[v]<9)l[v]++;return changed()}if(a=='clr'){G.tr={g:Z(),w:Z()};return changed()}if(a=='back')return to('main');
   if(a=='bank'&&bankOk(p)){R5.forEach(k=>{G.res[p][k]-=G.tr.g[k];if(G.tr.w[k])gain(p,k,G.tr.w[k],MID)});G.tr={g:Z(),w:Z()};say(`${NAME[p]}: עסקה עם הבנק`);return to('main')}
-  if(a=='offer'&&dealOk(p)&&!bot){G.offer=JSON.parse(JSON.stringify(G.tr));say(`${NAME[p]}: יש לי הצעה בשבילך`);return to('offer')}}}
+  if(a=='offer'&&dealOk(p)&&G.bot<0){G.ans=[0,0,0,0];G.oid++;G.offer=JSON.parse(JSON.stringify(G.tr));say(`${NAME[p]} מציע/ה עסקה`);return to('offer')}}}
 
-/* ---- computer player (Odeya) ---- */
+/* ---- computer player ---- */
 let botT=0;
-function botGo(){if(!bot||Net.role=='home'||G.phase=='end'||G.phase=='wait'||botT||Net.isPhone())return;if(!(G.cur==0||G.phase=='drop'&&G.drop[0]))return;const my=seq;
- botT=setTimeout(()=>{botT=0;if(my!=seq||!bot)return;const ph=G.phase,me=G.res[0];
- if(ph=='drop'){if(G.drop[0]){while(sum(G.ds[0])<G.drop[0]){const k=R5.slice().sort((a,b)=>me[b]-G.ds[0][b]-me[a]+G.ds[0][a])[0];G.ds[0][k]++}act(0,'ok')}return}
- if(G.cur!=0)return;
- const catHurts=hexes[G.cat].v.some(v=>G.vo[v]===0);
- if(ph=='roll')return playable(0,0)&&catHurts?playCard(0,0):roll();
- if(ph=='place'){const cs=spots(G.mode,0),f=v=>freeV(v)?value(v):V[v].n.filter(freeV).reduce((s,n)=>Math.max(s,value(n)*.6),0),own=v=>G.vo[v]===0||V[v].e.some(x=>G.eo[x]===0);
-  const sc=G.mode=='path'?i=>Math.max(own(E[i].a)?0:f(E[i].a),own(E[i].b)?0:f(E[i].b)):G.mode=='cat'?i=>hexes[i].v.reduce((s,v)=>s+(G.vo[v]===1?1:G.vo[v]===0?-1.5:0),0)*(pips(G.ns[i])||.1):value;
-  G.sel=cs.slice().sort((a,b)=>sc(b)-sc(a))[0];return setTimeout(()=>{if(my==seq&&G.phase=='place'&&G.cur==0)confirm()},500)}
- const hs=spots('house',0).length,goal=spots('villa',0).length&&me[4]+me[3]>1?'villa':hs?'house':spots('path',0).length?'path':'card',need=R5.find(r=>COST[goal][r]>me[r]);
+function botGo(){const me0=G.bot;if(me0<0||G.phase=='lobby'||Net.role=='home'||G.phase=='end'||G.phase=='wait'||botT||Net.isPhone())return;if(!(G.cur==me0||G.phase=='drop'&&G.drop[me0]))return;const my=seq;
+ botT=setTimeout(()=>{botT=0;if(my!=seq)return;const ph=G.phase,me=G.res[me0];
+ if(ph=='drop'){if(G.drop[me0]){while(sum(G.ds[me0])<G.drop[me0]){const k=R5.slice().sort((a,b)=>me[b]-G.ds[me0][b]-me[a]+G.ds[me0][a])[0];G.ds[me0][k]++}act(me0,'ok')}return}
+ if(G.cur!=me0)return;
+ const catHurts=hexes[G.cat].v.some(v=>G.vo[v]===me0);
+ if(ph=='roll')return playable(me0,0)&&catHurts?playCard(me0,0):roll();
+ if(ph=='place'){const cs=spots(G.mode,me0),f=v=>freeV(v)?value(v):V[v].n.filter(freeV).reduce((s,n)=>Math.max(s,value(n)*.6),0),own=v=>G.vo[v]===me0||V[v].e.some(x=>G.eo[x]===me0);
+  const sc=G.mode=='path'?i=>Math.max(own(E[i].a)?0:f(E[i].a),own(E[i].b)?0:f(E[i].b)):G.mode=='cat'?i=>hexes[i].v.reduce((s,v)=>s+(G.vo[v]>=0&&G.vo[v]!==me0?1:G.vo[v]===me0?-1.5:0),0)*(pips(G.ns[i])||.1):value;
+  G.sel=cs.slice().sort((a,b)=>sc(b)-sc(a))[0];return setTimeout(()=>{if(my==seq&&G.phase=='place'&&G.cur==me0)confirm()},500)}
+ const hs=spots('house',me0).length,goal=spots('villa',me0).length&&me[4]+me[3]>1?'villa':hs?'house':spots('path',me0).length?'path':'card',need=R5.find(r=>COST[goal][r]>me[r]);
  if(ph=='pick')return pickRes(need??rnd(5));
  if(ph=='trade'||ph=='offer')return to('main');
- for(const k of['villa','house'])if(can(0,k)&&spots(k,0).length)return begin(k);
- for(const d of[2,3,4,0])if(playable(0,d)&&(d||G.kn[0]>=2||catHurts))return playCard(0,d);
- if(can(0,'path')&&spots('path',0).length&&(!hs||total(0)>7))return begin('path');
- const give=R5.find(r=>me[r]-COST[goal][r]>=rate(0,r));if(need!=null&&give!=null&&bank(need)){me[give]-=rate(0,give);gain(0,need,1,MID);return to('main')}
- if(can(0,'card')&&G.deck.length&&(total(0)>5||!hs))return buyCard();
+ for(const k of['villa','house'])if(can(me0,k)&&spots(k,me0).length)return begin(k);
+ for(const d of[2,3,4,0])if(playable(me0,d)&&(d||G.kn[me0]>=2||catHurts))return playCard(me0,d);
+ if(can(me0,'path')&&spots('path',me0).length&&(!hs||total(me0)>7))return begin('path');
+ const give=R5.find(r=>me[r]-COST[goal][r]>=rate(me0,r));if(need!=null&&give!=null&&bank(need)){me[give]-=rate(me0,give);gain(me0,need,1,MID);return to('main')}
+ if(can(me0,'card')&&G.deck.length&&(total(me0)>5||!hs))return buyCard();
  endTurn()},600)}
 
 /* ---- phones ---- */
 const AR={u:'M12 4l8 12H4z',d:'M12 20L4 8h16z',l:'M4 12l12-8v16z',r:'M20 12L8 4v16z'};
 const B=(a,v,h,cls='act',off=0)=>`<button class="${cls}" data-a="${a}" data-v="${v}" ${off?'disabled':''}>${h}</button>`;
 const row=(a,cnt,dim)=>`<div class="hand">${R5.map(k=>`<button data-a="${a}" data-v="${k}" aria-label="${RN[k]}" class="${cnt[k]?'on':dim?.(k)?'z':''}">${im(k)}${cnt[k]||'+'}</button>`).join('')}</div>`;
+const P5=[0,2,3,4,1],safe=s=>String(s).replace(/[&<>"'`]/g,'').slice(0,120);let here=[];
 const many=l=>R5.flatMap(k=>Array(l[k]).fill(im(k))).join('');
-function phones(){for(const p of[0,1]){const el=$('s'+p),mine=p==G.cur,ph=G.phase,me=G.res[p];let b='';const ar=(k,n)=>`<button data-a="${k}" aria-label="${n}"><svg viewBox="0 0 24 24"><path d="${AR[k]}" fill="currentColor"/></svg></button>`;
- const cards=()=>{const l=[0,2,3,4].filter(d=>G.dev[p][d]);return(l.length||G.dev[p][1]?`<div class="devs">${l.map(d=>B('dev',d,`${DEV[d]} ×${G.dev[p][d]}`,'dv',!playable(p,d))).join('')}${G.dev[p][1]?`<span class="dv">נקודת ניצחון ×${G.dev[p][1]}</span>`:''}</div>`:'')};
+const look=[-1,-1,-1,-1]; // the development card each player is reading right now, kept on that phone only
+const why=(p,d)=>d==1?'':p!=G.cur?'אפשר להשתמש רק בתור שלך':G.played?'כבר השתמשת בקלף פיתוח בתור הזה':G.dev[p][d]-G.nw[d]<1?'הקלף נקנה עכשיו. אפשר להשתמש בו מהתור הבא שלך':'אי אפשר להשתמש בו ברגע הזה';
+const feed=()=>{const s=sum(G.dice);return`<div class="feed" aria-live="polite">${G.phase=='wait'?'<span class="sum">?</span>':G.rolled?`<span class="sum ${s==7?'r':''}" aria-label="יצא ${s}">${s}</span>`:''}<span>${G.phase=='wait'?`${NAME[G.cur]}: הקוביות מתגלגלות…`:safe(G.log[0]||'מתחילים')}</span></div>`};
+const moves=()=>G.log.length>1?`<ul class="log">${G.log.slice(1).map(m=>`<li>${safe(m)}</li>`).join('')}</ul>`:'';
+const chips=l=>`<div class="who2">${l.map(i=>`<b style="background:${['#c92452','#1c5fd0','#dfd6c2','#24242b'][i]};color:${i==2?'#1d1712':'#fff'}">${NAME[i]}</b>`).join('')}</div>`;
+function phones(){const lob=G.phase=='lobby',all=Net.role=='all';$('lob').hidden=!(lob&&all);if(lob&&all)$('lob').innerHTML='<p><b>כמה משחקים?</b></p><div><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button></div><button data-n="1">לבד, נגד המחשב</button>';
+ for(const p of P4){const el=$('s'+p),mine=p==G.cur,ph=G.phase,me=G.res[p];let b='';el.parentNode.hidden=all?lob||!G.on.includes(p):p!=Net.me();
+ if(lob||!G.on.includes(p)){const l=lob?here:G.on;el.classList.remove('off');el.innerHTML=`<h2><span>${NAME[p]}</span></h2><p style="margin-top:auto;font-size:18px"><b>${lob?'מי כבר כאן':'המשחק כבר התחיל'}</b></p>${chips(l)}<p style="margin-bottom:auto">${lob?l.length<2?'אפשר לחכות לעוד שחקנים, או להתחיל לבד':'כשכולם כאן, אחד מכם מתחיל':'אפשר להצטרף במשחק הבא'}</p>${lob?B('go','',l.length<2?'לשחק נגד המחשב':`מתחילים, ${l.length} שחקנים`,'act go'):''}`;continue}
+ if(look[p]>=0&&!G.dev[p][look[p]])look[p]=-1;const ar=(k,n)=>`<button data-a="${k}" aria-label="${n}"><svg viewBox="0 0 24 24"><path d="${AR.u}" transform="rotate(${{u:0,ur:45,r:90,dr:135,d:180,dl:225,l:270,ul:315}[k]} 12 12)" fill="currentColor"/></svg></button>`;
+ const cards=()=>{const l=P5.filter(d=>G.dev[p][d]);return l.length?`<div class="devs">${l.map(d=>`<button class="dv" data-l="${d}">${DEV[d]}${G.dev[p][d]>1?' ×'+G.dev[p][d]:''}<small>${DESC[d]}</small></button>`).join('')}</div>`:''};
  if(ph=='end')b=`<p style="margin:auto;font-size:20px;font-weight:800">${p==G.win?'האי שלך!':'כמעט. נקמה?'}</p>`+B('new','','משחק חדש','act go');
- else if(bot&&p==0)b=`<p style="margin:auto">המחשב משחק את ${NAME[0]}</p>`;
- else if(ph=='drop'){const n=G.drop[p];b=n?`<p><b>זורקים ${n} קלפים</b><br>נבחרו ${sum(G.ds[p])}</p>${row('x',G.ds[p],k=>me[k]<=G.ds[p][k])}${B('ok','','לזרוק','act go',sum(G.ds[p])!=n)}${B('clr','','לבחור מחדש','act mid')}`:'<p style="margin:auto">מחכים שהשני יזרוק קלפים</p>'}
- else if(ph=='offer'&&!mine)b=`<p style="margin-top:auto"><b>${NAME[1-p]}: יש לי הצעה</b></p><p>מקבלים</p><div class="many">${many(G.offer.g)}</div><p>נותנים</p><div class="many">${many(G.offer.w)}</div>${B('yes','','סגרנו','act go',R5.some(k=>me[k]<G.offer.w[k]))}${B('no','','לא הפעם','act mid')}`;
+ else if(G.bot==p)b=`<p style="margin:auto">המחשב משחק את ${NAME[p]}</p>`;
+ else if(ph=='drop'){const n=G.drop[p];b=n?`<p><b>זורקים ${n} קלפים</b><br>נבחרו ${sum(G.ds[p])}</p>${row('x',G.ds[p],k=>me[k]<=G.ds[p][k])}${B('ok','','לזרוק','act go',sum(G.ds[p])!=n)}${B('clr','','לבחור מחדש','act mid')}`:'<p style="margin:auto">מחכים שכולם יסיימו לזרוק</p>'}
+ else if(ph=='offer'&&!mine&&G.ans[p])b='<p style="margin:auto">ויתרת על העסקה.<br>מחכים לשאר</p>';
+ else if(ph=='offer'&&!mine)b=`<p style="margin-top:auto"><b>${NAME[G.cur]} מציע/ה עסקה</b></p><p>מקבלים ממנו/ממנה</p><div class="many">${many(G.offer.g)}</div><p>נותנים בתמורה</p><div class="many">${many(G.offer.w)}</div>${B('yes','','סגרנו','act go',R5.some(k=>me[k]<G.offer.w[k]))}${B('no','','לא הפעם','act mid')}`;
  else if(!mine)b=`<p style="margin:auto">התור של ${NAME[G.cur]}.<br>הקלפים שלך סודיים</p>${cards()}`;
  else if(ph=='roll')b=B('roll','','להטיל קוביות','roll')+cards();
  else if(ph=='wait')b='<p style="margin:auto">הקוביות באוויר…</p>';
  else if(ph=='offer')b='<p style="margin:auto">ההצעה נשלחה. מחכים…</p>'+B('no','','לבטל','act mid');
- else if(ph=='pick')b=`<p style="margin-top:auto"><b>${G.pick.k==4?'איזה משאב לוקחים מהשני?':`בוחרים משאב (${G.pick.l.length+1} מתוך 2)`}</b></p><div style="margin-bottom:auto">${row('x',Z(),k=>G.pick.k==3&&!bank(k))}</div>`;
- else if(ph=='place')b=`<p>${{house:'איפה היישוב?',path:'איפה הכביש?',villa:'איזה יישוב הופך לעיר?',cat:'לאן הולך השודד?'}[G.mode]}</p><div class="pad"><i></i>${ar('u','למעלה')}<i></i>${ar('l','שמאלה')}<button class="ok" data-a="ok">כאן</button>${ar('r','ימינה')}<i></i>${ar('d','למטה')}<i></i></div>${G.setup>=4&&G.mode!='cat'&&!G.free?B('back','','ביטול','act mid'):''}`;
- else if(ph=='trade')b=`<p><b>אני נותן/ת</b></p>${row('g',G.tr.g,k=>me[k]<=G.tr.g[k])}<p><b>אני רוצה</b></p>${row('w',G.tr.w)}<p>בנק: ${R5.map(k=>`<span class="rt">${im(k)}${rate(p,k)}:1</span>`).join('')}</p>${B('bank','','לבנק','act go',!bankOk(p))}${bot?'':B('offer','',`להציע ל${NAME[1-p]}`,'act go',!dealOk(p))}<div class="two">${B('clr','','לנקות','act mid')}${B('back','','חזרה','act mid')}</div>`;
+ else if(ph=='rob')b=`<p style="margin-top:auto"><b>ממי גונבים קלף?</b></p>${G.vic.map(o=>B('vic',o,`${NAME[o]}<span>${total(o)} קלפים</span>`)).join('')}<i style="margin-bottom:auto"></i>`;
+ else if(ph=='pick')b=`<p style="margin-top:auto"><b>${G.pick.k==4?'איזה משאב לוקחים מכולם?':`בוחרים משאב (${G.pick.l.length+1} מתוך 2)`}</b></p><div style="margin-bottom:auto">${row('x',Z(),k=>G.pick.k==3&&!bank(k))}</div>`;
+ else if(ph=='place')b=`<p>${{house:'איפה היישוב?',path:'איפה הכביש?',villa:'איזה יישוב הופך לעיר?',cat:'לאן הולך השודד?'}[G.mode]}</p><div class="pad pad8">${ar('ul','למעלה ושמאלה')}${ar('u','למעלה')}${ar('ur','למעלה וימינה')}${ar('l','שמאלה')}<button class="ok" data-a="ok">כאן</button>${ar('r','ימינה')}${ar('dl','למטה ושמאלה')}${ar('d','למטה')}${ar('dr','למטה וימינה')}</div>${!inSetup()&&G.mode!='cat'&&!G.free?B('back','','ביטול','act mid'):''}`;
+ else if(ph=='trade')b=`<p><b>אני נותן/ת</b></p>${row('g',G.tr.g,k=>me[k]<=G.tr.g[k])}<p><b>אני רוצה</b></p>${row('w',G.tr.w)}<p>בנק: ${R5.map(k=>`<span class="rt">${im(k)}${rate(p,k)}:1</span>`).join('')}</p>${B('bank','','לבנק','act go',!bankOk(p))}${G.bot>=0?'':B('offer','',G.on.length>2?'להציע לכולם':`להציע ל${NAME[others(p)[0]]}`,'act go',!dealOk(p))}<div class="two">${B('clr','','לנקות','act mid')}${B('back','','חזרה','act mid')}</div>`;
  else b=Object.keys(COST).map(k=>B(k,'',`${LAB[k]}<span>${many(COST[k])}</span>`,'act',!(can(p,k)&&(k=='card'?G.deck.length:spots(k,p).length)))).join('')+cards()+`<div class="two">${B('trade','','מסחר','act mid')}${B('end','','סיום תור','act go')}</div>`;
- el.classList.toggle('off',!mine&&!['end','offer','drop'].includes(ph));el.innerHTML=`<h2><span>${NAME[p]}</span><span>${points(p)} נק׳</span></h2><div class="hand">${R5.map(k=>`<div class="${me[k]?'':'z'}" aria-label="${RN[k]}: ${me[k]}">${im(k)}<b>${me[k]}</b></div>`).join('')}</div>${b}`}}
+ el.classList.toggle('off',!mine&&!['end','offer','drop'].includes(ph)&&all);el.innerHTML=`<h2><span>${NAME[p]}</span><span>${points(p)} נק׳</span></h2><div class="hand">${R5.map(k=>`<div class="${me[k]?'':'z'}" aria-label="${RN[k]}: ${me[k]}">${im(k)}<b>${me[k]}</b></div>`).join('')}</div>${feed()}${b}${moves()}${look[p]>=0?`<div class="ask"><div><h3>${DEV[look[p]]}</h3><p>${DESC[look[p]]}</p>${look[p]==1?'':playable(p,look[p])?'<p><b>להשתמש בקלף עכשיו?</b></p><button class="act go" data-l="use">להשתמש</button>':`<p><b>${why(p,look[p])}</b></p>`}<button class="act mid" data-l="no">${look[p]!=1&&playable(p,look[p])?'לא עכשיו':'סגירה'}</button></div></div>`:''}`}}
 function changed(){phones();Net.push();save();botGo()}
-const save=()=>{if(!Net.isPhone())try{localStorage.setItem('island2',JSON.stringify({G,bot}))}catch(e){}};
+const save=()=>{if(!Net.isPhone())try{localStorage.setItem('island3',JSON.stringify({G,nm:NAME}))}catch(e){}};
 const go=(p,a,v)=>Net.isPhone()?Net.act(a,v):act(p,a,v);
-document.addEventListener('click',e=>{const b=e.target.closest('.sc button');if(!b)return;const d=b.dataset;go(b.closest('#s0')?0:1,d.a,/^\d$/.test(d.v)?+d.v:'')});
+document.addEventListener('click',e=>{const n=e.target.closest('#lob [data-n]');if(n)return act(-1,'go',+n.dataset.n);const b=e.target.closest('.sc button');if(!b)return;const d=b.dataset,p=+b.closest('.sc').id[1];
+ if(d.l){if(d.l=='use')go(p,'dev',look[p]);look[p]=/^\d$/.test(d.l)?+d.l:-1;return phones()}
+ if(DIRS[d.a]&&e.detail)return; // arrows already answered on press
+ go(p,d.a,/^\d$/.test(d.v)?+d.v:'')});
+/* arrows answer on press and keep moving while held */
+let hold=0;const drop=()=>{clearTimeout(hold);hold=0};
+document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('.pad [data-a]');if(!b||!DIRS[b.dataset.a])return;drop();const p=+b.closest('.sc').id[1],f=()=>{go(p,b.dataset.a);hold=setTimeout(f,170)};go(p,b.dataset.a);hold=setTimeout(f,380)});
+for(const k of['pointerup','pointercancel','blur'])addEventListener(k,drop);
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.sc'))e.preventDefault()});
+/* a phone calls its owner: vibration, a short sound and a flash; the screen stays awake while connected */
+let called=null,wake=null,pc;
+const awake=()=>{if(Net.isPhone()&&!document.hidden&&navigator.wakeLock&&!wake)navigator.wakeLock.request('screen').then(w=>{wake=w;w.addEventListener('release',()=>wake=null)}).catch(()=>{})};
+document.addEventListener('visibilitychange',awake);
+document.addEventListener('pointerdown',()=>{awake();if(Net.isPhone())try{pc=pc||new (self.AudioContext||self.webkitAudioContext)();pc.resume()}catch(e){}});
+function call(){const p=Net.me();if(p<0)return;const k=!G.on.includes(p)||['lobby','end'].includes(G.phase)?'':G.phase=='offer'&&p!=G.cur?(G.ans[p]?'':'offer'+G.oid):G.phase=='drop'?(G.drop[p]?'drop'+G.turn:''):p==G.cur?'turn'+G.turn:'';
+ if(k===called)return;const first=called===null;called=k;if(!k||first)return;try{navigator.vibrate?.(k[0]=='o'?[120,70,120,70,120]:[260,110,260])}catch(e){}
+ const el=$('s'+p);el.classList.remove('hey');void el.offsetWidth;el.classList.add('hey');
+ if(pc)try{(k[0]=='o'?[880,1175]:[660,880]).forEach((f,i)=>{const o=pc.createOscillator(),g=pc.createGain(),n=pc.currentTime+i*.16;o.frequency.value=f;g.gain.setValueAtTime(.12,n);g.gain.exponentialRampToValueAtTime(.0001,n+.3);o.connect(g).connect(pc.destination);o.start(n);o.stop(n+.3)})}catch(e){}}
 const PT=(x,y)=>[x,y];
-cv.onclick=e=>{if(G.phase!='place'||bot&&G.cur==0)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;G.sel=spots(G.mode,G.cur).reduce((a,b)=>{const A=at(G.mode,a),C=at(G.mode,b);const[ax,ay]=PT(A.x,A.y),[bx,by]=PT(C.x,C.y);return Math.hypot(ax-x,ay-y)<=Math.hypot(bx-x,by-y)?a:b})};
-let sure=0;$('new').onclick=()=>{if(sure||G.phase=='end'||G.setup<1){sure=0;$('new').textContent='משחק חדש';return Net.isPhone()?Net.act('new',1):act(-1,'new')}sure=1;$('new').textContent='בטוח?';setTimeout(()=>{sure=0;$('new').textContent='משחק חדש'},3000)};
-$('bot').onclick=()=>Net.isPhone()?Net.act('bot'):act(-1,'bot');
+cv.onclick=e=>{if(G.phase!='place'||G.bot==G.cur)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;G.sel=spots(G.mode,G.cur).reduce((a,b)=>{const A=at(G.mode,a),C=at(G.mode,b);const[ax,ay]=PT(A.x,A.y),[bx,by]=PT(C.x,C.y);return Math.hypot(ax-x,ay-y)<=Math.hypot(bx-x,by-y)?a:b})};
+let sure=0;$('new').onclick=()=>{if(sure||['end','lobby'].includes(G.phase)){sure=0;$('new').textContent='משחק חדש';return Net.isPhone()?Net.act('new',1):act(-1,'new')}sure=1;$('new').textContent='בטוח?';setTimeout(()=>{sure=0;$('new').textContent='משחק חדש'},3000)};
 addEventListener('keydown',e=>{const k={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r'}[e.key];if(k&&!Net.isPhone()&&G.phase=='place'){e.preventDefault();nav(...DIRS[k])}});
 
 /* ---- checking a state that came from a save or from the TV ---- */
 function valid(s){const A=(a,n,lo,hi)=>Array.isArray(a)&&a.length==n&&a.every(v=>Number.isInteger(v)&&v>=lo&&v<=hi),I=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi,q=o=>o&&A(o.g,5,0,19)&&A(o.w,5,0,19);
- return s&&A(s.ks,19,0,5)&&A(s.ns,19,0,12)&&A(s.hb,9,0,5)&&A(s.vo,54,-1,1)&&A(s.vb,54,0,1)&&A(s.eo,72,-1,1)&&[0,1].every(p=>A(s.res?.[p],5,0,19)&&A(s.dev?.[p],5,0,25)&&A(s.ds?.[p],5,0,19))&&A(s.nw,5,0,25)&&A(s.kn,2,0,14)&&A(s.drop,2,0,60)&&A(s.dice,2,1,6)&&Array.isArray(s.deck)&&A(s.deck,s.deck.length,0,4)&&I(s.played,0,1)&&I(s.cur,0,1)&&I(s.setup,0,4)&&I(s.last,-1,53)&&I(s.cat,0,18)&&I(s.lr,-1,1)&&I(s.la,-1,1)&&I(s.free,0,2)&&I(s.win,-1,1)&&PHASES.includes(s.phase)&&MODES.includes(s.mode)&&['roll','main'].includes(s.back)&&q(s.tr)&&(s.offer===null||q(s.offer))&&(s.phase!='offer'||s.offer)&&(s.pick===null||I(s.pick.k,3,4)&&Array.isArray(s.pick.l))&&(s.phase!='pick'||s.pick)&&(s.phase!='end'||s.win>=0)}
-const view=()=>({nm:NAME,G:{...G,msg:'',sel:0,deck:G.deck.map(()=>0)},bot});
+ return s&&A(s.ks,19,0,5)&&A(s.ns,19,0,12)&&A(s.hb,9,0,5)&&A(s.vo,54,-1,3)&&A(s.vb,54,0,1)&&A(s.eo,72,-1,3)&&P4.every(p=>A(s.res?.[p],5,0,19)&&A(s.dev?.[p],5,0,25)&&A(s.ds?.[p],5,0,19))&&A(s.nw,5,0,25)&&A(s.kn,4,0,14)&&A(s.drop,4,0,60)&&A(s.ans,4,0,1)&&Array.isArray(s.vic)&&A(s.vic,s.vic.length,0,3)&&Array.isArray(s.on)&&s.on.length>1&&A(s.on,s.on.length,0,3)&&s.on.includes(s.cur)&&I(s.bot,-1,3)&&I(s.turn,0,1e6)&&I(s.oid,0,1e6)&&I(s.rolled,0,1)&&Array.isArray(s.log)&&s.log.length<13&&A(s.dice,2,1,6)&&Array.isArray(s.deck)&&A(s.deck,s.deck.length,0,4)&&I(s.played,0,1)&&I(s.cur,0,3)&&I(s.setup,0,8)&&I(s.last,-1,53)&&I(s.cat,0,18)&&I(s.lr,-1,3)&&I(s.la,-1,3)&&I(s.free,0,2)&&I(s.win,-1,3)&&PHASES.includes(s.phase)&&MODES.includes(s.mode)&&['roll','main'].includes(s.back)&&q(s.tr)&&(s.offer===null||q(s.offer))&&(s.phase!='offer'||s.offer)&&(s.pick===null||I(s.pick.k,3,4)&&Array.isArray(s.pick.l))&&(s.phase!='pick'||s.pick)&&(s.phase!='end'||s.win>=0)}
+const view=()=>({nm:NAME,G:{...G,msg:'',sel:0,deck:G.deck.map(()=>0)},here:Net.seats()});
 let lastView='';
-function fromTv(d){const k=JSON.stringify(d);if(k==lastView||!valid(d?.G))return;lastView=k;[0,1].forEach(i=>{if(d.nm?.[i])NAME[i]=esc(d.nm[i])});G=d.G;bot=!!d.bot;$('bot').setAttribute('aria-pressed',bot);phones()}
+function fromTv(d){const k=JSON.stringify(d);if(k==lastView||!valid(d?.G))return;lastView=k;P4.forEach(i=>{if(d.nm?.[i])NAME[i]=esc(d.nm[i])});G=d.G;here=(Array.isArray(d.here)?d.here:[]).filter(i=>P4.includes(i));phones();call()}
 
 /* ---- frame ---- */
+/* where each player's panel sits: two tall ones, or up to four small ones clockwise from the top right */
+const spot=p=>{const n=G.on.length,i=Math.max(0,G.on.indexOf(p)),[r,b]=n<3?[!i,0]:[i<2,n<4?i==1:i==1||i==2],x=r?1054:10;return{x,y:n<3?20:b?262:14,m:x+108,small:n>2}};
 let last=0;
 function frame(n){requestAnimationFrame(frame);const d=Math.min(.05,(n-last)/1000||0);last=n;t+=d;if(rolling>0)rolling=Math.max(.02,rolling-d);if(Net.isPhone())return;c.setTransform(K,0,0,K,0,0);const cur=G.cur,aim=G.phase=='place'&&G.sel>=0;
  {c.drawImage(base,0,0,W,H);
  hexes.forEach((h,i)=>{if(glow[i]>0){glow[i]-=d;c.globalAlpha=Math.max(0,Math.min(1,glow[i])*(.45+.25*Math.sin(t*14)));poly(c,hexP(h,.9),'#fff');c.globalAlpha=1}});
  E.forEach((e,i)=>{if(G.eo[i]<0)return;stick(c,V[e.a],V[e.b],G.eo[i])});
  }
- if(G.phase=='place')for(const i of spots(G.mode,cur)){const a=at(G.mode,i),[x,y]=PT(a.x,a.y-(G.mode=='cat'?34:0)),r=G.mode=='cat'?10:8;ell(c,x,y,r,r*.85,'#fff');ell(c,x,y,5,4.3,COL[cur])}
+ if(G.phase=='place')for(const i of spots(G.mode,cur)){const a=at(G.mode,i),[x,y]=PT(a.x,a.y-(G.mode=='cat'?34:0)),r=G.mode=='cat'?10:8;ell(c,x,y,r+1,r*.85+1,OUT[cur]);ell(c,x,y,5,4.3,COL[cur])}
  {V.map((v,i)=>i).sort((a,b)=>V[a].y-V[b].y).forEach(i=>G.vo[i]>=0&&house(c,V[i].x,V[i].y,G.vo[i],G.vb[i]));
  const ch=hexes[G.cat];thief(ch.x+(G.cat==MIDDLE?0:33),ch.y-(G.cat==MIDDLE?0:15))}
- if(aim){const o=at(G.mode,G.sel),[ax,ay]=PT(o.x,o.y),a={x:ax,y:ay},r=30+Math.sin(t*6)*4;c.strokeStyle='#fff';c.lineWidth=11;c.beginPath();c.ellipse(a.x,a.y,r,r,0,0,T);c.stroke();c.strokeStyle=COL[cur];c.lineWidth=6;c.stroke();{if(G.mode=='house'||G.mode=='villa')house(c,a.x,a.y-6,cur,G.mode=='villa');if(G.mode=='cat')thief(a.x,a.y)}}
- for(const p of[0,1]){const x=p?10:1054,w=216,m=x+w/2,on=p==cur&&G.phase!='end';glass(c,x,20,w,404,22,on?COL[p]:'');if(on){c.save();c.globalAlpha=.16+.07*Math.sin(t*3);box(c,x,20,w,404,22,COL[p]);c.restore()}
-  spr(c,'p_city_'+p,m,96,1.2,1.2,.12,1.9);txt(c,NAME[p],m,160,38);txt(c,String(open(p)),m,216,68,'#fff');lab(c,`נקודות מתוך ${WIN}`,m,258,15,'#ffffffb0','center');c.fillStyle='#ffffff2e';c.fillRect(x+22,278,w-44,1);
-  [['קלפים ביד',total(p)],['קלפי פיתוח',sum(G.dev[p])],['דרך ארוכה',road(p),G.lr===p],['אבירים',G.kn[p],G.la===p]].forEach(([a,b,h],i)=>{const y=302+i*31;if(h)box(c,x+12,y-14,w-24,28,9,'#e9b949');lab(c,a+(h?' +2':''),x+w-22,y,18,h?'#1d1712':'#ffffffd9','right');lab(c,String(b),x+22,y,20,h?'#1d1712':'#fff','left')})}
- glass(c,1054,438,216,150,22);die(1110,512,rolling?1+rnd(6):G.dice[0]);die(1210,512,rolling?1+rnd(6):G.dice[1]);
- glass(c,10,438,216,64,22);lab(c,'קלפי פיתוח בקופה',204,470,17,'#ffffffd9','right');lab(c,String(G.deck.length),30,470,22,'#fff','left');
+ if(aim){const o=at(G.mode,G.sel),[ax,ay]=PT(o.x,o.y),a={x:ax,y:ay},r=30+Math.sin(t*6)*4;c.strokeStyle=OUT[cur];c.lineWidth=12;c.beginPath();c.ellipse(a.x,a.y,r,r,0,0,T);c.stroke();c.strokeStyle=COL[cur];c.lineWidth=6;c.stroke();{if(G.mode=='house'||G.mode=='villa')house(c,a.x,a.y-6,cur,G.mode=='villa');if(G.mode=='cat')thief(a.x,a.y)}}
+ G.on.forEach(p=>{const{x,y,m,small}=spot(p),w=216,h=small?240:404,on=p==cur&&!['end','lobby'].includes(G.phase);glass(c,x,y,w,h,22,on?LINE[p]:'');if(on){c.save();c.globalAlpha=.16+.07*Math.sin(t*3);box(c,x,y,w,h,22,LINE[p]);c.restore()}
+  if(small){spr(c,'p_city_'+p,x+52,y+66,1.2,1.2,.12,1.25);lab(c,NAME[p],x+w-18,y+34,NAME[p].length>7?21:26,'#fff','right');lab(c,String(open(p)),x+w-18,y+80,50,'#fff','right');lab(c,'נק׳',x+w-(open(p)>9?84:56),y+90,17,'#ffffffb0','right')}
+  else{spr(c,'p_city_'+p,m,96,1.2,1.2,.12,1.9);txt(c,NAME[p],m,160,38);txt(c,String(open(p)),m,216,68,'#fff');lab(c,`נקודות מתוך ${WIN}`,m,258,15,'#ffffffb0','center')}
+  const y0=small?y+114:278,dy=small?27:31;c.fillStyle='#ffffff2e';c.fillRect(x+22,y0,w-44,1);
+  [['קלפים ביד',total(p)],['קלפי פיתוח',sum(G.dev[p])],['דרך ארוכה',road(p),G.lr===p],['אבירים',G.kn[p],G.la===p]].forEach(([a,b,hi],i)=>{const q=y0+(small?20:24)+i*dy;if(hi)box(c,x+12,q-13,w-24,26,9,'#e9b949');lab(c,a+(hi?' +2':''),x+w-22,q,18,hi?'#1d1712':'#ffffffd9','right');lab(c,String(b),x+22,q,20,hi?'#1d1712':'#fff','left')})});
+ const by=G.on.length>2?510:438;glass(c,1054,by,216,140,22);die(1110,by+70,rolling?1+rnd(6):G.dice[0]);die(1210,by+70,rolling?1+rnd(6):G.dice[1]);
+ glass(c,10,by,216,64,22);lab(c,'קלפי פיתוח בקופה',204,by+32,17,'#ffffffd9','right');lab(c,String(G.deck.length),30,by+32,22,'#fff','left');
  fly=fly.filter(f=>{f.d+=d*1.1;if(f.d<0)return 1;const k=Math.min(1,f.d),z=k*k*(3-2*k);icon(c,f.k,f.x+(f.tx-f.x)*z,f.y+(f.ty-f.y)*z-Math.sin(k*Math.PI)*90,34);return k<1});
- if(G.msg){c.font="700 34px 'Frank Ruhl Libre',Rubik,serif";const w0=c.measureText(G.msg).width,z=w0>1000?26:34,w=Math.min(1240,w0*z/34+70);glass(c,640-w/2,662,w,50,25);txt(c,G.msg,640,688,z)}
- if(G.phase=='end'){c.fillStyle='#06151fd9';c.fillRect(0,0,W,H);for(const p of conf){p.y+=p.v*d;p.r+=d*5;if(p.y>H)p.y=-20;c.save();c.translate(p.x,p.y);c.rotate(p.r);c.fillStyle=p.k;c.fillRect(-8,-5,16,10);c.restore()}spr(c,'p_city_'+G.win,640,250+Math.sin(t*2)*6,1.2,1.2,.12,5);txt(c,`האי של ${NAME[G.win]}!`,640,470,130);txt(c,`${points(G.win)} נקודות נגד ${points(1-G.win)}`,640,570,54,'#ffd84a')}}
-self.__i={get G(){return G},points,bankOk,rate,total,E,V,HARB};
-let old;try{old=JSON.parse(localStorage.getItem('island2'))}catch(e){}
-if(old&&valid(old.G)){G=old.G;G.msg=String(G.msg||'').slice(0,90);if(!(G.sel>=0))G.sel=0;bot=!!old.bot;$('bot').setAttribute('aria-pressed',bot);if(G.phase=='wait')G.phase='roll';if(G.phase=='place'&&!spots(G.mode,G.cur).includes(G.sel))G.sel=spots(G.mode,G.cur)[0];if(G.phase=='end')party();paintBase()}else fresh();
-Net.start({names:()=>NAME,name(p,n){if(NAME[p]===n)return false;const o=NAME[p];NAME[p]=n;G.msg=G.msg.split(o).join(n);phones();return true},busy:()=>Net.any()&&(G.setup>0||bot),role(){lastView='';changed()},act,state:fromTv,pos(){}},view);
+ if(G.msg){const f=z=>c.font=`700 ${z}px Rubik,system-ui,sans-serif`;f(31);const w0=c.measureText(G.msg).width,z=Math.min(31,31*1130/w0),w=Math.min(1240,w0*z/31+92),X=640+w/2;c.save();c.shadowColor='#0008';c.shadowBlur=14*K;c.shadowOffsetY=3*K;box(c,640-w/2,657,w,56,18,'#fffaf0');c.restore();ell(c,X-30,685,10,10,'#0003');ell(c,X-30,685,8.5,8.5,['#c92452','#1c5fd0','#ffffff','#24242b'][cur]);f(z);c.direction='rtl';c.textAlign='right';c.textBaseline='middle';c.fillStyle='#1d1712';c.fillText(G.msg,X-52,687)}
+ if(G.phase=='end'){c.fillStyle='#06151fd9';c.fillRect(0,0,W,H);for(const p of conf){p.y+=p.v*d;p.r+=d*5;if(p.y>H)p.y=-20;c.save();c.translate(p.x,p.y);c.rotate(p.r);c.fillStyle=p.k;c.fillRect(-8,-5,16,10);c.restore()}spr(c,'p_city_'+G.win,640,250+Math.sin(t*2)*6,1.2,1.2,.12,5);txt(c,`האי של ${NAME[G.win]}!`,640,470,130);txt(c,G.on.slice().sort((a,b)=>points(b)-points(a)).map(p=>`${NAME[p]} ${points(p)}`).join('   '),640,570,54,'#ffd84a')}}
+self.__i={get G(){return G},step,spots,at,look,DIRS,call,points,bankOk,rate,total,E,V,HARB};
+let old;try{old=JSON.parse(localStorage.getItem('island3'));
+ if(!old){const o=JSON.parse(localStorage.getItem('island2'));if(o?.G?.res?.length==2){const g=o.G,pad=(a,f)=>[...a,f(),f()],z=()=>0;old={G:{...g,on:[0,1],bot:o.bot?0:-1,turn:0,oid:0,rolled:g.setup>3?1:0,log:[],ans:[0,0,0,0],vic:[],res:pad(g.res,Z),dev:pad(g.dev,Z),ds:pad(g.ds,Z),kn:pad(g.kn,z),drop:pad(g.drop,z)}}}} // a game saved by the two-player version
+}catch(e){}
+if(old&&valid(old.G)){G=old.G;P4.forEach(i=>{if(old.nm?.[i])NAME[i]=esc(old.nm[i])});G.msg=String(G.msg||'').slice(0,120);if(G.phase=='wait')G.phase='roll';if(G.phase=='place'&&!spots(G.mode,G.cur).includes(G.sel))G.sel=spots(G.mode,G.cur)[0];if(!(G.sel>=0))G.sel=0;if(G.phase=='end')party();paintBase()}else lobby();
+Net.start({names:()=>NAME,name(p,n){if(NAME[p]===n)return false;const o=NAME[p];NAME[p]=n;const f=m=>m.split(o).join(n);G.msg=f(G.msg);G.log=G.log.map(f);phones();return true},plays:i=>G.phase!='lobby'&&i!=G.bot&&G.on.includes(i),busy:()=>G.phase!='lobby'&&Net.any(),role(){lastView='';if(!Net.isPhone())called=null;changed()},act,state:fromTv,pos(){}},view);
 changed();loadPics(paintBase);document.fonts?.ready.then(paintBase);requestAnimationFrame(frame);
 }
 </script>

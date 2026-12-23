@@ -8,7 +8,7 @@
    "tv":{"pkg":"com.myphone.sulamot.tv","file":"sulamot-tv.apk","v":1}},
   {"k":"couch","n":"שניים על הספה","s":"שלושה משחקים לזוג, הטלפונים הם השלטים","g":"בית","url":"https://hasapa.vercel.app/","rev":1,"apk":{"pkg":"com.myphone.sapa","file":"sapa.apk","v":1,"color":"#F5B82E"},
    "tv":{"pkg":"com.myphone.sapa.tv","file":"sapa-tv.apk","v":1}},
-  {"k":"island","n":"האי שלנו","s":"משחק אסטרטגיה לזוג: מי יבנה את האי?","g":"בית","url":"https://haishelanu.vercel.app/","rev":1,"apk":{"pkg":"com.myphone.haiy","file":"haiy.apk","v":1,"color":"#0C4A66"},
+  {"k":"island","n":"האי שלנו","s":"משחק אסטרטגיה ל־2 עד 4: מי יבנה את האי?","g":"בית","url":"https://haishelanu.vercel.app/","rev":1,"apk":{"pkg":"com.myphone.haiy","file":"haiy.apk","v":1,"color":"#0C4A66"},
    "tv":{"pkg":"com.myphone.haiy.tv","file":"haiy-tv.apk","v":1}},
   {"k":"remote","n":"שלט מהפון","s":"שלט לטלוויזיה, חיפוש ושיקוף מסך","g":"בית","url":"https://myphone3.github.io/My-phone-/","rev":1,"apk":{"pkg":"com.myphone.tvremote.mirror","tag":"tv-remote-latest","file":"mirror.apk"},
    "tv":{"pkg":"com.myphone.tvremote","tag":"tv-remote-latest","file":"tv-remote.apk"}},

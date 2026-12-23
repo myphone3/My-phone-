@@ -11,16 +11,16 @@
 .tvmode .tv canvas{grid-area:1/1;width:auto;height:auto;max-width:100vw;max-height:calc(100dvh - 48px);aspect-ratio:16/9;min-width:min(100vw,calc((100dvh - 48px)*16/9));border-radius:0}
 .tvmode .bar{margin:0;padding:3px 16px;height:48px}.tvmode #net{flex:1}
 .tvmode #full,.tvmode #leave{display:block}
-.phone .tv,.phone .rules,.phone.p0 .ph:last-child,.phone.p1 .ph:first-child{display:none}
+.phone .tv,.phone .rules,.phone .ph{display:none}.phone.p0 .ph:nth-child(1),.phone.p1 .ph:nth-child(2),.phone.p2 .ph:nth-child(3),.phone.p3 .ph:nth-child(4){display:flex!important}
 .phone .phones{grid-template-columns:minmax(0,1fr);max-width:460px}
 .phone .sc{min-height:min(560px,62dvh);font-size:18px}
 .phone header h1{font-size:34px}
 .home .bar,.home .tabs,.home .tv,.home .low,.home header div{display:none}#join{display:none}.home #join{display:grid;gap:12px;max-width:440px;margin:0 auto;padding:0 0 48px}
 #join{color:#fff}#join img{width:min(62%,230px);margin:auto;display:block;border-radius:22%;box-shadow:0 10px 30px #0008}#join p{margin:0}#join label{font-weight:600;display:grid;gap:4px}
 #join input{border:2px solid var(--ink);border-radius:14px;min-height:54px;padding:0 14px;font:600 20px Rubik,system-ui,sans-serif;width:100%;background:#fff;color:var(--ink)}#code{direction:ltr;text-align:center;letter-spacing:.2em;font-size:26px!important}
-#seats{display:grid;grid-template-columns:1fr 1fr;gap:10px}#join button{border:0;border-radius:16px;min-height:58px;font:800 18px Rubik,system-ui,sans-serif;color:#fff;cursor:pointer}#b0{background:#c92452}#b1{background:#1c5fd0}#join #one{background:none;color:#fff;box-shadow:inset 0 0 0 2px #ffffffa0;font-weight:600;min-height:50px}#err{color:#ffd0c4;font-weight:600}#err:empty{display:none}
+#seats{display:grid;grid-template-columns:1fr 1fr;gap:10px}#join button{border:0;border-radius:16px;min-height:58px;font:800 18px Rubik,system-ui,sans-serif;color:#fff;cursor:pointer}#b0{background:#c92452}#b1{background:#1c5fd0}#join #b2{background:#f3eddf;color:#1d1712}#b3{background:#1b1b20;box-shadow:inset 0 0 0 2px #ffffff40}#join #one{background:none;color:#fff;box-shadow:inset 0 0 0 2px #ffffffa0;font-weight:600;min-height:50px}#err{color:#ffd0c4;font-weight:600}#err:empty{display:none}
 .phone #leave{display:block;min-height:44px}#roles{display:none}
 .tvmode .in{height:100vh;height:100dvh}.tvmode .tv{position:relative}
 #pair{position:absolute;inset:0;background:radial-gradient(90vw 90vh at 78% 50%,#146a86,#0a3a52 60%,#071f2d);color:#fff;display:grid;grid-template-columns:1.25fr 1fr;gap:4vw;align-items:center;padding:4vh 7vw;text-align:start}#pair[hidden]{display:none}
 #pair h2{font:700 12vh/1 'Frank Ruhl Libre',Rubik,serif;margin:0 0 2vh}#pair p{font-size:3.4vh;margin:0 0 2vh;line-height:1.35}#num{font:800 11vh/1 Rubik,sans-serif;direction:ltr;display:inline-block}
-#qr{background:#fff;padding:3vh;border-radius:3vh}#qr svg{display:block;width:100%;height:auto;max-height:52vh}.who{display:flex;gap:2vh;margin-top:3vh}.who b{color:#fff;border-radius:9vh;padding:1.2vh 3vh;font-size:3vh}#w0{background:#c92452}#w1{background:#1c5fd0}
+#qr{background:#fff;padding:3vh;border-radius:3vh}#qr svg{display:block;width:100%;height:auto;max-height:52vh}.who{display:flex;gap:2vh;margin-top:3vh}.who b{color:#fff;border-radius:9vh;padding:1.2vh 3vh;font-size:3vh}#w0{background:#c92452}#w1{background:#1c5fd0}#w2{background:#f3eddf;color:#1d1712!important}#w3{background:#1b1b20}.who{flex-wrap:wrap}.who b{opacity:.4;font-weight:600}.who b.here{opacity:1;font-weight:800;box-shadow:0 0 0 .5vh #fff}#pair #ready{margin:2.4vh 0 0;font-weight:600}
