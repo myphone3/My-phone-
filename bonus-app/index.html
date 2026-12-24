@@ -3078,7 +3078,7 @@ details.fold .fold-body { display: flex; flex-direction: column; gap: 10px; padd
 
   // Google: the store's Google connection signs the person in, and the google-login function opens
   // the bonus account with the same email. Existing accounts keep all their data.
-  var STORE_AUTH = "https://iiaxizrezhczgutqijbe.supabase.co/auth/v1/authorize", BRIDGE = "https://my-phone-iota.vercel.app/meida-auth.html?app=bonus";
+  var STORE_AUTH = "https://iiaxizrezhczgutqijbe.supabase.co/auth/v1/authorize", BRIDGE = "https://my-phone-iota.vercel.app/meida-auth.html?app=bonus&o=" + location.hostname.split(".")[0];
   var gToken = "";
   function readJoin() {
     var name = $("lName").value.trim(), phone = $("lPhone").value.trim(), code = $("lCode").value.trim().toUpperCase();
