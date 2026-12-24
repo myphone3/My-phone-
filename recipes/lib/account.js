@@ -7,11 +7,13 @@ export const auth = () => (client ||= createClient(process.env.NEXT_PUBLIC_SUPAB
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit', storageKey: 'acct-auth' },
 }));
 
-// Google מחזיר לדף קטן באתר החנות (הכתובת שמאושרת), והוא מעביר מיד לאפליקציה הנכונה
+// Google מחזיר לדף קטן באתר החנות (הכתובת שמאושרת), והוא מעביר מיד לאפליקציה הנכונה.
+// o = הכתובת שממנה נכנסו. לכל אפליקציה יש כמה כתובות, והאייקון במסך הבית שייך רק לאחת מהן:
+// חזרה לכתובת אחרת נפתחת כאתר, והכניסה לא נשמרת באפליקציה.
 const BRIDGE = 'https://my-phone-iota.vercel.app/meida-auth.html';
 export function signIn(app, next = '/') {
   const direct = !/\.vercel\.app$/.test(location.hostname);
-  const redirectTo = direct ? `${location.origin}/auth?next=${encodeURIComponent(next)}` : `${BRIDGE}?next=${encodeURIComponent(next)}&app=${app}`;
+  const redirectTo = direct ? `${location.origin}/auth?next=${encodeURIComponent(next)}` : `${BRIDGE}?next=${encodeURIComponent(next)}&app=${app}&o=${location.hostname.split('.')[0]}`;
   return auth().auth.signInWithOAuth({ provider: 'google', options: { redirectTo, queryParams: { prompt: 'select_account' } } });
 }
 // בלי אינטרנט אי אפשר לרענן את הכניסה, אבל מי שכבר נכנס בטלפון הזה נשאר בפנים

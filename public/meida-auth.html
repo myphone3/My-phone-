@@ -12,17 +12,21 @@
 // גשר התחברות לאפליקציית "מידע לחנות" (meida): Google מחזיר לכאן (כתובת החנות מאושרת ב-Supabase),
 // והדף מעביר את פרטי ההתחברות (שבחלק ה-# של הכתובת, לא נשלחים לשרת) לאפליקציה — רק לכתובת הקבועה שלה.
 (function () {
-  // רק הכתובות הקבועות של האפליקציות שלנו. בלי app — מידע לחנות (כמו תמיד)
+  // רק הכתובות הקבועות של האפליקציות שלנו (הראשונה היא ברירת המחדל). בלי app — מידע לחנות (כמו תמיד).
+  // לכל אפליקציה יש כמה כתובות. חוזרים לזו שממנה נכנסו (o), אחרת האייקון שבמסך הבית לא מקבל את הכניסה.
   var APPS = {
-    shop: 'https://shopping-list-myphone3.vercel.app',
-    recipes: 'https://matkonim-myphone3.vercel.app',
-    lab: 'https://lab-ledger-myphone3.vercel.app',
-    game: 'https://sulamot-beta.vercel.app'
+    meida: ['meida-myphone3', 'meida-chi'],
+    shop: ['shopping-list-myphone3', 'shopping-list-henna-six'],
+    recipes: ['matkonim-myphone3', 'matkonim-brown'],
+    lab: ['lab-ledger-myphone3', 'lab-ledger-two'],
+    game: ['sulamot-beta'],
+    bonus: ['newphone-bonus', 'bonus-tracker-eight']
   };
   var q = new URLSearchParams(location.search), key = q.get('app');
+  var hosts = Object.prototype.hasOwnProperty.call(APPS, key) ? APPS[key] : APPS.meida;
+  var APP = 'https://' + hosts[Math.max(0, hosts.indexOf(q.get('o')))] + '.vercel.app';
   // יומן הבונוסים הוא דף אחד, בלי /auth
-  if (key === 'bonus') { location.replace('https://newphone-bonus.vercel.app/' + location.hash); return; }
-  var APP = Object.prototype.hasOwnProperty.call(APPS, key) ? APPS[key] : 'https://meida-myphone3.vercel.app';
+  if (key === 'bonus') { location.replace(APP + '/' + location.hash); return; }
   var next = q.get('next') || '/';
   if (!/^\/[\w\-\/?=&%.]*$/.test(next) || next.indexOf('//') === 0) next = '/';
   location.replace(APP + '/auth?next=' + encodeURIComponent(next) + location.hash);

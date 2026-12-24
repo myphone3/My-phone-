@@ -30,6 +30,7 @@ function ListPage() {
   const [prices, setPrices] = useState({});
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const [offline, setOffline] = useState(false);
   const [me, setMe] = useState('');
   const [askName, setAskName] = useState(false);
   const [hasName, setHasName] = useState(true);
@@ -79,7 +80,9 @@ function ListPage() {
     const { data, error } = await supabase.rpc('sl_get_list', { p_list: id });
     setLoading(false);
     if (error && getCachedList(id)) return; // אין אינטרנט — נשארים עם הרשימה השמורה
-    if (error || !data?.list) { clearCachedList(id); setNotFound(true); return; }
+    if (error) { setOffline(true); return; } // אין אינטרנט ואין עותק שמור: מנסים שוב, לא אומרים "לא נמצאה"
+    setOffline(false);
+    if (!data?.list) { clearCachedList(id); setNotFound(true); return; }
     setList(data.list);
     setItems(data.items || []);
     rememberList(id, data.list.name);
@@ -169,15 +172,16 @@ function ListPage() {
   }
 
   async function addParsed(parsed) {
-    if (!parsed.length) return;
+    if (!parsed.length) return true;
     const payload = parsed.map(({ en, ...rest }) => rest);
     const { data, error } = await supabase.rpc('sl_add_items', { p_list: id, p_items: payload, p_by: me });
-    if (error) return say('שגיאה בהוספה, נסה שוב');
+    if (error) { say('לא נוסף. בדוק אינטרנט ונסה שוב'); return false; }
     applyRows(data);
     const what = parsed.length === 1 ? parsed[0].name : parsed.length + ' פריטים';
     broadcast({ rows: data, msg: `${me || 'מישהו'} הוסיף ${what}` });
     notify(`${me || 'מישהו'} הוסיף ${parsed.length <= 3 ? parsed.map((p) => p.name).join(', ') : what}`);
     say(parsed.length === 1 ? `נוסף: ${parsed[0].name}` : `נוספו ${parsed.length} פריטים`);
+    return true;
   }
 
   async function update(item, patch, msg, push) {
@@ -196,7 +200,8 @@ function ListPage() {
     setItems((p) => p.filter((i) => i.id !== item.id));
     setOpenId(null);
     broadcast({ deleted: [item.id] });
-    await supabase.rpc('sl_delete_item', { p_list: id, p_item: item.id });
+    const { error } = await supabase.rpc('sl_delete_item', { p_list: id, p_item: item.id });
+    if (error) { say('לא נמחק. בדוק אינטרנט ונסה שוב'); applyRows([item]); broadcast({ rows: [item] }); }
   }
 
   function toggleFound(item) {
@@ -240,8 +245,9 @@ function ListPage() {
     setUndo(null);
     const parsed = parseText(t);
     if (parsed.length > 1) { setPaste({ text: t }); setQuick(''); return; }
-    addParsed(parsed);
     setQuick('');
+    // לא נשמר? מה שנכתב חוזר לשורה ולא הולך לאיבוד
+    addParsed(parsed).then((ok) => { if (!ok) setQuick((q) => q || t); });
   }
 
   // הקלטה קולית: "חלב לחם ושתי עגבניות" → רשימה
@@ -335,6 +341,16 @@ function ListPage() {
         <div className="big">🤷</div>
         <p>הרשימה לא נמצאה. אולי הקישור לא שלם?</p>
         <button className="btn" onClick={() => router.push('/')}>למסך הבית</button>
+      </div>
+    );
+  }
+
+  if (offline && !list) {
+    return (
+      <div className="wrap empty">
+        <div className="big">📶</div>
+        <p>אין חיבור לאינטרנט. הרשימה שמורה ותופיע כשהחיבור יחזור.</p>
+        <button className="btn primary" onClick={() => { load(); loadPrices(); }}>לנסות שוב</button>
       </div>
     );
   }
@@ -464,7 +480,7 @@ function ListPage() {
       )}
       {paste && (
         <PasteSheet initial={paste.text} ai={paste.ai} listId={id} onClose={() => setPaste(null)}
-          onAdd={(parsed) => { addParsed(parsed); setPaste(null); }} />
+          onAdd={async (parsed) => { if (await addParsed(parsed)) setPaste(null); }} />
       )}
       {sheet === 'menu' && (
         <MenuSheet filters={FILTERS} filter={filter} setFilter={setFilter} list={list} items={items} id={id} me={me} wake={wake} store={store}

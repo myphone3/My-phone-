@@ -11,7 +11,7 @@ export function signInWithGoogle(next) {
   const path = next || location.pathname + location.search;
   return supabase.auth.signInWithOAuth({
     provider: 'google',
-    options: { redirectTo: `${BRIDGE}?next=${encodeURIComponent(path)}`, queryParams: { prompt: 'select_account' } },
+    options: { redirectTo: `${BRIDGE}?next=${encodeURIComponent(path)}&o=${location.hostname.split('.')[0]}`, queryParams: { prompt: 'select_account' } },
   });
 }
 

@@ -1,14 +1,17 @@
 // מאפשר התקנה למסך הבית והתראות.
 // מהירות: קבצי האפליקציה ותמונות המוצרים נשמרים בטלפון, כך שהפתיחה מיידית.
 // הרשימה עצמה תמיד מגיעה מהשרת (ובזמן אמת) — האפליקציה מציגה קודם את מה שזכרה ומעדכנת.
-const APP = 'sl-app-v1';  // דפים וקבצי האפליקציה
+const APP = 'sl-app-v2';  // דפים וקבצי האפליקציה
 const IMG = 'sl-img-v1';  // תמונות מוצרים
 const KEEP = [APP, IMG];
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
-  for (const k of await caches.keys()) if (!KEEP.includes(k)) await caches.delete(k);
+  const keys = await caches.keys(), old = keys.some((k) => /^sl-app-/.test(k) && k !== APP);
+  for (const k of keys) if (!KEEP.includes(k)) await caches.delete(k);
   await self.clients.claim();
+  // הדף הפתוח הגיע מגרסה ישנה: טוענים אותו פעם אחת מחדש (בלי await — הטעינה מחכה לסוף ההפעלה)
+  if (old) for (const c of await self.clients.matchAll({ type: 'window' })) if (!/\/auth/.test(c.url)) c.navigate(c.url).catch(() => {});
 })()));
 
 // שומר רק את 500 התמונות האחרונות

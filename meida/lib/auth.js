@@ -9,7 +9,8 @@ export function signInWithGoogle(next) {
   const path = next || location.pathname + location.search;
   // בהרצה מקומית/תצוגה מקדימה — חוזרים ישר לכאן
   const direct = !/\.vercel\.app$/.test(location.hostname) || /-git-|-[a-z0-9]{9}-/.test(location.hostname);
-  const redirectTo = direct ? `${location.origin}/auth?next=${encodeURIComponent(path)}` : `${BRIDGE}?next=${encodeURIComponent(path)}`;
+  // o = הכתובת שממנה נכנסו, כדי לחזור בדיוק לאפליקציה שבמסך הבית
+  const redirectTo = direct ? `${location.origin}/auth?next=${encodeURIComponent(path)}` : `${BRIDGE}?next=${encodeURIComponent(path)}&o=${location.hostname.split('.')[0]}`;
   return supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo, queryParams: { prompt: 'select_account' } } });
 }
 
@@ -20,13 +21,19 @@ export function userName(u) {
   return m.full_name || m.name || (u?.email || '').split('@')[0] || '';
 }
 
+// בלי אינטרנט (או כשהוא חלש) אי אפשר לרענן את הכניסה, אבל מי שכבר נכנס בטלפון הזה נשאר בפנים
+const stored = () => { try { return JSON.parse(localStorage.getItem('kb-auth') || 'null')?.user || null; } catch { return null; } };
+
 // undefined = עוד בודק, null = לא מחובר
 export function useUser() {
   const [user, setUser] = useState(undefined);
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setUser(data.session?.user || null));
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setUser(s?.user || null));
-    return () => sub.subscription.unsubscribe();
+    const same = (n) => setUser((x) => (x?.id && x.id === n?.id ? x : n)); // אותו משתמש — לא טוענים הכול מחדש
+    if (!navigator.onLine) same(stored());
+    const t = setTimeout(() => setUser((x) => (x === undefined ? stored() : x)), 3000);
+    supabase.auth.getSession().then(({ data }) => same(data.session?.user || stored())).catch(() => same(stored()));
+    const { data: sub } = supabase.auth.onAuthStateChange((e, s) => { if (s || e === 'SIGNED_OUT') same(s?.user || null); });
+    return () => { clearTimeout(t); sub.subscription.unsubscribe(); };
   }, []);
   return user;
 }

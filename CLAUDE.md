@@ -36,7 +36,7 @@
 | שלט לטלוויזיה | ענף `tv-remote` | APK + myphone3.github.io/My-phone-/ | Realtime של myphone |
 | בייביסיטר | ענף `baby-monitor` | APK | — |
 
-- **כניסה:** כל האפליקציות עם Google דרך `public/meida-auth.html` (פרויקט myphone). רשימת הפריטים של כל משתמש: טבלת `user_apps` + `ua_*`. הבונוסים: פונקציית Edge `google-login` שמחברת את Google לחשבון הבונוסים לפי מייל.
+- **כניסה:** כל האפליקציות עם Google דרך `public/meida-auth.html` (פרויקט myphone). רשימת הפריטים של כל משתמש: טבלת `user_apps` + `ua_*`. לכל אפליקציה יש כמה כתובות (`*.vercel.app`), והאייקון במסך הבית שייך לכתובת אחת. לכן הכניסה שולחת `o` = הכתובת שממנה התחילו, והגשר חוזר אליה. כתובת חדשה — להוסיף ל-`APPS` ב-`public/meida-auth.html` (קבלות: `kabalot-auth.html`). לא למחוק כתובות ישנות: יש אייקונים מותקנים מהן (למשל `shopping-list-henna-six`). הבונוסים: פונקציית Edge `google-login` שמחברת את Google לחשבון הבונוסים לפי מייל.
 - **בונוסים לא עולה לבד ל-Vercel** אחרי push לענף `bonus-app` — צריך deployment ידני (create_deployment עם gitSource של הענף).
 - **שלט וטלוויזיה:** push לענף `tv-remote` → GitHub Actions בונה APK ומעלה ל-Pages (`version.json`). הטלוויזיה מתעדכנת לבד (כל שעה / כשמכבים אותה) דרך ADB. אפשר גם לכפות מהשלט בטלפון: הגדרות ← עדכון.
 - **cron בפרויקט myphone:** `kb-meida-reminders` (כל 5 דק'), `keep-other-apps-awake` (כל בוקר — "מעיר" את בונוסים ושעון נוכחות כדי שלא יירדמו במנוי החינמי).

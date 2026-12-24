@@ -12,8 +12,10 @@
 // גשר התחברות לאפליקציית "קבלות ואחריות" (kabalot): Google מחזיר לכאן (כתובת החנות מאושרת ב-Supabase),
 // והדף מעביר את פרטי ההתחברות (שבחלק ה-# של הכתובת, לא נשלחים לשרת) לאפליקציה — רק לכתובת הקבועה שלה.
 (function () {
-  var APP = 'https://kabalot-kappa.vercel.app';
-  var next = new URLSearchParams(location.search).get('next') || '/';
+  // חוזרים לכתובת שממנה נכנסו (o), כדי שהאייקון שבמסך הבית יקבל את הכניסה
+  var q = new URLSearchParams(location.search), HOSTS = ['kabalot-kappa', 'kabalot-myphone3'];
+  var APP = 'https://' + HOSTS[Math.max(0, HOSTS.indexOf(q.get('o')))] + '.vercel.app';
+  var next = q.get('next') || '/';
   if (!/^\/[\w\-\/?=&%.]*$/.test(next) || next.indexOf('//') === 0) next = '/';
   location.replace(APP + '/auth?next=' + encodeURIComponent(next) + location.hash);
 })();

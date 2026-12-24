@@ -60,7 +60,14 @@ const TABS = [
   { k: 'asks', e: '💬', label: 'שאלות' },
 ];
 
-export default function Shop({ params }) {
+// המסך נבנה ממה ששמור בטלפון, והשרת לא מכיר את זה. לכן בונים אותו רק בטלפון, אחרת React זורק את הדף ובונה מחדש בכל פתיחה
+export default function Page({ params }) {
+  const [here, setHere] = useState(false);
+  useEffect(() => setHere(true), []);
+  return here ? <Shop params={params} /> : <div className="reading"><div className="spin" /><div className="muted">טוען…</div></div>;
+}
+
+function Shop({ params }) {
   const id = params.id;
   const user = useUser();
   const [data, setData] = useState(() => (typeof window !== 'undefined' ? getCached(id) : null));
@@ -123,6 +130,8 @@ export default function Shop({ params }) {
       setData(next); setCached(id, next); setFatal('');
     } catch (e) {
       const m = errText(e);
+      // הכניסה עוד לא התרעננה (אינטרנט חלש): נשארים עם מה ששמור, והרענון הבא מסדר
+      if (cur && /להתחבר/.test(m)) return;
       if (/גישה|להתחבר/.test(m)) { setFatal(m); clearCached(id); setLastShop(''); }
       else if (!cur) setFatal(m);
     }
