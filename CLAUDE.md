@@ -28,6 +28,7 @@
 | סולמות וחבלים | `game/` | sulamot-beta.vercel.app | myphone |
 | שניים על הספה (3 משחקים לזוג) | `couch/`, `android-apps/couchtv` | hasapa.vercel.app (טלוויזיה: `/tv`) | Realtime של myphone, בלי טבלאות |
 | האי שלנו (משחק אסטרטגיה, 2–4 שחקנים) | `island/`, `android-apps/islandtv` | haishelanu.vercel.app (טלוויזיה: `/tv`) | Realtime של myphone, בלי טבלאות |
+| ערב משחקים: אין מה להצהיר, קו העננים, דממה במעמקים | `arcade/` (`core/` משותף: לובי, חיבור, שחקני מחשב), `android-apps/{mehes,ananim,omek}tv` | leil-mischak.vercel.app/{mehes,ananim,omek}/ (טלוויזיה: `/tv` אחרי הנתיב) | Realtime של myphone, בלי טבלאות |
 | קופת המעבדה | `lab-ledger/` | lab-ledger-myphone3.vercel.app | myphone |
 | קבלות ואחריות | `warranty/` | kabalot-kappa.vercel.app | myphone |
 | אתר החנות | שורש (main) | my-phone-iota.vercel.app | — |

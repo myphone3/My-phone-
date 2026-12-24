@@ -34,6 +34,9 @@ jobs:
           cp android-apps/gametv/build/outputs/apk/release/gametv-release.apk out/sulamot-tv.apk
           cp android-apps/couchtv/build/outputs/apk/release/couchtv-release.apk out/sapa-tv.apk
           cp android-apps/islandtv/build/outputs/apk/release/islandtv-release.apk out/haiy-tv.apk
+          cp android-apps/mehestv/build/outputs/apk/release/mehestv-release.apk out/mehes-tv.apk
+          cp android-apps/ananimtv/build/outputs/apk/release/ananimtv-release.apk out/ananim-tv.apk
+          cp android-apps/omektv/build/outputs/apk/release/omektv-release.apk out/omek-tv.apk
           node -e '
             const fs=require("fs");
             for (const a of JSON.parse(fs.readFileSync("store/apps.json"))) if (a.url && a.apk && a.apk.v)

@@ -27,7 +27,7 @@ android {
                 versionCode = (apk["v"] as Number).toInt()
                 versionName = "1.${apk["v"]}"
                 resValue("string", "app_name", a["n"] as String)
-                resValue("string", "asset_statements", "[{\\\"relation\\\": [\\\"delegate_permission/common.handle_all_urls\\\"], \\\"target\\\": {\\\"namespace\\\": \\\"web\\\", \\\"site\\\": \\\"${url.trimEnd('/')}\\\"}}]")
+                resValue("string", "asset_statements", "[{\\\"relation\\\": [\\\"delegate_permission/common.handle_all_urls\\\"], \\\"target\\\": {\\\"namespace\\\": \\\"web\\\", \\\"site\\\": \\\"${url.split("/").take(3).joinToString("/")}\\\"}}]")
                 resValue("color", "theme", apk["color"] as String)
                 manifestPlaceholders["url"] = url
                 manifestPlaceholders["host"] = url.substringAfter("://").substringBefore("/")
