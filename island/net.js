@@ -35,7 +35,7 @@ const Net = (() => {
   function status() {
     let s = '';
     if (role === 'tv') s = 'קוד \u2066' + code.slice(0, 3) + ' ' + code.slice(3) + '\u2069 · ' + (P4.filter(linked).map(i => hooks.names()[i]).join(', ') || 'מחכים לשחקנים') + P4.filter(i => hooks.plays(i) && !linked(i)).map(i => ' · ' + hooks.names()[i] + ': הטלפון מנותק').join('');
-    else if (me() >= 0) s = taken ? 'הצבע הזה כבר תפוס. יוצאים ובוחרים צבע אחר' : now() - tvAt < 6000 ? 'מחובר לטלוויזיה' : up ? 'מחפש את הטלוויזיה. בודקים שהקוד נכון' : 'מתחבר…';
+    else if (me() >= 0) s = taken ? 'הצבע תפוס. יוצאים ובוחרים אחר' : now() - tvAt < 6000 ? '● מחובר' : up ? 'מחפש את הטלוויזיה…' : 'מתחבר…';
     $('net').textContent = s;
     if (role === 'tv') { P4.forEach(i => { $('w' + i).textContent = linked(i) ? hooks.names()[i] : DEF[i]; $('w' + i).className = linked(i) ? 'here' : ''; }); $('pair').hidden = hooks.busy(); $('ready').textContent = P4.some(linked) ? 'כשכולם כאן, לוחצים ״מתחילים״ באחד הטלפונים' : ''; }
   }

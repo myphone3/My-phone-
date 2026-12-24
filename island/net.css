@@ -12,9 +12,6 @@
 .tvmode .bar{margin:0;padding:3px 16px;height:48px}.tvmode #net{flex:1}
 .tvmode #full,.tvmode #leave{display:block}
 .phone .tv,.phone .rules,.phone .ph{display:none}.phone.p0 .ph:nth-child(1),.phone.p1 .ph:nth-child(2),.phone.p2 .ph:nth-child(3),.phone.p3 .ph:nth-child(4){display:flex!important}
-.phone .phones{grid-template-columns:minmax(0,1fr);max-width:460px}
-.phone .sc{min-height:min(560px,62dvh);font-size:18px}
-.phone header h1{font-size:34px}
 .home .bar,.home .tabs,.home .tv,.home .low,.home header div{display:none}#join{display:none}.home #join{display:grid;gap:12px;max-width:440px;margin:0 auto;padding:0 0 48px}
 #join{color:#fff}#join img{width:min(62%,230px);margin:auto;display:block;border-radius:22%;box-shadow:0 10px 30px #0008}#join p{margin:0}#join label{font-weight:600;display:grid;gap:4px}
 #join input{border:2px solid var(--ink);border-radius:14px;min-height:54px;padding:0 14px;font:600 20px Rubik,system-ui,sans-serif;width:100%;background:#fff;color:var(--ink)}#code{direction:ltr;text-align:center;letter-spacing:.2em;font-size:26px!important}
