@@ -25,6 +25,7 @@ export default function TvApp() {
   const [remoteInfo, setRemoteInfo] = useState(null);
   const [idle, setIdle] = useState(false);
   const [offline, setOffline] = useState(false);
+  const [search, setSearch] = useState(null); // null = סגור, אחרת הטקסט שהוקלד
   const lastAct = useRef(Date.now());
   const musicCmd = useRef(() => {});
   const noticeT = useRef();
@@ -110,7 +111,7 @@ export default function TvApp() {
   }, []);
 
   useEffect(() => { if (s.recipeId && data && !recipe) load(); }, [s.recipeId, data, recipe, load]);
-  useEffect(() => { const t = setTimeout(() => focusFirst(), 60); return () => clearTimeout(t); }, [screen, s.recipeId, !!data]);
+  useEffect(() => { const t = setTimeout(() => focusFirst(), 60); return () => clearTimeout(t); }, [screen, s.recipeId, !!data, started > 0, search !== null]);
 
   // השלט של הטלוויזיה
   const keys = useRef();
@@ -165,6 +166,12 @@ export default function TvApp() {
     }
     if (screen === 'ingredients' && KEY.isBack(e)) { cast.update({ screen: 'recipe' }); e.preventDefault(); return; }
     if (screen === 'recipe' && KEY.isBack(e)) { cast.update({ screen: 'home', recipeId: null }); e.preventDefault(); return; }
+    if (screen === 'home' && search !== null) {
+      if (e.key === 'Backspace' && search) { setSearch(search.slice(0, -1)); e.preventDefault(); return; }
+      if (KEY.isBack(e)) { setSearch(null); e.preventDefault(); return; }
+      // מקלדת אמיתית שמחוברת לטלוויזיה
+      if (e.key?.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) { setSearch((search + e.key).slice(0, 30)); e.preventDefault(); return; }
+    }
     const el = document.activeElement;
     if (el?.hasAttribute?.('data-scroll') && (KEY.isUp(e) || KEY.isDown(e))) {
       const dy = el.clientHeight * 0.4 * (KEY.isDown(e) ? 1 : -1);
@@ -178,7 +185,7 @@ export default function TvApp() {
   useEffect(() => {
     window.__tvBack = () => {
       const ev = new KeyboardEvent('keydown', { key: 'Escape' });
-      const before = JSON.stringify([screenRef.current, !!document.querySelector('.tv-alarm,.tv-chef,.tv-idle,.tv-start')]);
+      const before = JSON.stringify([screenRef.current, !!document.querySelector('.tv-alarm,.tv-chef,.tv-idle,.tv-start,.tv-search')]);
       if (screenRef.current === 'home' && before.endsWith('false]')) return false;
       keys.current?.(ev);
       return true;
@@ -215,7 +222,7 @@ export default function TvApp() {
       </div>
       <div className="tv-main">
         {!data && <p style={{ fontSize: '1.6rem', color: 'var(--muted)', textAlign: 'center', marginTop: '20vh' }}>טוען מתכונים...</p>}
-        {data && screen === 'home' && <TvHome data={data} cast={cast} />}
+        {data && screen === 'home' && <TvHome data={data} cast={cast} search={search} setSearch={setSearch} />}
         {data && screen === 'recipe' && recipe && <TvRecipe recipe={recipe} cast={cast} />}
         {data && screen === 'cook' && recipe && <TvCook recipe={recipe} cast={cast} />}
         {data && screen === 'ingredients' && recipe && <TvIngredients recipe={recipe} cast={cast} />}

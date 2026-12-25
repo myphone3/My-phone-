@@ -5,6 +5,7 @@ import { listenForPair, newPairCode } from '@/lib/cast';
 import { groups, scaleText, flatSteps, detectMinutes, fmtMinutes, fmtClock, ingredientsForStep } from '@/lib/recipe';
 import { remaining, addTimer } from '@/lib/timers';
 import { fitBoard } from '@/lib/fitBoard';
+import { searchRecipes } from '@/lib/search';
 import { emojiFor, metaLine } from '@/components/phone/ui';
 
 export function useQr(text, size = 600) {
@@ -64,7 +65,45 @@ export function TvPair({ onKitchen }) {
 }
 
 // ---- מסך הבית ----
-export function TvHome({ data, cast }) {
+function RecipeCard({ r, cast, auto }) {
+  return (
+    <button className="tv-card" data-nav="" data-autofocus={auto ? '' : undefined}
+      onClick={() => cast.update({ screen: 'recipe', recipeId: r.id, step: 0, servings: null, checked: {}, page: 0 })}>
+      <div className="ph">{r.image_url ? <img src={r.image_url} alt="" loading="lazy" decoding="async" /> : <span>{emojiFor(r)}</span>}</div>
+      <div className="t">{r.favorite ? '❤️ ' : ''}{r.title}</div>
+      <div className="m">{metaLine(r) || r.category || ' '}</div>
+    </button>
+  );
+}
+
+// ---- חיפוש עם השלט: מקלדת על המסך, והתוצאות מתעדכנות בכל אות ----
+const LETTERS = 'אבגדהוזחטיכלמנסעפצקרשת'.split('');
+function TvSearch({ recipes, cast, q, setQ }) {
+  const found = searchRecipes(recipes, q);
+  const rail = useRef(null);
+  useEffect(() => { if (rail.current) rail.current.scrollTop = 0; }, [q]);
+  return (
+    <div className="tv-search">
+      <div className="keys">
+        <div className="q">🔍 {q ? <b>{q}</b> : <span>שם מתכון או מצרך</span>}</div>
+        <div className="kb">
+          {LETTERS.map((c, i) => <button key={c} data-nav="" data-autofocus={i === 0 ? '' : undefined} onClick={() => setQ((q + c).slice(0, 30))}>{c}</button>)}
+          <button data-nav="" className="w2" onClick={() => setQ(q.slice(0, -1))}>מחיקה</button>
+          <button data-nav="" className="w3" onClick={() => setQ(q && !q.endsWith(' ') ? q + ' ' : q)}>רווח</button>
+          <button data-nav="" className="w3" onClick={() => setQ('')}>ניקוי</button>
+          <button data-nav="" className="w6" onClick={() => setQ(null)}>סגירת החיפוש</button>
+        </div>
+      </div>
+      <div className="res">
+        <div className="n">{!q.trim() ? 'כל המתכונים' : found.length === 1 ? 'נמצא מתכון אחד' : found.length ? `נמצאו ${found.length} מתכונים` : ''}</div>
+        {!found.length && <p className="none">לא נמצא מתכון עם ״{q.trim()}״. אפשר לנסות מילה קצרה יותר.</p>}
+        <div className="tv-rail" ref={rail}>{found.map((r) => <RecipeCard key={r.id} r={r} cast={cast} />)}</div>
+      </div>
+    </div>
+  );
+}
+
+export function TvHome({ data, cast, search, setSearch }) {
   const recipes = [...(data?.recipes || [])].sort((a, b) => (b.favorite - a.favorite) || String(b.last_cooked_at || b.created_at).localeCompare(String(a.last_cooked_at || a.created_at)));
   const h = new Date().getHours();
   const hello = h < 5 ? 'לילה טוב' : h < 12 ? 'בוקר טוב' : h < 17 ? 'צהריים טובים' : h < 21 ? 'ערב טוב' : 'לילה טוב';
@@ -72,6 +111,7 @@ export function TvHome({ data, cast }) {
   const qr = useQr(phoneLink, 300);
   const phones = cast.peers.filter((p) => p.role === 'phone').length;
   const today = ((data?.kitchen?.plan || {})[todayKey()] || []).map((id) => recipes.find((r) => r.id === id)).filter(Boolean);
+  if (search !== null) return <TvSearch recipes={recipes} cast={cast} q={search} setQ={setSearch} />;
   return (
     <div className="tv-home" style={{ display: 'flex', flexDirection: 'column', minHeight: 0, flex: 1 }}>
       <div style={{ display: 'flex', gap: '2rem', alignItems: 'center' }}>
@@ -79,9 +119,10 @@ export function TvHome({ data, cast }) {
           <h1>{hello}! מה מבשלים היום?</h1>
           <p className="sub">{phones ? 'בחרו מתכון בטלפון — הוא ייפתח כאן מיד. אפשר גם לבחור עם השלט.' : 'בחרו מתכון עם השלט, או פתחו את האפליקציה בטלפון.'}</p>
         </div>
+        {recipes.length > 0 && <button className="tv-btn" data-nav="" style={{ flex: 'none' }} onClick={() => setSearch('')}>🔍 חיפוש</button>}
         {!phones && qr && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', background: 'var(--card)', borderRadius: '1.2rem', padding: '.8rem 1.2rem' }}>
-            <img src={qr} alt="" style={{ width: '6.5rem', background: '#fff', borderRadius: '.6rem', padding: '.3rem' }} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', background: 'var(--card)', borderRadius: '1.2rem', padding: '.4rem 1rem .4rem .5rem' }}>
+            <img src={qr} alt="" style={{ width: '5.4rem', background: '#fff', borderRadius: '.6rem', padding: '.3rem' }} />
             <span style={{ fontSize: '1rem', color: 'var(--muted)', maxWidth: '11rem' }}>סרקו כדי לפתוח את המתכונים בטלפון</span>
           </div>
         )}
@@ -98,14 +139,7 @@ export function TvHome({ data, cast }) {
       )}
       {!recipes.length && <p className="sub" style={{ fontSize: '1.6rem', marginTop: '4rem', textAlign: 'center' }}>📖 עוד אין מתכונים. הוסיפו מתכון מהטלפון — מ-PDF, מתמונה או מצילום.</p>}
       <div className="tv-rail">
-        {recipes.map((r, i) => (
-          <button key={r.id} className="tv-card" data-nav="" data-autofocus={i === 0 && !today.length ? '' : undefined}
-            onClick={() => cast.update({ screen: 'recipe', recipeId: r.id, step: 0, servings: null, checked: {}, page: 0 })}>
-            <div className="ph">{r.image_url ? <img src={r.image_url} alt="" loading="lazy" decoding="async" /> : <span>{emojiFor(r)}</span>}</div>
-            <div className="t">{r.favorite ? '❤️ ' : ''}{r.title}</div>
-            <div className="m">{metaLine(r) || r.category || ' '}</div>
-          </button>
-        ))}
+        {recipes.map((r, i) => <RecipeCard key={r.id} r={r} cast={cast} auto={i === 0 && !today.length} />)}
       </div>
     </div>
   );

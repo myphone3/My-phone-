@@ -1,6 +1,6 @@
 // שמירת האפליקציה והמתכונים במכשיר — כדי שייפתחו מיד, וגם בלי אינטרנט.
 // דפים: מוצגת מיד הגרסה השמורה, והגרסה החדשה נטענת ברקע לפעם הבאה.
-const V = 'rc-v4';
+const V = 'rc-v5';
 const SHELL = ['/', '/tv', '/manifest.json', '/icon.svg', '/icon-192.png', '/fonts/rubik-hebrew.woff2', '/fonts/rubik-latin.woff2'];
 const IMG = 'rc-img';
 
@@ -39,7 +39,16 @@ async function page(e) {
     if (res.ok && res.type === 'basic' && !res.redirected) cache.put(key, res.clone());
     return res;
   });
-  if (!fresh) {
+  // הטלוויזיה נפתחת לעיתים רחוקות, אז קודם הגרסה שבאתר. השמורה רק אם אין אינטרנט או שהרשת איטית.
+  const tv = url.pathname === '/tv';
+  if (tv && !fresh) {
+    const hit = await cache.match(key, { ignoreSearch: true });
+    if (hit) {
+      e.waitUntil(net.catch(() => {}));
+      const slow = new Promise((r) => setTimeout(() => r(hit), 4000));
+      return Promise.race([net.then((res) => (res.ok ? res : hit), () => hit), slow]);
+    }
+  } else if (!fresh) {
     const hit = await cache.match(key);
     if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
   }

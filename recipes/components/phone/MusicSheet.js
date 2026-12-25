@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { parseYouTube, thumb } from '@/lib/youtube';
 import { updateKitchen } from '@/lib/api';
 import { deviceId } from '@/lib/local';
-import { MOODS, playNow, addToQueue, setMusic, jumpTo, removeAt, trackOf, musicCmd } from '@/lib/music';
+import { MOODS, playNow, addToQueue, setMusic, jumpTo, removeAt, trackOf, musicCmd, surprise } from '@/lib/music';
 import { fmtClock } from '@/lib/recipe';
 import { Sheet, Loader } from './ui';
 
@@ -79,6 +79,15 @@ export default function MusicSheet({ cast, data, kitchenId, changed, say, onClos
     setLoading(false);
   };
 
+  const [rolling, setRolling] = useState(false);
+  const roll = async () => {
+    if (rolling) return;
+    setRolling(true);
+    const t = await surprise(cast.update, saved, output).catch(() => null);
+    setRolling(false);
+    if (t) { setTab('now'); say('▶ ' + t.title.slice(0, 40)); } else say('לא הצלחנו להביא שיר. נסו שוב');
+  };
+  const dice = (label) => <button className="btn block" style={{ marginTop: 12 }} disabled={rolling} onClick={roll}>{rolling ? 'בוחרים שיר...' : label}</button>;
   const play = (item) => { playNow(cast.update, item, output); say('▶ ' + (item.title || 'מתנגן').slice(0, 40)); };
   const queue = (item) => { addToQueue(cast.update, item, output); say('נוסף לתור'); };
   const isSaved = (r) => saved.some((s) => (r.listId ? s.listId === r.listId : s.videoId === r.videoId && !s.listId));
@@ -127,6 +136,7 @@ export default function MusicSheet({ cast, data, kitchenId, changed, say, onClos
             <div className="chips" style={{ flexWrap: 'wrap', justifyContent: 'center' }}>
               {MOODS.slice(0, 6).map((x) => <button key={x.q} className="chip" onClick={() => { setTab('search'); setKind('playlist'); search(x.q, 'playlist'); }}>{x.label}</button>)}
             </div>
+            {dice('🎲 הפתיעו אותי')}
           </div>
         ) : (
           <>
@@ -150,6 +160,8 @@ export default function MusicSheet({ cast, data, kitchenId, changed, say, onClos
               <button className="mini" onClick={() => setMusic(cast.update, { volume: Math.min(100, (m.volume ?? 60) + 10) })}>🔊</button>
             </div>
             <p className="muted small" style={{ textAlign: 'center', margin: '6px 0 0' }}>כשטיימר מצלצל, המוזיקה נחלשת לבד</p>
+
+            {dice('🎲 משהו אחר לגמרי')}
 
             {!m.listId && m.queue?.length > 1 && (
               <>
@@ -183,6 +195,7 @@ export default function MusicSheet({ cast, data, kitchenId, changed, say, onClos
           </div>
           {!results.length && !loading && (
             <>
+              {dice('🎲 הפתיעו אותי')}
               <p className="muted small" style={{ margin: '10px 2px 6px' }}>אווירה מוכנה בלחיצה:</p>
               <div className="moods">
                 {MOODS.map((x) => <button key={x.q} onClick={() => { setKind('playlist'); search(x.q, 'playlist'); }}>{x.label}</button>)}

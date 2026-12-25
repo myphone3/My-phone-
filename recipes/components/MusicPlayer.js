@@ -2,7 +2,7 @@
 // נגן יוטיוב שמנגן על המכשיר שנבחר (טלוויזיה או טלפון). יוטיוב לא מאפשר נגן מוסתר,
 // לכן הוא מוצג כחלון וידאו קטן — וכל השאר על המסך נשאר המתכון.
 import { useEffect, useRef, useState } from 'react';
-import { trackKey, trackOf, nextIndex, similarTracks } from '@/lib/music';
+import { trackKey, trackOf, nextIndex, similarTracks, markHeard } from '@/lib/music';
 
 let apiPromise;
 function loadApi() {
@@ -46,7 +46,7 @@ export default function MusicPlayer({ music, active, update, send, cmdRef, duck,
     if (!m || !p) return;
     if (m.listId) { try { dir > 0 ? p.nextVideo() : p.previousVideo(); } catch {} return; }
     // סוף התור (או שיר יחיד) — ממשיכים לשירים דומים במקום לחזור על אותו שיר
-    const atEnd = dir > 0 && (m.index || 0) >= (m.queue?.length || 0) - 1 && !(m.shuffle && m.queue?.length > 1);
+    const atEnd = dir > 0 && (m.index || 0) >= (m.queue?.length || 0) - 1;
     if (atEnd && m.repeat !== 'off') {
       if (filling.current) return;
       filling.current = true;
@@ -61,6 +61,19 @@ export default function MusicPlayer({ music, active, update, send, cmdRef, duck,
           const drop = Math.max(0, queue.length - 100);
           return { music: { ...sm, queue: queue.slice(drop), index: Math.max(0, (sm.index || 0) + 1 - drop), playing: true, rev: (sm.rev || 0) + 1 } };
         });
+      });
+      return;
+    }
+    // ערבוב: שיר אקראי מתוך אלה שעוד לא התנגנו בתור
+    if (m.shuffle && dir > 0) {
+      update((s) => {
+        const sm = s.music;
+        if (!sm || sm.listId) return {};
+        const at = (sm.index || 0) + 1, queue = [...sm.queue];
+        if (at >= queue.length) return {};
+        const [pick] = queue.splice(at + Math.floor(Math.random() * (queue.length - at)), 1);
+        queue.splice(at, 0, pick);
+        return { music: { ...sm, queue, index: at, playing: true, rev: (sm.rev || 0) + 1 } };
       });
       return;
     }
@@ -81,7 +94,7 @@ export default function MusicPlayer({ music, active, update, send, cmdRef, duck,
         events: {
           onReady: () => setReady(true),
           onStateChange: (e) => {
-            if (e.data === 1) setBlocked(false);
+            if (e.data === 1) { setBlocked(false); try { markHeard(e.target.getVideoData?.()?.video_id); } catch {} }
             if (e.data === 0) {
               const m = mRef.current;
               if (m?.repeat === 'one') { try { e.target.seekTo(0); e.target.playVideo(); } catch {} }
