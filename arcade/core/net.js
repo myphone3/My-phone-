@@ -23,11 +23,17 @@ const Net = (() => {
       if (h.name(p, clean(d.n)) || first) { h.link(p); push(); }
       if (d.a !== 'hi') h.act(p, clean(d.a, 12), typeof d.v === 'number' ? d.v | 0 : clean(d.v, 40));
     });
+    // הודעות מהירות של משחקי הפעולה (core/duo.js): לא נשמרות ולא עוברות דרך המצב
+    ch.on('broadcast', { event: 'm' }, ({ payload: d }) => {
+      if (!d || !h.msg) return;
+      if (role === 'tv' ? S4.includes(d.p) && linked(d.p) && ids[d.p] === d.id : role[0] === 'p' && !taken && (d.to === undefined || d.to === me())) h.msg(d);
+    });
     ch.on('broadcast', { event: 'st' }, ({ payload: d }) => {
       if (role[0] !== 'p' || !d) return; const o = d.ids?.[me()]; taken = !!o && o !== my; tvAt = now(); h.state(d.s);
     });
     ch.subscribe(s => { up = s === 'SUBSCRIBED'; if (up) { if (role[0] === 'p') act('hi'); push(); } h.status(); });
   }
+  const msg = d => send('m', role === 'tv' ? d : { ...d, p: me(), id: my });
   const phoneStatus = () => taken ? 'taken' : now() - tvAt < 6500 ? 'ok' : up ? 'lost' : 'wait';
   function set(r) {
     role = r; document.body.className = r === 'tv' ? 'tv' : r === 'home' ? 'home' : r === 'all' ? 'all play' : 'phone play';
@@ -48,5 +54,5 @@ const Net = (() => {
     setInterval(() => { if (role === 'tv') push(); else if (role[0] === 'p') act('hi'); const k = S4.filter(linked).join(); if (k !== was) { was = k; h.links(); } h.status(); }, 1500);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && role[0] === 'p') act('hi'); });
   }
-  return { start, push, act, me, go, set, linked, phoneStatus, seats: () => S4.filter(linked), get code() { return code; }, get role() { return role; }, auth: () => role === 'tv' || role === 'all' };
+  return { start, push, act, msg, me, go, set, linked, phoneStatus, seats: () => S4.filter(linked), get code() { return code; }, get role() { return role; }, auth: () => role === 'tv' || role === 'all' };
 })();

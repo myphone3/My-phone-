@@ -3,7 +3,7 @@ plugins { id("com.android.application") }
 android {
     namespace = "com.myphone.hanut"
     compileSdk = 34
-    defaultConfig { applicationId = "com.myphone.hanut"; minSdk = 23; targetSdk = 34; versionCode = 4; versionName = "1.4" }
+    defaultConfig { applicationId = "com.myphone.hanut"; minSdk = 23; targetSdk = 34; versionCode = 5; versionName = "1.5" }
     signingConfigs {
         create("release") { storeFile = rootProject.file("release.keystore"); storePassword = "shaon123456"; keyAlias = "shaon"; keyPassword = "shaon123456" }
     }

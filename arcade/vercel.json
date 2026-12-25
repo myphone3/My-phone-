@@ -1,11 +1,54 @@
 {
   "rewrites": [
-    { "source": "/:g(mehes|ananim|omek)/tv", "destination": "/:g/index.html" },
-    { "source": "/:g(mehes|ananim|omek)", "destination": "/:g/index.html" }
+    {
+      "source": "/:g(ayalon|kav|mehes|ananim|omek)/tv",
+      "destination": "/:g/index.html"
+    },
+    {
+      "source": "/:g(ayalon|kav|mehes|ananim|omek)",
+      "destination": "/:g/index.html"
+    }
   ],
   "headers": [
-    { "source": "/(.*)", "headers": [{ "key": "X-Content-Type-Options", "value": "nosniff" }, { "key": "Cache-Control", "value": "no-cache" }] },
-    { "source": "/:g/img/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] },
-    { "source": "/core/vendor/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] }
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/:g/img/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    },
+    {
+      "source": "/core/vendor/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    },
+    {
+      "source": "/core/fonts/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    }
   ]
 }

@@ -1,0 +1,2 @@
+:root{--bg:#0d0e10;--field:#2a2d32;--shade:#07090bf2;--hf:700 60px Karantina,Heebo,sans-serif}
+.hit{background:radial-gradient(circle at 50% 30%,#3a3d43,#17191c)}.nit{touch-action:none;min-height:72px;border-radius:18px;background:#0f6d80;font:700 32px/1 Karantina,sans-serif}.nit[disabled]{background:#1d1f23;color:#8b8d91}.nit.on{filter:brightness(1.35)}

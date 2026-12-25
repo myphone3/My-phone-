@@ -38,7 +38,7 @@ ol{margin:12px 0;padding:0;list-style:none;counter-reset:n}li{counter-increment:
 (function(){
 var $=function(i){return document.getElementById(i)},N=window.HanutApp||null,TV=location.pathname==='/tv';
 var UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),AND=/Android/.test(UA),ALONE=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
-var GH='https://github.com/myphone3/My-phone-/releases/download/',STORE={k:'store',n:'האפליקציות שלנו',apk:{pkg:'com.myphone.hanut',file:'store.apk',v:4}};
+var GH='https://github.com/myphone3/My-phone-/releases/download/',STORE={k:'store',n:'האפליקציות שלנו',apk:{pkg:'com.myphone.hanut',file:'store.apk',v:5}};
 var apps=[],up=null,inst={},busy={},tab='all',tt;
 function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
 function say(t){$('ts').textContent=t;$('ts').hidden=false;clearTimeout(tt);tt=setTimeout(function(){$('ts').hidden=true},4500)}
