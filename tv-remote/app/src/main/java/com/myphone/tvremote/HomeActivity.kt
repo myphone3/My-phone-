@@ -67,7 +67,11 @@ class HomeActivity : Activity() {
 
     private lateinit var bgFront: ImageView
     private lateinit var bgBack: ImageView
+    /** השכבות שמכסות את כל המסך. מציירים רק את מה שבאמת רואים: בטלוויזיה חלשה כל שכבה כזו מאטה את התזוזה */
+    private lateinit var plainBg: View
+    private lateinit var shade: View
     private lateinit var clock: TextView
+    private lateinit var clockBox: View
     private lateinit var date: TextView
     private lateinit var greeting: TextView
     private lateinit var weatherTemp: TextView
@@ -128,7 +132,7 @@ class HomeActivity : Activity() {
     private val photosChanged = object : android.content.BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             main.removeCallbacks(slideshow)
-            main.post(slideshow)
+            if (!drawerOpen) main.post(slideshow)
         }
     }
 
@@ -147,7 +151,7 @@ class HomeActivity : Activity() {
         val filter = android.content.IntentFilter(PhotoStore.ACTION_CHANGED)
         if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(photosChanged, filter, Context.RECEIVER_NOT_EXPORTED)
         else registerReceiver(photosChanged, filter)
-        restartSlideshow()
+        if (!drawerOpen) restartSlideshow()
         loadApps()
         loadWeather()
     }
@@ -176,6 +180,7 @@ class HomeActivity : Activity() {
         bgFront.animate().cancel(); bgBack.animate().cancel()
         bgFront.setImageDrawable(null); bgBack.setImageDrawable(null)
         bgFront.alpha = 0f; bgBack.alpha = 0f
+        plainBg.visibility = View.VISIBLE
         frontBitmap?.let { if (!it.isRecycled) it.recycle() }
         frontBitmap = null
         grid.removeAllViews()
@@ -205,30 +210,33 @@ class HomeActivity : Activity() {
         val match = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
 
         // תמונות הרקע (שתי שכבות שמתחלפות ברכות). בלי תמונות: רקע צבעוני רך.
-        root.addView(View(this).apply {
+        plainBg = View(this).apply {
             background = GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
                 intArrayOf(Color.parseColor("#F79AC0"), Color.parseColor("#B794F6"), Color.parseColor("#6D5BD0")),
             )
-        }, match)
+        }
+        root.addView(plainBg, match)
         bgBack = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP; alpha = 0f }
         bgFront = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP; alpha = 0f }
         root.addView(bgBack, FrameLayout.LayoutParams(match))
         root.addView(bgFront, FrameLayout.LayoutParams(match))
 
         // הצללה עדינה למעלה ולמטה, כדי שהשעון והמועדפים ייקראו טוב על כל תמונה
-        root.addView(View(this).apply {
+        shade = View(this).apply {
             background = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
                 intArrayOf(Color.argb(110, 15, 8, 30), Color.argb(20, 15, 8, 30), Color.argb(30, 15, 8, 30), Color.argb(190, 15, 8, 30)),
             )
-        }, FrameLayout.LayoutParams(match))
+        }
+        root.addView(shade, FrameLayout.LayoutParams(match))
 
         // שעון בסגנון אפל: תאריך קטן למעלה, שעה ענקית ודקה מתחתיו, מזג אוויר בשורה עדינה - הכול במרכז
         val clockBox = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
         }
+        this.clockBox = clockBox
         date = text("", 24f, "#FFFFFF", weight = 500).apply { alpha = 0.92f; gravity = Gravity.CENTER }
         clock = text("", 150f, "#FFFFFF", weight = 250).apply {
             gravity = Gravity.CENTER
@@ -310,7 +318,7 @@ class HomeActivity : Activity() {
 
         // רשימת כל האפליקציות - נפתחת מלמטה, על כל רוחב המסך
         drawer = FrameLayout(this).apply {
-            setBackgroundColor(Color.argb(232, 22, 13, 38))
+            setBackgroundColor(Color.rgb(24, 15, 41))
             visibility = View.GONE
         }
         drawerScroll = ScrollView(this).apply { isVerticalScrollBarEnabled = false; clipToPadding = false }
@@ -440,6 +448,7 @@ class HomeActivity : Activity() {
     private fun nextPhoto() {
         val photos = PhotoStore.list(this)
         if (photos.isEmpty()) {
+            plainBg.visibility = View.VISIBLE
             bgFront.animate().alpha(0f).setDuration(800).start()
             bgBack.alpha = 0f
             return
@@ -451,7 +460,7 @@ class HomeActivity : Activity() {
         val h = resources.displayMetrics.heightPixels
         loader.execute {
             val bitmap = PhotoStore.decode(file, w, h) ?: return@execute
-            main.post { crossfadeTo(bitmap) }
+            main.post { if (drawerOpen) bitmap.recycle() else crossfadeTo(bitmap) }
         }
     }
 
@@ -475,6 +484,7 @@ class HomeActivity : Activity() {
             bottom.setImageBitmap(bitmap)
             bottom.alpha = 1f
             zoom(bottom)
+            plainBg.visibility = View.INVISIBLE
             top.animate().alpha(0f).setDuration(1400).setInterpolator(DecelerateInterpolator()).withEndAction {
                 top.setImageDrawable(null)
                 if (old != null && old !== bitmap) old.recycle()
@@ -486,6 +496,7 @@ class HomeActivity : Activity() {
             top.animate().alpha(1f).setDuration(1400).setInterpolator(DecelerateInterpolator()).withEndAction {
                 bottom.setImageDrawable(null)
                 bottom.alpha = 0f
+                plainBg.visibility = View.INVISIBLE
                 if (old != null && old !== bitmap) old.recycle()
             }.start()
         }
@@ -512,10 +523,17 @@ class HomeActivity : Activity() {
             for (info in packageManager.queryIntentActivities(intent, 0)) {
                 val pkg = info.activityInfo.packageName
                 if (pkg in result) continue
-                result[pkg] = App(pkg, info.loadLabel(packageManager).toString(), info)
+                result[pkg] = App(pkg, labelOf(info), info)
             }
         }
         return result.values.sortedBy { it.label.lowercase(Locale.ROOT) }
+    }
+
+    /** קריאת השם מתוך כל אפליקציה איטית. שומרים אותו עד שהאפליקציה מתעדכנת. */
+    private val labels = java.util.concurrent.ConcurrentHashMap<String, String>()
+    private fun labelOf(info: ResolveInfo): String {
+        val stamp = try { java.io.File(info.activityInfo.applicationInfo.sourceDir).lastModified() } catch (e: Exception) { 0L }
+        return labels.getOrPut("${info.activityInfo.name}:$stamp") { info.loadLabel(packageManager).toString() }
     }
 
     // רק מה שבחרתם מופיע במועדפים - אין ברירות מחדל
@@ -632,21 +650,14 @@ class HomeActivity : Activity() {
         val image = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
         card.addView(image, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         loader.execute {
-            val banner = cachedIcon("b:" + app.pkg) { loadBanner(app) }
-            val icon = if (banner == null) cachedIcon("i:" + app.pkg) { try { app.info.loadIcon(packageManager) } catch (e: Exception) { null } } else null
-            main.post {
-                if (banner != null) {
-                    image.setImageDrawable(banner)
-                } else {
-                    image.scaleType = ImageView.ScaleType.FIT_CENTER
-                    image.setPadding(dp(16), dp(12), dp(16), dp(12))
-                    image.background = GradientDrawable(
-                        GradientDrawable.Orientation.TL_BR,
-                        intArrayOf(Color.parseColor("#FFE4EC"), Color.parseColor("#EDE4FF")),
-                    )
-                    image.setImageDrawable(icon)
-                }
+            val w = sharpPx(favWidth); val h = w * 9 / 16
+            val info = app.info.activityInfo
+            val picture = cachedIcon("b:${app.pkg}:$w") {
+                // התמונה של המתכונים בלי הכיתוב
+                val own = if (app.pkg == "app.matkonim.tv") getDrawable(R.drawable.card_matkonim) else null
+                IconMaker.banner(this, info, own, w, h) ?: IconMaker.card(this, info, w, h)
             }
+            main.post { image.setImageDrawable(picture) }
         }
         card.setOnClickListener { launch(app) }
         card.setOnLongClickListener { showAppMenu(app); true }
@@ -718,11 +729,11 @@ class HomeActivity : Activity() {
             contentDescription = app.label
         }
         val icon = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
-        tile.addView(icon, LinearLayout.LayoutParams(dp(72), dp(72)))
+        tile.addView(icon, LinearLayout.LayoutParams(dp(ICON), dp(ICON)))
         val ready = icons.get("i:" + app.pkg)
         if (ready != null) icon.setImageDrawable(ready)
         else loader.execute {
-            val drawable = cachedIcon("i:" + app.pkg) { try { app.info.loadIcon(packageManager) } catch (e: Exception) { null } }
+            val drawable = cachedIcon("i:" + app.pkg) { IconMaker.icon(this, app.info.activityInfo, sharpPx(ICON)) }
             main.post { icon.setImageDrawable(drawable) }
         }
         tile.setOnClickListener { launch(app) }
@@ -796,7 +807,8 @@ class HomeActivity : Activity() {
         drawer.visibility = View.VISIBLE
         drawer.alpha = 0f
         drawer.translationY = dp(60).toFloat()
-        drawer.animate().alpha(1f).translationY(0f).setDuration(260).setInterpolator(DecelerateInterpolator()).start()
+        drawer.animate().alpha(1f).translationY(0f).setDuration(180).setInterpolator(DecelerateInterpolator())
+            .withEndAction { if (drawerOpen) showBackdrop(false) }.start()
         drawerScroll.scrollTo(0, 0)
         grid.getChildAt(0)?.requestFocus()
     }
@@ -810,8 +822,9 @@ class HomeActivity : Activity() {
         if (!drawerOpen) return
         drawerOpen = false
         setBehindFocusable(true)
-        drawer.animate().alpha(0f).translationY(dp(60).toFloat()).setDuration(200)
-            .withEndAction { drawer.visibility = View.GONE }.start()
+        showBackdrop(true)
+        drawer.animate().alpha(0f).translationY(dp(60).toFloat()).setDuration(140)
+            .withEndAction { if (!drawerOpen) drawer.visibility = View.GONE }.start()
         focusFirstFavorite()
     }
 
@@ -823,15 +836,34 @@ class HomeActivity : Activity() {
         }
     }
 
+    /** רשימת האפליקציות אטומה, אז כשהיא פתוחה אין טעם לצייר את התמונות והשעון שמאחוריה. */
+    private fun showBackdrop(on: Boolean) {
+        val state = if (on) View.VISIBLE else View.INVISIBLE
+        for (v in listOf(bgBack, bgFront, shade, clockBox)) v.visibility = state
+        plainBg.visibility = if (on && frontBitmap == null) View.VISIBLE else View.INVISIBLE
+        main.removeCallbacks(slideshow)
+        if (on) restartSlideshow()
+    }
+
+    private val ringLight by lazy { ring("#E9DDFF", 22, fill = true) }
+    private val ringRound by lazy { ring("#E9DDFF", 999, fill = true) }
+    private val ringCard by lazy { ring("#FFFFFF", 22, fill = false) }
+    private fun ring(color: String, radius: Int, fill: Boolean) = GradientDrawable().apply {
+        cornerRadius = dp(radius).toFloat()
+        setStroke(dp(3), Color.parseColor(color))
+        if (fill) setColor(Color.argb(46, 255, 255, 255))
+    }
+
     /** בחירה מגדילה את הפריט ומוסיפה מסגרת צבעונית. */
     private fun focusAnimator(scale: Float, light: Boolean = false, round: Boolean = false) = View.OnFocusChangeListener { v, focused ->
         v.animate().scaleX(if (focused) scale else 1f).scaleY(if (focused) scale else 1f)
-            .translationZ(if (focused) dp(12).toFloat() else 0f).setDuration(160).start()
-        v.foreground = if (focused) GradientDrawable().apply {
-            cornerRadius = if (round) dp(999).toFloat() else dp(22).toFloat()
-            setStroke(dp(3), Color.parseColor(if (light) "#E9DDFF" else "#FFFFFF"))
-            if (light) setColor(Color.argb(46, 255, 255, 255))
-        } else null
+            .translationZ(if (focused) dp(12).toFloat() else 0f).setDuration(110).start()
+        v.foreground = when {
+            !focused -> null
+            round -> ringRound
+            light -> ringLight
+            else -> ringCard
+        }
     }
 
     private fun showAppMenu(app: App) {
@@ -878,15 +910,6 @@ class HomeActivity : Activity() {
         val intent = packageManager.getLeanbackLaunchIntentForPackage(app.pkg)
             ?: packageManager.getLaunchIntentForPackage(app.pkg)
         if (intent != null) tryStart(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-    }
-
-    private fun loadBanner(app: App): Drawable? = try {
-        // התמונה של המתכונים בלי הכיתוב: השם כבר כתוב מתחת לכרטיס
-        if (app.pkg == "app.matkonim.tv") getDrawable(R.drawable.card_matkonim) else
-        app.info.activityInfo.loadBanner(packageManager)
-            ?: packageManager.getApplicationBanner(app.pkg)
-    } catch (e: Exception) {
-        null
     }
 
     private fun openSettings() {
@@ -978,6 +1001,8 @@ class HomeActivity : Activity() {
     private val designWidth by lazy { (resources.displayMetrics.widthPixels / unit).toInt() }
 
     private fun dp(value: Int) = (value * unit).toInt()
+    /** גודל בפיקסלים לתמונה שמוגדלת כשעומדים עליה (פי 1.12), כדי שגם אז תישאר חדה. */
+    private fun sharpPx(value: Int) = Math.ceil(value * unit * 1.12).toInt()
 
     private fun text(value: String, size: Float, color: String, bold: Boolean = false, weight: Int = 0) = TextView(this).apply {
         text = value
@@ -995,7 +1020,7 @@ class HomeActivity : Activity() {
 
     private fun rounded(color: Int, radiusDp: Float, stroke: Int? = null) = GradientDrawable().apply {
         setColor(color)
-        cornerRadius = radiusDp * resources.displayMetrics.density
+        cornerRadius = if (radiusDp >= 999f) 9999f else radiusDp * unit
         if (stroke != null) setStroke(dp(1), stroke)
     }
 
@@ -1006,6 +1031,7 @@ class HomeActivity : Activity() {
         private const val FAV_GAP = 22
         private const val DRAWER_PAD = 48
         private const val TILE_GAP = 6
+        private const val ICON = 76
         private val JUNK = Regex("launcher|webview|assist|remote ?service|tester|stub|provider|bridge|setup|wizard|^com\\.|^android", RegexOption.IGNORE_CASE)
     }
 }

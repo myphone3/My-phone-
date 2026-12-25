@@ -89,7 +89,8 @@ object PhotoStore {
         while (bounds.outWidth / (sample * 2) >= minWidth && bounds.outHeight / (sample * 2) >= minHeight) sample *= 2
         val opts = BitmapFactory.Options().apply {
             inSampleSize = sample
-            inPreferredConfig = Bitmap.Config.RGB_565
+            // צבע מלא: עם 16 סיביות רואים פסים ונקודות בשמיים ובצללים
+            inPreferredConfig = Bitmap.Config.ARGB_8888
         }
         return try { BitmapFactory.decodeFile(file.path, opts) } catch (e: OutOfMemoryError) { null }
     }
