@@ -1,11 +1,11 @@
 {
   "rewrites": [
     {
-      "source": "/:g(ayalon|kav|mehes|ananim|omek)/tv",
+      "source": "/:g(khamsin|ayalon|kav|mehes|ananim|omek)/tv",
       "destination": "/:g/index.html"
     },
     {
-      "source": "/:g(ayalon|kav|mehes|ananim|omek)",
+      "source": "/:g(khamsin|ayalon|kav|mehes|ananim|omek)",
       "destination": "/:g/index.html"
     }
   ],
@@ -25,6 +25,15 @@
     },
     {
       "source": "/:g/img/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    },
+    {
+      "source": "/khamsin/a/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

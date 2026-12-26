@@ -8,6 +8,8 @@
    "tv":{"pkg":"com.myphone.sulamot.tv","file":"sulamot-tv.apk","v":1}},
   {"k":"couch","n":"שניים על הספה","s":"שלושה משחקים לזוג, הטלפונים הם השלטים","g":"בית","url":"https://hasapa.vercel.app/","rev":1,"apk":{"pkg":"com.myphone.sapa","file":"sapa.apk","v":1,"color":"#F5B82E"},
    "tv":{"pkg":"com.myphone.sapa.tv","file":"sapa-tv.apk","v":1}},
+  {"k":"khamsin","n":"חמסין","s":"עולם פתוח לשניים: עלילה, מרדפים ודו-קרב. הטלפונים הם השלטים","g":"בית","url":"https://leil-mischak.vercel.app/khamsin/","rev":1,"apk":{"pkg":"com.myphone.khamsin","file":"khamsin.apk","v":1,"color":"#101416"},
+   "tv":{"pkg":"com.myphone.khamsin.tv","file":"khamsin-tv.apk","v":1}},
   {"k":"ayalon","n":"לילה באיילון","s":"מרוץ מכוניות לילי לשניים. דקה למשחק","g":"בית","url":"https://leil-mischak.vercel.app/ayalon/","rev":1,"apk":{"pkg":"com.myphone.ayalon","file":"ayalon.apk","v":1,"color":"#0D0E10"},
    "tv":{"pkg":"com.myphone.ayalon.tv","file":"ayalon-tv.apk","v":1}},
   {"k":"kav","n":"על הקו","s":"מי מוזג בול על הקו? משחק קצר לשניים","g":"בית","url":"https://leil-mischak.vercel.app/kav/","rev":1,"apk":{"pkg":"com.myphone.kav","file":"kav.apk","v":1,"color":"#1C0709"},

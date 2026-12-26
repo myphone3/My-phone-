@@ -29,6 +29,7 @@
 | שניים על הספה (3 משחקים לזוג) | `couch/`, `android-apps/couchtv` | hasapa.vercel.app (טלוויזיה: `/tv`) | Realtime של myphone, בלי טבלאות |
 | האי שלנו (משחק אסטרטגיה, 2–4 שחקנים) | `island/`, `android-apps/islandtv` | haishelanu.vercel.app (טלוויזיה: `/tv`) | Realtime של myphone, בלי טבלאות |
 | לילה באיילון, על הקו (משחקי פעולה קצרים לשניים) | `arcade/{ayalon,kav}` (`core/duo.js` משותף: כניסה, שלט, צליל, סנכרון), `android-apps/{ayalon,kav}tv` | leil-mischak.vercel.app/{ayalon,kav}/ (טלוויזיה: `/tv` אחרי הנתיב) | Realtime של myphone, בלי טבלאות |
+| חמסין (עולם פתוח תלת-ממד לשניים, עלילה ודו-קרב) | `arcade/khamsin` (`game.js` הוא הקוד; `a/` דמויות, חזיתות ומשטחים מוכנים), `android-apps/khamsintv` | leil-mischak.vercel.app/khamsin/ (טלוויזיה: `/khamsin/tv`) | Realtime של myphone, ערוץ `khamsin-<קוד>`; ההתקדמות נשמרת בטלוויזיה |
 | משחקים ישנים שירדו מהחנות: אין מה להצהיר, קו העננים, דממה במעמקים | `arcade/{mehes,ananim,omek}` (`core/core.js`) | הכתובות עוד עובדות, בלי אפליקציה | Realtime של myphone |
 | קופת המעבדה | `lab-ledger/` | lab-ledger-myphone3.vercel.app | myphone |
 | קבלות ואחריות | `warranty/` | kabalot-kappa.vercel.app | myphone |
