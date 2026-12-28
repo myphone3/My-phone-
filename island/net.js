@@ -5,13 +5,15 @@ const Net = (() => {
   const DEF = ['ורוד', 'כחול', 'לבן', 'שחור'], P4 = [0, 1, 2, 3], now = () => Date.now(), $ = id => document.getElementById(id);
   const mem = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
   const clean = s => String(s ?? '').replace(/[<>&"'`\\]/g, '').trim().slice(0, 10);
-  let sb = null, ch = null, up = false, role = 'home', code = '', name = '', seen = [0, 0, 0, 0], ids = ['', '', '', ''], tvAt = 0, hooks = {}, get = null, timer = 0, taken = false;
+  let sb = null, ch = null, up = false, role = 'home', code = '', name = '', seen = [0, 0, 0, 0], ids = ['', '', '', ''], tvAt = 0, off = 0, pings = [], hears = [0, 0, 0, 0], hooks = {}, get = null, timer = 0, taken = false;
   const my = mem('haiy_id') || Math.random().toString(36).slice(2, 10); mem('haiy_id', my);
   const me = () => /^p[0-3]$/.test(role) ? +role[1] : -1;
   const linked = p => now() - seen[p] < 9000;
   const send = (event, payload) => { if (ch && up) ch.send({ type: 'broadcast', event, payload }); };
   const push = () => { if (role === 'tv' && !timer) timer = setTimeout(() => { timer = 0; send('st', { s: get(), ids }); }, 60); };
-  const act = (a, v = '') => send('act', { p: me(), a, v, id: my, n: name });
+  const act = (a, v = '') => send('act', { p: me(), a, v, id: my, n: name, h: hooks.voice?.() ? 1 : 0 });
+  /* one clock for everybody: a phone asks the TV what time it is, and trusts the quickest answers. Challenges open by this clock, at the same moment on every screen */
+  const ping = () => { if (me() >= 0) send('pi', { t: now(), id: my }); };
   function join(c) {
     if (ch) { sb.removeChannel(ch); ch = null; up = false; }
     if (!c || !window.supabase) return;
@@ -20,18 +22,26 @@ const Net = (() => {
     ch.on('broadcast', { event: 'act' }, ({ payload: d }) => {
       const p = d?.p; if (role !== 'tv' || !P4.includes(p)) return;
       const id = clean(d.id); if (linked(p) && ids[p] !== id) return push();
-      const first = !linked(p); seen[p] = now(); ids[p] = id;
+      const first = !linked(p); seen[p] = now(); ids[p] = id; hears[p] = d.h ? 1 : 0;
       if (hooks.name(p, clean(d.n) || DEF[p]) || first) { push(); status(); }
-      if (d.a !== 'hi') hooks.act(p, String(d.a).slice(0, 12), typeof d.v === 'number' ? d.v | 0 : String(d.v ?? '').slice(0, 12));
+      if (d.a !== 'hi') hooks.act(p, String(d.a).slice(0, 12), typeof d.v === 'number' ? d.v | 0 : String(d.v ?? '').slice(0, 200));
     });
     ch.on('broadcast', { event: 'st' }, ({ payload: d }) => {
       if (me() < 0 || !d) return; const o = d.ids?.[me()]; taken = !!o && o !== my; const first = !tvAt; tvAt = now(); if (first) status();
       try { hooks.state(d.s); } catch (e) {}
     });
+    ch.on('broadcast', { event: 'pi' }, ({ payload: d }) => { if (role === 'tv' && Number.isFinite(d?.t)) send('po', { t: d.t, id: clean(d.id), T: now() }); });
+    ch.on('broadcast', { event: 'po' }, ({ payload: d }) => {
+      if (me() < 0 || d?.id !== my || !Number.isFinite(d.T) || !Number.isFinite(d.t)) return; const n = now(), rtt = n - d.t; if (rtt < 0 || rtt > 5000) return;
+      pings.push({ rtt, off: d.T + rtt / 2 - n }); if (pings.length > 10) pings.shift(); off = Math.round(pings.reduce((a, b) => b.rtt < a.rtt ? b : a).off);
+    });
+    ch.on('broadcast', { event: 'say' }, ({ payload: d }) => { if (me() >= 0 && d?.p === me() && d.id === my) hooks.say?.(String(d.s || '').slice(0, 200)); });
     ch.on('broadcast', { event: 'pos' }, ({ payload: d }) => { if (me() >= 0 && Array.isArray(d)) hooks.pos(d.map(Number)); });
-    ch.subscribe(s => { up = s === 'SUBSCRIBED'; if (up) { if (me() >= 0) act('hi'); push(); } status(); });
+    ch.subscribe(s => { up = s === 'SUBSCRIBED'; if (up) { if (me() >= 0) { act('hi'); for (let i = 0; i < 5; i++) setTimeout(ping, i * 350); } push(); } status(); });
   }
-  let was = '';
+  let was = '', beat = 0;
+  /* the TV has no Hebrew voice: let one phone that has one do the talking */
+  const sayOn = s => { const p = P4.find(i => linked(i) && hears[i]); if (role !== 'tv' || p === undefined) return false; send('say', { p, id: ids[p], s }); return true; };
   function status() {
     let s = '';
     if (role === 'tv') s = 'קוד \u2066' + code.slice(0, 3) + ' ' + code.slice(3) + '\u2069 · ' + (P4.filter(linked).map(i => hooks.names()[i]).join(', ') || 'מחכים לשחקנים') + P4.filter(i => hooks.plays(i) && !linked(i)).map(i => ' · ' + hooks.names()[i] + ': הטלפון מנותק').join('');
@@ -41,7 +51,7 @@ const Net = (() => {
   }
   function set(r) {
     role = r; document.body.className = r === 'tv' ? 'tvmode' : r === 'home' ? 'home' : r === 'all' ? '' : 'phone ' + r;
-    $('pair').hidden = r !== 'tv'; tvAt = 0; taken = false;
+    $('pair').hidden = r !== 'tv'; tvAt = 0; taken = false; off = 0; pings = [];
     if (r === 'home' || r === 'all') { join(''); mem('haiy_seat', null); }
     hooks.role(r); status(); scrollTo(0, 0);
   }
@@ -62,8 +72,8 @@ const Net = (() => {
       const o = mem('haiy_seat'); set('home');
       if (!q && o && now() - o.t < 6 * 36e5 && /^\d{6}$/.test(o.c)) { $('code').value = o.c; go(P4.includes(o.p) ? o.p : 0); }
     }
-    setInterval(() => { if (role === 'tv') push(); else if (me() >= 0) act('hi'); const k = P4.filter(linked).join(); if (role === 'tv' && k !== was) { was = k; hooks.role(role); } status(); }, 1500);
+    setInterval(() => { if (role === 'tv') push(); else if (me() >= 0) { act('hi'); if (++beat % 3 === 0) ping(); } const k = P4.filter(linked).join(); if (role === 'tv' && k !== was) { was = k; hooks.role(role); } status(); }, 1500);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && me() >= 0) act('hi'); });
   }
-  return { any: () => seen.some(Boolean), seats: () => P4.filter(linked), start, push, act, send, me, get role() { return role; }, isPhone: () => me() >= 0 };
+  return { now: () => now() + off, sayOn, any: () => seen.some(Boolean), seats: () => P4.filter(linked), start, push, act, send, me, get role() { return role; }, isPhone: () => me() >= 0 };
 })();

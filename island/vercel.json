@@ -7,7 +7,7 @@
   ],
   "headers": [
     {
-      "source": "/(|tv|index.html|net.js|net.css|manifest.json)",
+      "source": "/(|tv|index.html|net.js|texts.js|emoji.js|net.css|manifest.json)",
       "headers": [
         {
           "key": "Cache-Control",

@@ -112,12 +112,20 @@ header button[aria-pressed=true]{background:#fff;color:var(--deep)}
 .stand{display:grid;gap:0}.stand div{display:grid;grid-template-columns:14px 1fr auto 40px;gap:12px;align-items:center;padding:10px 4px;font-size:18px;font-weight:600;border-bottom:1px solid var(--line)}.stand s{width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 1.5px #1d171266}.stand span{font-size:15px;font-weight:400;color:#6a5d4f}.stand b{font:700 28px/1 Frank Ruhl Libre,serif;text-align:center}.stand .on{font-weight:800}.stand em{grid-column:2/4;font-style:normal;font-weight:400;font-size:14.5px;line-height:1.35;color:#5a4f43;margin-top:-8px}
 .fun{display:grid;gap:10px;margin:auto 0}.fun .act{min-height:64px;font-size:20px}.tap{margin:auto;width:min(80%,240px);aspect-ratio:1;border-radius:50%;border:0;font:700 34px/1 Frank Ruhl Libre,serif;color:#fff;background:radial-gradient(circle at 38% 24%,#d9685c,#a8202a 60%,#6d0f17);box-shadow:0 0 0 5px #fff,0 0 0 6px #c9a24a,0 14px 30px #0006}.tap.now2{background:radial-gradient(circle at 38% 24%,#6fd08f,#1d7f49 60%,#0d4b29);animation:beat .35s infinite}
 /* reactions: they fly on the TV */
-.emo{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:auto;padding-top:9px;border-top:1px solid var(--line)}.emo[hidden]{display:none}.emo button{border:0;background:none;height:46px;font-size:27px;line-height:1;padding:0;border-radius:12px}.emo button:active{transform:scale(1.35);background:#1d171212}.emo .more{font:600 13px/1.1 Rubik,sans-serif;background:#1d17120f}
-.lines{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lines .act{font-size:15.5px;line-height:1.2;padding:5px 8px}
+.emo{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) repeat(2,minmax(0,1.25fr));gap:4px;margin-top:auto;padding-top:8px;border-top:1px solid var(--line)}.emo[hidden]{display:none}.emo button{border:0;background:none;height:44px;font-size:26px;line-height:1;padding:0;border-radius:12px}.emo button:active{transform:scale(1.35);background:#1d171212}.emo .more{font:600 14px/1.1 Rubik,sans-serif;background:#1d17120f}.emo .more:active{transform:scale(.95)}
+#rx{position:fixed;inset:0;z-index:20;background:#0a1a22b3;display:flex;align-items:flex-end;justify-content:center}#rx[hidden]{display:none}
+#rx>div{background:linear-gradient(#fbf8f1,#efe8d9);color:var(--ink);width:100%;max-width:480px;height:min(78vh,620px);height:min(78dvh,620px);border-radius:22px 22px 0 0;padding:12px 12px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;box-shadow:0 -14px 50px #0009}
+#rx button{border:0;background:none;color:inherit;font:600 16px Rubik,sans-serif;padding:0;border-radius:12px;min-height:44px}
+.rxh{display:flex;gap:8px}#rxm{flex:1;display:grid;grid-template-columns:1fr 1fr;background:#1d171214;border-radius:14px;padding:3px}#rxm button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #0003}#rx #rxx{width:48px;font-size:19px}
+#rxf{display:flex;gap:8px}#rxt{flex:1;border:2px solid #1d171233;border-radius:14px;min-height:48px;padding:0 13px;font:500 17px Rubik,sans-serif;background:#fff;color:var(--ink)}#rxt:focus{outline:none;border-color:#2a1c12}#rx #rxf button{background:#2a1c12;color:#fff;padding:0 18px;min-height:48px}
+#rxtabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;border-bottom:1px solid #1d17121f;padding-bottom:6px}#rx #rxtabs button{font-size:21px;opacity:.65}#rx #rxtabs.w button{font-size:15px;opacity:1}#rx #rxtabs button[aria-pressed=true]{background:#1d171217;opacity:1}
+#rxg{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));align-content:start;gap:2px}#rx #rxg button{font-size:30px;line-height:1;height:48px}#rxg.w{grid-template-columns:1fr 1fr;gap:7px}#rx #rxg.w button{font:600 16px/1.2 Rubik,sans-serif;height:auto;min-height:50px;background:#fff;box-shadow:0 1px 3px #0002,inset 0 0 0 1px #1d17121f;padding:6px}
+#rxg .sent{animation:sent .45s}@keyframes sent{40%{transform:translateY(-9px) scale(1.45)}}#rxc .coco{padding:4px 12px;grid-template-columns:40px 1fr auto}#rxc .coco img{width:34px;grid-row:auto}#rxc .coco p{font-size:0}#rxc .coco p b{font-size:16px}#rx #rxc .coco button{width:auto;padding:0 12px;background:#1d17120f}
 body:not(.phone):not(.solo) .emo{display:none}
 @container (max-width:300px){.now{padding:4px 0 7px;min-height:0}.now strong{font-size:21px}.now em{font-size:14px}.num{display:none}.mine{gap:3px}.mine b{min-width:22px;height:22px;line-height:22px;font-size:14px;padding:0 4px}.hand,.stp{gap:2px}.stp img{width:20px;height:20px}.stp b{font-size:16px}.stp small{font-size:10px}.bld .act span img{width:19px;height:19px}.act{padding:4px 8px;font-size:14px}.two{grid-template-columns:1fr}.pad{gap:4px}.pad button{border-radius:11px;font-size:17px}}
 #lob{max-width:460px;margin:0 auto 14px;display:grid;gap:10px;text-align:center}#lob[hidden]{display:none}#lob p{margin:0;font-size:20px}#lob div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#lob button{border:0;border-radius:14px;min-height:56px;background:#fbf8f1;color:#1d1712;font-weight:700;font-size:18px}
 .who2{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.who2 b{border-radius:99px;padding:8px 18px;font-size:19px}
+.fbar{display:block;height:7px;border-radius:4px;background:#1d17121a;overflow:hidden}.fbar b{display:block;height:100%;background:var(--c);border-radius:4px;animation:fbar linear both}@keyframes fbar{to{width:0}}
 .coco{display:grid;grid-template-columns:78px 1fr;gap:4px 12px;align-items:center;text-align:start;background:#fff;border-radius:16px;padding:12px;box-shadow:0 1px 3px #0002,inset 0 0 0 1px var(--line)}.coco img{width:78px;grid-row:1/3}.coco p{text-align:start;font-size:15px}.coco .act{min-height:44px;font-size:15px}
 @keyframes hey{0%,60%{box-shadow:inset 0 0 0 7px #c9a24a}100%{box-shadow:inset 0 0 0 0 #c9a24a00}}.sc.hey::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;animation:hey 1.6s both}
 /* the number that came out, over the whole phone for a moment */
@@ -145,14 +153,19 @@ body:not(.phone):not(.solo) .emo{display:none}
     <p><b>השודד</b> תמיד מתחיל במדבר, באמצע האי.</p>
     <p><b>יצא 7?</b> מי שמחזיק יותר מ־7 קלפים זורק חצי לבחירתו, ואז מזיזים את השודד: הוא חוסם שטח וגונב קלף.</p>
     <p><b>מסחר:</b> 4 תמורת 1 עם הבנק, 3 או 2 תמורת 1 דרך נמל שבניתם לידו, וכל עסקה שתסכימו עליה ביניכם. ההצעה נשלחת לכולם, והראשון שמסכים סוגר.</p>
-    <p><b>קפטן קוקו:</b> התוכי עוצר מדי פעם את המשחק לאתגר לכולם: מהירות, הימור, קריאת מחשבות, משימה או הצבעה. מי שמצליח מקבל קלף. אפשר להשתיק אותו בטלפון, תחת ״להגיד משהו״.</p>
+    <p><b>קפטן קוקו:</b> התוכי עוצר מדי פעם את המשחק לאתגר לכולם: מהירות, ניחוש, קריאת מחשבות, משימה או הצבעה. האתגרים רק בשביל הצחוקים, ולא משנים כלום במשחק. אפשר להשתיק אותו בטלפון, תחת ״להגיד משהו״.</p>
     <p><b>קלפי פיתוח:</b> אביר, נקודת ניצחון, שני כבישים, שפע ומונופול. קלף אחד בתור, ולא בתור שבו נקנה.</p>
   </div>
 </div></div>
+<div id="rx" hidden><div role="dialog" aria-label="להגיד על המסך"><div class="rxh"><div id="rxm"></div><button id="rxx" aria-label="סגירה">✕</button></div>
+ <form id="rxf"><input id="rxt" maxlength="60" autocomplete="off" enterkeyhint="send" aria-label="לכתוב משהו משלך" placeholder="לכתוב משהו משלך, גם אימוג׳ים"><button>לשלוח</button></form>
+ <div id="rxtabs"></div><div id="rxg"></div><div id="rxc"></div></div></div>
 <div id="boom" aria-hidden="true" hidden></div><div id="rain" aria-hidden="true" hidden></div>
 <script src="/vendor/supabase.js"></script>
 <script src="/vendor/qrcode.js"></script>
 <script src="/net.js"></script>
+<script src="/texts.js"></script>
+<script src="/emoji.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),cv=$('tv'),c=cv.getContext('2d'),W=1280,H=720,K=1.5,T=Math.PI*2; // K: the screen is drawn at 1920x1080
@@ -189,74 +202,81 @@ const SND={
  boom(){nz(0,.5,900,70,.35,'lowpass');nz(.12,.5,5000,2500,.06,'highpass')},
  clap(){for(let i=0;i<70;i++)nz(.02*i+Math.random()*.05,.035,1100+rnd(1300),900,.05+.09*Math.sin(i/70*Math.PI),'bandpass',1.5)},
  win(){[[523,0],[523,150],[523,300],[698,450],[880,750],[784,1050],[880,1250],[1047,1450]].forEach(([f,at])=>later(at,()=>{beep(f,.42,'triangle',.13);beep(f/2,.42,'sawtooth',.03);beep(f*1.5,.42,'triangle',.05)}));later(700,SND.clap);later(2100,SND.clap)}};
-/* the parrot talks: real Hebrew speech where the TV has a Hebrew voice, otherwise parrot chatter in the rhythm of the sentence */
-let talk=0;function speak(s){const n=Math.min(16,Math.ceil(s.length/3.6));talk=performance.now()+n*105;
- try{const v=self.speechSynthesis?.getVoices().find(v=>/^(he|iw)/i.test(v.lang));if(v){const u=new SpeechSynthesisUtterance(s);u.voice=v;u.lang=v.lang;u.pitch=1.7;u.rate=1.08;speechSynthesis.cancel();speechSynthesis.speak(u);talk=performance.now()+s.length*75;return}}catch(e){}
+/* the parrot talks, in real Hebrew: with the voice of the TV app (window.CocoTTS), or of this browser, or of one of the phones. Only when nobody has a Hebrew voice: parrot chatter */
+let talk=0,heb=null;const voice=()=>{try{return heb||(heb=self.speechSynthesis?.getVoices().find(v=>/^(he|iw)/i.test(v.lang))||null)}catch(e){return null}};
+try{speechSynthesis.getVoices();speechSynthesis.addEventListener?.('voiceschanged',voice)}catch(e){}
+const aloud=s=>s.replace(/[״"]/g,'').replace(/…/g,', ');
+function utter(s){const v=voice();if(!v)return false;try{const u=new SpeechSynthesisUtterance(aloud(s));u.voice=v;u.lang=v.lang;u.pitch=1.6;u.rate=1.08;speechSynthesis.cancel();speechSynthesis.speak(u);return true}catch(e){return false}}
+function hush(){talk=0;try{self.CocoTTS?.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+function speak(s){if(!s||!G.par)return;const n=Math.min(16,Math.ceil(s.length/3.6));talk=performance.now()+s.length*78;
+ try{if(self.CocoTTS?.ready()){CocoTTS.say(aloud(s));return}}catch(e){}
+ if(utter(s)||Net.sayOn(s))return;talk=performance.now()+n*105;
  for(let i=0;i<n;i++)later(i*105,()=>{const f=620+rnd(620);beep(f,.075,'sawtooth',.022,f*(.75+Math.random()*.7));if(rnd(4)==0)nz(0,.05,2600,1700,.05)})}
+self.__coco=on=>{talk=on?performance.now()+20000:0};
 /* ---- the parrot: short remarks on the TV about what just happened. {n} the player, {o} the other one ---- */
-const JOKES={
-start:['אני קפטן קוקו. מדי פעם אעצור לאתגר, ומי שמצליח מקבל ממני קלף!'],zz:['ברוכים הבאים לאי! אין פה וויפי, יש כבשים.','שלום לכולם. אני התוכי, ואני בעד מי שמאכיל אותי.','כולם חברים עכשיו. נראה אתכם אחרי השודד הראשון.','תזכורת: זה רק משחק. ספרו את זה למפסידים.'],
-seven:['שבע! השודד כבר נועל נעליים.','מישהו הזמין שודד? המשלוח הגיע.','שבע. גם הכבשים החזיקו את הארנק.','{n} והשודד, ידידות אמיצה.','תחביאו את הקלפים! לא שם, רואים.','שבע! רגע של שקט לזכר הקלפים שלכם.'],
-none:['כלום לאף אחד. סוף סוף שוויון.','האי בהפסקת צהריים. נסו שוב מאוחר יותר.','זריקה יפה. תוצאה פחות.','אפילו הכבשים התאכזבו.','קיבלתם אוויר. אוויר ים, איכותי.','הקוביות אמרו: תודה, לא היום.'],
-haul:['אצל {n} כבר צריך עגלה, לא כיס!','יורד גשם של קלפים על {n}!','איזה שפע! מישהו לבדוק ל{n} את השרוולים?','אצל {n} נפתח סניף של הבנק.','ככה נראה מזל. תצלמו.'],
-house:['מזל טוב ל{n}! דירה עם נוף לכבשים.','{n} בונה. השכנים כבר מתלוננים על הרעש.','יישוב חדש! ועד הבית יתכנס ביום שלישי.','נדל״ן באי? תשאלו את {n}.','קרוב לים, קרוב לשוק, קרוב לשודד.'],
-villa:['עיר! ל{n} יש עכשיו פקקים משלו.','אצל {n}: מצימר למגדל.','עיר חדשה! ארנונה בהתאם.','מהיום אצל {n}: כפול קלפים, כפול קנאה.'],
-path:['עוד כביש. ועדיין אין חניה.','עוד כביש ל{n}. מישהו חשב על כיכר?','כביש חדש, בלי אגרה. בינתיים.','לאן הכביש הזה מוביל? גם {n} רוצה לדעת.','הווייז של האי מחשב מסלול מחדש.'],
-steal:['נעלם קלף ל{o}. כולם מסתכלים על {n}.','{o}, זה לא אישי. טוב, קצת אישי.','השודד מוסר ל{o} תודה על הנדיבות.','זו רק השאלה. לנצח.','שלום קלף. אצל {o} עוד זוכרים אותך.'],
-cat:['השודד מצא חניה. נדיר.','השודד התיישב. להביא לו קפה?','אין ממי לגנוב. השודד שוקל הסבה מקצועית.'],
-card:['קלף סודי ל{n}. הפנים כבר סיפרו הכול.','קלף חדש אצל {n}, וגם חיוך. להיזהר.','מה יש בקלף? אני ראיתי. אני לא מספר.'],
-knight:['אביר! מגיע בלי סוס, אבל עם גישה.','אביר מטעם {n}! השודד שלח קורות חיים.','סוף סוף מישהו מטפל בשודד הזה.'],
-mono:['מונופול! המקרר של כולם עבר ל{n}.','זה חוקי? זה חוקי. זה יפה? זה לא.','שתיקה. הכול עובר ל{n}. ממשיכים לנשום.'],
-gift:['מתנות! ולא יום הולדת של אף אחד.','{n} בקניות על חשבון הבנק.','שפע! תשאירו משהו גם לכבשים.'],
-deal:['עסקה! שני הצדדים בטוחים שהרוויחו.','לחצו ידיים. ספרו אצבעות.','{n} ו{o} סגרו. עורכי הדין בדרך.','שלום עולמי, עד התור הבא.'],
-nodeal:['לא היה דיל. היה כבוד.','ההצעה נדחתה. בפעם הבאה להוסיף כבשה.','״נחשוב על זה״ זה לא, רק בנימוס.'],
-bank:['הבנק מרוצה. הבנק תמיד מרוצה.','הבנק לקח עמלה וחייך.','ארבעה באחד? בסופר היו קוראים לזה שוד.'],
-lr:['הדרך הארוכה אצל {n}! תביאו חטיפים לנסיעה.','חצי אי של כבישים אצל {n}. שתי נקודות על המאמץ.'],
-la:['הצבא הגדול אצל {n}. השודד ביקש חופשה.','{n} עם צבא. עכשיו כולם מנומסים.'],
-near:['יש ריח של ניצחון אצל {n}. וריח של ברית נגד {n}.','{n} ממש שם! זה הזמן להפסיק להיות נחמדים.','רגע, מי נתן ל{n} להגיע עד לפה?'],
-idle:['{n}, הכבשים כבר נרדמו.','קחו את הזמן. האי קיים מיליון שנה.','מחשבות כבדות אצל {n}. שומעים עד לפה.','אם זה נמשך, אני מתחיל לשיר.','בינתיים, מישהו רוצה קפה?','התור הזה בחסות הסבלנות.']};
-JOKES.idle.push(...JOKES.zz);let quip=null,quiet=0;const bags={};
-function joke(k,n,o,ch=1,must){const w=performance.now();if(Net.isPhone()||!G.par||!must&&(w<quiet||Math.random()>ch))return;if(!bags[k]?.length)bags[k]=shuf([...JOKES[k]]);
- const s=bags[k].pop().replace(/{n}/g,NAME[n]).replace(/{o}/g,NAME[o]),at=w+(toss?Math.max(0,toss.at+2500-w):500);quip={s,at};quiet=at+8000;setTimeout(()=>{if(quip?.at==at)speak(s)},at-w)}
+/* a shuffled pile per kind of text, kept between games: nothing comes back until everything was used */
+let piles={};try{piles=JSON.parse(localStorage.getItem('island_piles'))||{}}catch(e){}
+function draw(k,n){let b=piles[k];if(!b||b.n!==n||!Array.isArray(b.l)||b.l.some(i=>!(i>=0&&i<n)))b=piles[k]={n,l:[],z:-1};if(!b.l.length){b.l=shuf([...Array(n).keys()]);if(n>1&&b.l.at(-1)===b.z)b.l.reverse()}b.z=b.l.pop();try{localStorage.setItem('island_piles',JSON.stringify(piles))}catch(e){}return b.z}
+const fill=(s,o)=>s.replace(/{(\w)}/g,(m,k)=>o[k]??m),one=(k,l,o={})=>fill(l[draw(k,l.length)],o);
+const tell=(k,o)=>say(one('s_'+k,TXT.SAY[k],o));
+const {JOKES,MIND,ACTS,VOTE,ALL}=TXT;
+/* remarks wait for each other: a new one starts only after the one before it was up long enough to read */
+let quips=[],quiet=0;const readMs=s=>2200+s.length*45;
+function joke(k,n,o,ch=1,must){const w=performance.now();if(Net.isPhone()||!G.par||!must&&(w<quiet||Math.random()>ch))return;
+ let at=w+(toss?Math.max(0,toss.at+2500-w):500);const l=quips.at(-1);if(l)at=Math.max(at,l.at+readMs(l.s));if(at-w>9000)return;
+ const s=one('j_'+k,JOKES[k],{n:NAME[n],o:NAME[o]}),q={s,at};quips.push(q);quiet=at+8000;setTimeout(()=>{if(quips.includes(q))speak(s)},at-w)}
 /* ---- Captain Coco's challenges: every few turns the parrot stops the game and everybody plays, off the phones and at each other.
    Only numbers travel to the phones; every text below is looked up on each screen. G.fun: k kind, q question, st 0 asking 1 go 2 result, a answers, w winners ---- */
-const FUN=['race','bet','mind','act','vote'],FT=['מי הכי מהיר?','הימור על הקוביות','קריאת מחשבות','משימה מהקפטן','מי הכי סביר?'];
-const MIND=[['ים','הר'],['פיצה','שווארמה'],['בוקר','לילה'],['מתוק','מלוח'],['קיץ','חורף'],['קפה','תה'],['לבשל','להזמין'],['שוקולד','גלידה'],['סרט','משחק'],['לאחר','להקדים'],['מוזיקה','שקט'],['טיסה','טיול בארץ'],['כבשה','תוכי'],['לנצח','ליהנות'],['כסף','זמן'],['במבה','ביסלי'],['מזגן','חלון פתוח'],['לישון','לאכול']];
-const ACTS=['לעשות קול של כבשה עד שמישהו צוחק','לדבר כמו שודד ים, עד התור הבא','לשכנע את כולם בעשר שניות למה מגיע לך קלף','לחקות מישהו שיושב כאן, בלי מילים','לספר בדיחה. גם גרועה נחשבת','לשיר שורה אחת על הקוביות','להגיד מהר שלוש פעמים: שישה שודדים שדדו שישים כבשים','קרב מבטים עם מי שממול. מי שצוחק מפסיד','לתת מחמאה אמיתית לכל אחד כאן','ללכת כמו סרטן עד הדלת וחזרה','לתאר את האי כמו מתווך דירות','לנאום נאום ניצחון של עשר שניות. מוקדם מדי, כן','לעשות את הפרצוף הכי מצחיק שיש','לנחש מה כל אחד מתכנן לבנות','לרקוד עשר שניות בלי מוזיקה','לדקלם רשימת קניות כאילו זה שיר אהבה','לספר משהו שאף אחד כאן לא יודע עליך','לחקות את התוכי. אני מקשיב'];
-const VOTE=['מי ישתמש במונופול בלי להתנצל?','מי יתחנן ראשון לקלף?','למי יש את פרצוף הפוקר הכי גרוע?','מי היה שורד הכי הרבה זמן על אי בודד?','מי היה אוכל את הכבשה?','מי לוקח את המשחק הזה הכי ברצינות?','מי ישכח שעכשיו התור שלו?','מי היה קפטן הספינה?','מי יטען שהקוביות מכוונות?','מי מחביא עכשיו את הקלפים הכי טובים?','מי ינצח היום?','מי היה מאבד את הספינה בחניה?','מי יעשה עסקה גרועה, רק בשביל הדרמה?','מי היה מסתדר הכי טוב עם השודד?','מי צוחק הכי חזק?'];
-const BETS=['נמוך: 2 עד 6','בדיוק 7','גבוה: 8 עד 12'],HAND=['😂','👏','😱','😭','🔥','🐑'],LINES=['קדימה כבר!','כמה מזל אפשר?','אני אזכור את זה','יש לי כבשה למכירה','נקמה!','יפה שיחקת','מישהו צריך אבן?','אל תיגעו בי, שודד'];
-let funT=0,funEnd=0,funAt=0;const fbag=[[],[],[],[],[]];let kbag=[];
-const draw=(b,n)=>{if(!b.length)b.push(...shuf([...Array(n).keys()]));return b.pop()};
+const FT=['מי הכי מהיר?','מה ייצא בקוביות?','קריאת מחשבות','משימה מהקפטן','מי הכי סביר?','כולם ביחד!'];
+const BETS=['נמוך: 2 עד 6','בדיוק 7','גבוה: 8 עד 12'];
+let funT=0,funAt=0;let kbag=[];
 const live=()=>G.on.filter(p=>p!=G.bot&&(Net.role!='tv'||Net.seats().includes(p)));
 const names=l=>l.map(p=>NAME[p]).join(' ו־');
 function funLater(ms,f){clearTimeout(funT);const s=seq;funT=setTimeout(()=>{if(s==seq&&G.phase=='fun')f()},ms)}
-function startFun(){const L=live();let k,z=0;do{if(!kbag.length)kbag=shuf([0,1,2,3,4]);k=kbag.pop()}while(L.length<2&&k>2&&z++<9||L.length<1&&z++<9);if(L.length<1)return to('roll');
- G.fun={k,q:k==2?draw(fbag[2],MIND.length):k==3?draw(fbag[3],ACTS.length):k==4?draw(fbag[4],VOTE.length):0,st:0,a:[-1,-1,-1,-1],w:[0,0,0,0]};if(k==3&&!L.includes(G.cur)){G.fun.k=2;G.fun.q=draw(fbag[2],MIND.length)}
- G.msg='';quip=null;funAt=performance.now();SND.whoosh();tune([392,523,659,784]);const ms=k==0?2600+rnd(3200):k==3?80e3:32e3;funEnd=k==0?0:funAt+ms;
- funLater(ms,k==0?()=>{G.fun.st=1;funEnd=0;beep(1400,.35,'square',.07);changed();funLater(7000,funDone)}:funDone);later(350,()=>speak(funText()));
- G.phase='fun';changed()}
-const funText=()=>{const f=G.fun;return f.k==0?'כשאני צועק ״עכשיו״, לוחצים. לא רגע לפני!':f.k==1?'מה יצא בזריקה הבאה? מי שצודק מקבל קלף. 7 בדיוק שווה שניים':f.k==2?`לבחור אותו דבר בלי לדבר: ${MIND[f.q].join(' או ')}?`:f.k==3?`${NAME[G.cur]}: ${ACTS[f.q]}`:VOTE[f.q]};
-/* v: the answer. race 0 on time, 1 too early. act 1 passed, 0 failed. vote: a player */
-function funAns(p,v){const f=G.fun;if(!f||f.st==2||f.a[p]>=0||!G.on.includes(p))return;
- if(f.k==0){f.a[p]=f.st==1?0:1;if(f.a[p]==0)return funDone();beep(160,.3,'sawtooth',.06,90);if(G.on.every(q=>f.a[q]==1||!live().includes(q)&&q!=G.bot))return funDone();return changed()}
- if(f.k==3?p==G.cur||v>1:f.k==4?!G.on.includes(v):v>(f.k==1?2:1))return;if(!Number.isInteger(v)||v<0)return;f.a[p]=v;SND.card();
- const need=f.k==3?live().filter(q=>q!=G.cur):[...live(),...(G.bot>=0?[G.bot]:[])];if(need.every(q=>f.a[q]>=0))return funDone();changed()}
+/* the challenges are only for laughs: they never touch cards, points or dice.
+   at: when it opens, go: when the race starts, end: when time is up, rat: when the result shows. All by the TV's clock, so every screen turns at the same moment */
+const LEAD=1000,qn=k=>[0,0,MIND.length,ACTS.length,VOTE.length,ALL.length][k];
+const stage=f=>{const n=Net.now();return n<f.at?'soon':f.st==2&&n>=f.rat?'res':f.k==0&&n>=f.go?'go':'ask'};
+function startFun(){const L=live();let k,z=0;do{if(!kbag.length)kbag=shuf([0,1,2,3,4,5]);k=kbag.pop()}while(L.length<2&&(k==3||k==4)&&z++<20);if(L.length<1)return to('roll');if(k==3&&!L.includes(G.cur))k=5;
+ const at=Net.now()+LEAD,go=k==0?at+4200+rnd(3600):0,end=k==0?go+7000:at+(k==3?80e3:32e3);
+ G.fun={k,q:qn(k)?draw(['','','mind','acts','vote','all'][k],qn(k)):0,st:0,a:[-1,-1,-1,-1],w:[0,0,0,0],ms:[0,0,0,0],at,go,end,rat:0};
+ G.msg='';quips=[];hush();funAt=performance.now();SND.whoosh();const f=G.fun,on=g=>()=>{if(G.fun===f&&G.phase=='fun'&&f.st!=2)g()};
+ later(LEAD,on(()=>{tune([392,523,659,784]);speak(funText())}));if(k==0)later(go-Net.now(),on(()=>beep(1400,.35,'square',.07)));
+ funLater(end-Net.now(),funDone);G.phase='fun';changed()}
+/* wake up exactly when the challenge opens, starts or shows its result */
+let funW=0;function funTick(){clearTimeout(funW);const f=G.fun;if(G.phase!='fun'||!f)return;const n=Net.now(),l=[f.at,f.k==0?f.go:0,f.st==2?f.rat:0].filter(x=>x>n);if(l.length)funW=setTimeout(()=>{phones();call();funTick()},Math.min(...l)-n+1)}
+const funText=()=>{const f=G.fun;return f.k==0?'כשאני צועק ״עכשיו״, לוחצים. לא רגע לפני!':f.k==1?'מה ייצא בזריקה הבאה? סתם בשביל הכבוד':f.k==2?`לבחור אותו דבר בלי לדבר: ${MIND[f.q].join(' או ')}?`:f.k==3?`${NAME[G.cur]}: ${ACTS[f.q]}`:f.k==4?VOTE[f.q]:ALL[f.q]};
+/* v: the answer. race: how many milliseconds after "now", measured on the phone itself so a slow network costs nobody anything; -1 too early. act 1 passed, 0 failed. vote: a player */
+function funAns(p,v){const f=G.fun;if(!f||f.st==2||f.a[p]>=0||!G.on.includes(p)||!Number.isInteger(v)||Net.now()<f.at)return;
+ const all=()=>[...live(),...(G.bot>=0?[G.bot]:[])];
+ if(f.k==0){const first=!f.a.includes(0);if(v<0||Net.now()<f.go-400){f.a[p]=1;beep(160,.3,'sawtooth',.06,90)}else{f.a[p]=0;f.ms[p]=Math.min(v,9999);if(first)funLater(700,funDone)}
+  if(all().every(q=>f.a[q]>=0))return funDone();return changed()}
+ if(v<0||(f.k==3?p==G.cur||v>1:f.k==4?!G.on.includes(v):v>(f.k==1?2:f.k==5?0:1)))return;f.a[p]=v;SND.card();
+ const need=f.k==3?live().filter(q=>q!=G.cur):all();if(need.every(q=>f.a[q]>=0))return funDone();changed()}
 function funDone(){const f=G.fun;if(!f||f.st==2)return;const A=G.on.filter(p=>f.a[p]>=0);let w=[];
- if(f.k==0)w=A.filter(p=>f.a[p]==0);
- if(f.k==1){G.bet=[...f.a];G.fun=null;clearTimeout(funT);say(A.length?'ההימורים נסגרו. עכשיו הקוביות!':'אף אחד לא הימר. האי מאוכזב');return to('roll')}
+ if(f.k==0){const h=A.filter(p=>f.a[p]==0),m=Math.min(...h.map(p=>f.ms[p]));w=h.filter(p=>f.ms[p]==m)}
+ if(f.k==1){G.bet=[...f.a];G.fun=null;clearTimeout(funT);tell(A.length?'bets':'nobets');return to('roll')}
  if(f.k==2){const c=[0,1].map(v=>A.filter(p=>f.a[p]==v));w=c[0].length>1&&c[0].length>c[1].length?c[0]:c[1].length>1&&c[1].length>c[0].length?c[1]:[]}
  if(f.k==3){const y=A.filter(p=>f.a[p]==1).length;w=A.length&&y*2>=A.length?[G.cur]:[]}
  if(f.k==4&&A.length){const c=P4.map(p=>A.filter(q=>f.a[q]==p).length),m=Math.max(...c);w=P4.filter(p=>c[p]==m)}
- f.st=2;f.w=P4.map(p=>w.includes(p)?1:0);w.forEach(p=>{G.st.fun[p]++;gift(p)});if(w.length){SND.clap();tune([660,880,1100])}else beep(300,.5,'sawtooth',.05,120);funEnd=0;funAt=performance.now();later(200,()=>speak(funRes()));changed();funLater(5600,endFun)}
+ if(f.k==5)w=A;
+ f.st=2;f.w=P4.map(p=>w.includes(p)?1:0);f.rat=Net.now()+500;w.forEach(p=>G.st.fun[p]++);
+ later(500,()=>{if(G.fun!==f)return;funAt=performance.now();if(w.length){SND.clap();tune([660,880,1100])}else beep(300,.5,'sawtooth',.05,120);speak(funRes())});changed();funLater(6300,endFun)}
 function endFun(){clearTimeout(funT);G.fun=null;to('roll')}
-function gift(p){const l=R5.filter(k=>bank(k)>0);if(l.length)gain(p,l[rnd(l.length)],1,{x:300,y:330})}
-const funRes=()=>{const f=G.fun,w=G.on.filter(p=>f.w[p]);if(f.k==0)return w.length?`${names(w)} במהירות הבזק! קלף מתנה`:'כולם התפרצו או נרדמו. הקלף נשאר אצלי';
- if(f.k==2)return w.length?`${MIND[f.q][f.a[w[0]]]}! ${w.length==G.on.length?'אתם מחוברים. קלף לכל אחד':`${names(w)} על אותו גל. קלף לכל אחד`}`:'כל אחד בסרט שלו. אין קלף, יש על מה לדבר';
- if(f.k==3)return w.length?`המשימה הושלמה! קלף ל${NAME[G.cur]}`:'השופטים לא השתכנעו. ניסיון יפה';return w.length?`${names(w)}! האי אמר את דברו. קלף נחמה`:'אף אחד לא העז להצביע'};
+/* worked out on every screen from the same numbers, so the TV and the phones say the same thing */
+const funRes=()=>{const f=G.fun,w=G.on.filter(p=>f.w[p]),R=TXT.FUNRES[f.k],l=R[!w.length?'lose':R.all&&w.length==G.on.length?'all':'win'];return(f.k==2&&w.length?MIND[f.q][f.a[w[0]]]+'! ':'')+fill(l[(G.turn+f.q)%l.length],{l:names(w)})+(f.k==0&&w.length?` ${(f.ms[w[0]]/1000).toFixed(2)} שניות`:'')};
 /* reactions from the phones, shown on the TV above the player's panel */
-let emo=[];const emoAt=[0,0,0,0];
-function react(p,v){const n=performance.now();if(!G.on.includes(p)||!Number.isInteger(v)||v<0||v>=HAND.length+LINES.length||n-emoAt[p]<350)return;emoAt[p]=n;const s=spot(p),left=s.x<600;emo.push({p,v,at:n,x:(left?270:1010)+rnd(60)-30,y:s.y+(s.small?150:300)});if(emo.length>14)emo.shift();
- if(v<6)[()=>{for(let i=0;i<4;i++)later(i*110,()=>beep(520-i*45,.08,'triangle',.07,430-i*45))},SND.clap,()=>beep(400,.35,'sine',.08,1100),()=>beep(500,.6,'triangle',.07,220),()=>nz(0,.5,500,3200,.2),()=>{for(let i=0;i<6;i++)later(i*55,()=>beep(i%2?390:330,.06,'sawtooth',.035))}][v]();else{nz(0,.05,1800,1200,.2);beep(740,.09,'triangle',.06,980)}}
+const HAND=['😂','👏','😱','😭','🔥','🐑'];
+let emo=[];const emoAt=[0,0,0,0],MAXSAY=40;
+const chars=s=>self.Intl?.Segmenter?[...new Intl.Segmenter('he',{granularity:'grapheme'}).segment(s)].map(x=>x.segment):Array.from(s);
+const isEmo=s=>/[\p{Extended_Pictographic}\p{Regional_Indicator}\u20e3]/u.test(s)&&/^[\p{Extended_Pictographic}\p{Emoji_Component}\s]+$/u.test(s);
+const tidy=s=>chars(String(s??'').replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g,' ').replace(/\s+/g,' ').trim()).slice(0,MAXSAY).join('');
+/* what each kind of face sounds like; anything else gets a small pop */
+const ESND=[['😂🤣😆😹😄😁😀😃😅😝😜🤪',()=>{for(let i=0;i<4;i++)later(i*110,()=>beep(520-i*45,.08,'triangle',.07,430-i*45))}],['👏🙌🎉🎊🥳🏆🥇',()=>SND.clap()],['😱😮😲🤯😳🙀😨',()=>beep(400,.35,'sine',.08,1100)],['😭😢😿💔😞😔🥺😩😫',()=>beep(500,.6,'triangle',.07,220)],['🔥💥💣🚀🌋⚡',()=>nz(0,.5,500,3200,.2)],['🐑🐏🐐',()=>{for(let i=0;i<6;i++)later(i*55,()=>beep(i%2?390:330,.06,'sawtooth',.035))}],['😡🤬😠👿😤💢',()=>beep(170,.4,'sawtooth',.06,95)],['❤️😍🥰😘💕💖💋😻',()=>tune([660,880])],['💰💵💎🤑',()=>SND.coin()],['🦜🐦🐔🐓🦆',()=>{for(let i=0;i<3;i++)later(i*90,()=>beep(900+rnd(500),.07,'sawtooth',.03,700))}]];
+function react(p,v){const n=performance.now();if(!G.on.includes(p)||n-emoAt[p]<350)return;if(Number.isInteger(v))v=HAND[v];v=tidy(v);if(!v)return;emoAt[p]=n;
+ const s=spot(p),left=s.x<600,big=isEmo(v)&&chars(v).length<9;if(!big)emo=emo.filter(e=>e.big||e.p!=p);
+ emo.push({p,v,big,at:n,x:(left?270:1010)+rnd(60)-30,y:s.y+(s.small?150:300)-(big&&emo.some(e=>!e.big&&e.p==p)?105:0)});if(emo.length>14)emo.shift();
+ if(big){const f=chars(v)[0],h=ESND.find(([l])=>chars(l).includes(f));h?h[1]():beep(620,.12,'sine',.07,930)}else{nz(0,.05,1800,1200,.2);beep(740,.09,'triangle',.06,980)}}
 
 /* ---- dice ----
    Two fair dice repeat themselves and give 7 once in six throws, which feels rigged at the table. So the throw is still random,
@@ -312,8 +332,8 @@ function fresh(on=[0,1],bot=-1){seq++;const par=G?.par??1;clearTimeout(funT);con
  G={ks,ns,hb:shuf([0,1,2,3,4,5,5,5,5]),vo:Array(54).fill(-1),vb:Array(54).fill(0),eo:Array(72).fill(-1),on,bot,turn:0,oid:0,rolled:0,rid:0,hist:[],got:P4.map(Z),st:{got:[0,0,0,0],sev:[0,0,0,0],rob:[0,0,0,0],deal:[0,0,0,0],fun:[0,0,0,0]},par,fun:null,bet:null,nf:on.length*3,ans:[0,0,0,0],vic:[],res:P4.map(Z),dev:P4.map(Z),nw:Z(),kn:[0,0,0,0],played:0,
   deck:shuf([...Array(14).fill(0),...Array(5).fill(1),2,2,3,3,4,4]),cur:on[0],setup:0,phase:'place',mode:'house',last:-1,cat:MIDDLE,dice:[3,4],lr:-1,la:-1,free:0,back:'main',
   offer:null,tr:{g:Z(),w:Z()},drop:[0,0,0,0],ds:P4.map(Z),pick:null,win:-1,msg:'',sel:0};
- fly=[];conf=[];sparks=[];puffs=[];emo=[];toss=null;quip=null;paintBase();begin('house');joke('start',0,0,1,1)}
-function lobby(){fresh();quip=null;G.phase='lobby';changed()}
+ fly=[];conf=[];sparks=[];puffs=[];emo=[];toss=null;quips=[];paintBase();begin('house');joke('start',0,0,1,1)}
+function lobby(){fresh();quips=[];G.phase='lobby';changed()}
 
 /* ---- static board ---- */
 function paintBase(){const q=base.getContext('2d');q.setTransform(K,0,0,K,0,0);q.fillStyle='#0c4a66';q.fillRect(0,0,W,H);if(!PIC.sea2)return;q.drawImage(PIC.sea2,0,0,W,H);
@@ -343,30 +363,30 @@ function road(p){let best=0;const go=(v,used)=>{best=Math.max(best,used.size);if
 function longest(){const r=P4.map(p=>G.on.includes(p)?road(p):0),h=G.lr,m=Math.max(...r),top=P4.filter(p=>r[p]==m);if(h>=0&&m>=5&&r[h]==m)return;G.lr=m>=5&&top.length==1?top[0]:-1;if(G.lr>=0&&G.lr!=h){say(`הדרך הארוכה עוברת ל${NAME[G.lr]}: שתי נקודות!`);joke('lr',G.lr,0,1,1)}}
 function gain(p,k,n,from){G.res[p][k]+=n;G.st.got[p]+=n;for(let i=0;i<n;i++)send(k,from,PP(p),i,p)}
 const MID={x:640,y:-60};let nearSaid='';
-function won(){const p=G.cur;if(!inSetup()&&open(p)>=8&&open(p)<WIN&&nearSaid!=seq+'-'+p+open(p)){nearSaid=seq+'-'+p+open(p);joke('near',p,p,1)}if(inSetup()||points(p)<WIN)return 0;G.win=p;G.phase='end';say('');endAt=performance.now();quip=null;SND.win();party();changed();return 1}
+function won(){const p=G.cur;if(!inSetup()&&open(p)>=8&&open(p)<WIN&&nearSaid!=seq+'-'+p+open(p)){nearSaid=seq+'-'+p+open(p);joke('near',p,p,1)}if(inSetup()||points(p)<WIN)return 0;G.win=p;G.phase='end';say('');endAt=performance.now();quips=[];SND.win();party();changed();return 1}
 function party(){conf=Array.from({length:100},()=>({x:rnd(W),y:-rnd(600),v:160+rnd(220),r:rnd(6),k:[LINE[G.win],LINE[G.win],'#ffd84a','#fff'][rnd(4)]}))}
 function to(ph){if(won())return;G.phase=ph;changed()}
 function confirm(){const p=G.cur,k=G.mode,s=G.sel;if(!spots(k,p).includes(s))return;if(k=='cat')SND.steal();
- if(k=='cat'){G.cat=s;G.vic=others(p).filter(o=>total(o)&&hexes[s].v.some(v=>G.vo[v]===o));if(G.vic.length>1){G.msg='';return to('rob')}if(G.vic.length)return steal(G.vic[0]);say('השודד מצא מקום חדש. הפעם אף אחד לא נשדד');joke('cat',p,p,.6);return to(G.back)}
- if(k=='path'){G.eo[s]=p;if(inSetup()){const n=G.on.length;G.setup++;G.turn++;G.last=-1;G.cur=G.on[G.setup<n?G.setup:G.setup<2*n?2*n-1-G.setup:0];if(inSetup())return begin('house');say('כולם בפנים. יוצאים לדרך!');return to('roll')}
+ if(k=='cat'){G.cat=s;G.vic=others(p).filter(o=>total(o)&&hexes[s].v.some(v=>G.vo[v]===o));if(G.vic.length>1){G.msg='';return to('rob')}if(G.vic.length)return steal(G.vic[0]);tell('cat');joke('cat',p,p,.6);return to(G.back)}
+ if(k=='path'){G.eo[s]=p;if(inSetup()){const n=G.on.length;G.setup++;G.turn++;G.last=-1;G.cur=G.on[G.setup<n?G.setup:G.setup<2*n?2*n-1-G.setup:0];if(inSetup())return begin('house');tell('allin');return to('roll')}
   if(G.free>0)G.free--;else pay(p,'path');G.msg='';joke('path',p,p,.4);longest();if(won())return;if(G.free>0&&spots('path',p).length)return begin('path');G.free=0;return to('main')}
  G.vo[s]=p;
- if(k=='house'){if(inSetup()){G.last=s;if(G.setup>=G.on.length)for(const h of V[s].h)if(G.ks[h]<5)gain(p,G.ks[h],1,hexes[h]);G.msg='';return begin('path')}pay(p,'house');say(`יישוב חדש ל${NAME[p]}!`);joke('house',p,p,.8);longest()}
- else{pay(p,'villa');G.vb[s]=1;say(`היישוב של ${NAME[p]} גדל לעיר!`);joke('villa',p,p,1,1)}
+ if(k=='house'){if(inSetup()){G.last=s;if(G.setup>=G.on.length)for(const h of V[s].h)if(G.ks[h]<5)gain(p,G.ks[h],1,hexes[h]);G.msg='';return begin('path')}pay(p,'house');tell('house',{n:NAME[p]});joke('house',p,p,.8);longest()}
+ else{pay(p,'villa');G.vb[s]=1;tell('villa',{n:NAME[p]});joke('villa',p,p,1,1)}
  to('main')}
-function steal(o){const p=G.cur,bag=R5.flatMap(r=>Array(G.res[o][r]).fill(r)),r=bag[rnd(bag.length)];G.res[o][r]--;G.res[p][r]++;G.st.got[p]++;send(-1,PP(o),PP(p),0,p);G.vic=[];G.st.rob[o]++;say(`קלף אחד עבר מ${NAME[o]} ל${NAME[p]}`);joke('steal',p,o,1,1);to(G.back)}
+function steal(o){const p=G.cur,bag=R5.flatMap(r=>Array(G.res[o][r]).fill(r)),r=bag[rnd(bag.length)];G.res[o][r]--;G.res[p][r]++;G.st.got[p]++;send(-1,PP(o),PP(p),0,p);G.vic=[];G.st.rob[o]++;tell('steal',{n:NAME[p],o:NAME[o]});joke('steal',p,o,1,1);to(G.back)}
 const TOSS=1300; // how long the dice are in the air
 function roll(){const next=throwDice(),my=seq;G.phase='wait';G.msg='';toss={at:performance.now(),v:next};changed();SND.rattle();[[371,1],[743,.8],[800,.6],[1114,.55],[1180,.4],[1290,.35]].forEach(([ms,v])=>later(ms,()=>SND.clack(v)));
- setTimeout(()=>{if(my!=seq)return;G.dice=next;G.rolled=1;G.rid++;G.got=P4.map(Z);const s=sum(G.dice),me=NAME[G.cur];G.hist.unshift(s);G.hist.length=Math.min(G.hist.length,12);const betW=G.bet?G.on.filter(p=>G.bet[p]==(s<7?0:s==7?1:2)):[],hadBet=!!G.bet;G.bet=null;betW.forEach(p=>{G.st.fun[p]++;gift(p);if(s==7)gift(p)});
-  if(s==7){G.st.sev[G.cur]++;joke('seven',G.cur,G.cur,1,1);SND.seven();G.back='main';G.drop=P4.map(p=>total(p)>7?Math.floor(total(p)/2):0);G.ds=P4.map(Z);if(sum(G.drop)){say('7! מי שמחזיק יותר מ־7 קלפים נפרד מחצי');return to('drop')}say(betW.length?`7! מי ניחש? ${names(betW)}. שני קלפים מתנה`:'7! השודד יוצא לדרך');return begin('cat')}
+ setTimeout(()=>{if(my!=seq)return;G.dice=next;G.rolled=1;G.rid++;G.got=P4.map(Z);const s=sum(G.dice),me=NAME[G.cur];G.hist.unshift(s);G.hist.length=Math.min(G.hist.length,12);const betW=G.bet?G.on.filter(p=>G.bet[p]==(s<7?0:s==7?1:2)):[],hadBet=!!G.bet;G.bet=null;betW.forEach(p=>G.st.fun[p]++);
+  if(s==7){G.st.sev[G.cur]++;joke('seven',G.cur,G.cur,1,1);SND.seven();G.back='main';G.drop=P4.map(p=>total(p)>7?Math.floor(total(p)/2):0);G.ds=P4.map(Z);if(sum(G.drop)){say('7! מי שמחזיק יותר מ־7 קלפים נפרד מחצי');return to('drop')}say(betW.length?`7! ניחוש מושלם: ${names(betW)}`:'7! השודד יוצא לדרך');return begin('cat')}
   const due=P4.map(Z),src=[];hexes.forEach((h,i)=>{if(G.ns[i]!=s)return;glow[i]=1.6;if(i==G.cat)return;for(const v of h.v)if(G.vo[v]>=0){const n=1+G.vb[v];due[G.vo[v]][G.ks[i]]+=n;src.push([G.vo[v],G.ks[i],n,h])}});
   const left=R5.map(bank),both=R5.map(k=>due.filter(d=>d[k]).length>1&&due.reduce((a,d)=>a+d[k],0)>left[k]);let any=0;
   for(const[p,k,n,h]of src){if(both[k])continue;const m=Math.min(n,left[k]);left[k]-=m;if(m){gain(p,k,m,h);G.got[p][k]+=m;any=1}}
-  const got=G.on.map(p=>[p,sum(G.got[p])]).filter(a=>a[1]);say(any?`${s}! קלפים: `+got.map(([p,n])=>`${NAME[p]} ${n}`).join(' · '):`${s}! הפעם אין קלפים לאף אחד`);if(hadBet)say(betW.length?`${s}! ניחוש יפה של ${names(betW)}. קלף מתנה`:`${s}! אף אחד לא ניחש. הבנק מחייך`);const top=got.find(a=>a[1]>3);if(top)joke('haul',top[0],top[0],1);else if(!any)joke('none',G.cur,G.cur,.75);if(any)tune([660,880]);to('main')},TOSS)}
-function buyCard(){if(!can(G.cur,'card')||!G.deck.length)return;pay(G.cur,'card');const d=G.deck.pop();G.dev[G.cur][d]++;G.nw[d]++;send(-1,{x:118,y:G.on.length>2?530:458},PP(G.cur),3,G.cur);later(300,()=>tune([600,750,900]));say(`קלף פיתוח סודי ל${NAME[G.cur]}`);joke('card',G.cur,G.cur,.7);to('main')}
+  const got=G.on.map(p=>[p,sum(G.got[p])]).filter(a=>a[1]);if(hadBet)tell(betW.length?'hit':'miss',{s,l:names(betW)});else if(any)say(`${s}! קלפים: `+got.map(([p,n])=>`${NAME[p]} ${n}`).join(' · '));else tell('none',{s});const top=got.find(a=>a[1]>3);if(top)joke('haul',top[0],top[0],1);else if(!any)joke('none',G.cur,G.cur,.75);if(any)tune([660,880]);to('main')},TOSS)}
+function buyCard(){if(!can(G.cur,'card')||!G.deck.length)return;pay(G.cur,'card');const d=G.deck.pop();G.dev[G.cur][d]++;G.nw[d]++;send(-1,{x:118,y:G.on.length>2?530:458},PP(G.cur),3,G.cur);later(300,()=>tune([600,750,900]));tell('card',{n:NAME[G.cur]});joke('card',G.cur,G.cur,.7);to('main')}
 const playable=(p,d)=>p==G.cur&&!G.played&&d!=1&&G.dev[p][d]-G.nw[d]>0&&(G.phase=='main'||G.phase=='roll'&&d==0)&&(d!=2||spots('path',p).length);
 function playCard(p,d){if(!playable(p,d))return;G.dev[p][d]--;G.played=1;tune([500,700,900]);const n=NAME[p];
- if(d==0){G.kn[p]++;if(G.kn[p]>=3&&G.la!==p&&(G.la<0||G.kn[p]>G.kn[G.la])){G.la=p;joke('la',p,p,1,1)}G.back=G.phase;if(won())return;say(`אביר של ${n} מבריח את השודד!`);joke('knight',p,p,.8);return begin('cat')}
+ if(d==0){G.kn[p]++;if(G.kn[p]>=3&&G.la!==p&&(G.la<0||G.kn[p]>G.kn[G.la])){G.la=p;joke('la',p,p,1,1)}G.back=G.phase;if(won())return;tell('knight',{n});joke('knight',p,p,.8);return begin('cat')}
  if(d==2){G.free=2;say(`שני כבישים במתנה ל${n}!`);return begin('path')}
  G.pick={k:d,l:[]};say(d==3?`קלף שפע! שני קלפים במתנה ל${n}`:`מונופול! ${n} על הכוונת של כולם`);if(d==3)joke('gift',p,p,.8);to('pick')}
 function pickRes(k){const p=G.cur;if(G.pick.k==4){let n=0;for(const o of others(p)){const m=G.res[o][k];if(!m)continue;G.res[o][k]=0;n+=m;gain(p,k,m,PP(o))}say(`מונופול על ${RN[k]}! ${n==1?'קלף אחד עבר':n+' קלפים עברו'} ל${NAME[p]}`);joke('mono',p,p,1,1);G.pick=null;return to('main')}
@@ -379,14 +399,14 @@ const dealOk=p=>{const{g,w}=G.tr;return sum(g)>0&&sum(w)>0&&R5.every(k=>g[k]<=G.
 const D7=Math.SQRT1_2,DIRS={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0],ur:[D7,-D7],ul:[-D7,-D7],dr:[D7,D7],dl:[-D7,D7]},isR=v=>R5.includes(v);
 function act(p,a,v){const ph=G.phase,cur=p==G.cur;
  if(a=='new')return ph=='end'||p<0||v===1?lobby():0;
- if(a=='par'&&P4.includes(p)){G.par=G.par?0:1;quip=null;if(ph=='fun'){endFun();return}return changed()}
+ if(a=='par'&&P4.includes(p)){G.par=G.par?0:1;quips=[];if(!G.par)hush();if(ph=='fun'){endFun();return}return changed()}
  if(a=='emo')return ph!='lobby'&&react(p,v);
  if(ph=='lobby'){if(a!='go')return;const on=Net.role=='tv'?Net.seats():P4.slice(0,Math.max(2,Math.min(4,v|0)));if(Net.role!='tv')return fresh(on,v===1?1:-1);if(on.length>1)return fresh(on);if(on.length){const b=on[0]?0:1;return fresh([on[0],b],b)}return}
  if(ph=='end'||!G.on.includes(p))return;
- if(ph=='fun'){if(a=='f')return funAns(p,v);if(a=='fskip'&&G.fun.st!=2&&G.fun.k&&(cur||G.cur==G.bot))return endFun();return}
+ if(ph=='fun'){if(a=='f')return funAns(p,v);if(a=='fskip'&&G.fun.st!=2&&(cur||G.cur==G.bot))return endFun();return}
  if(ph=='drop'){const n=G.drop[p],d=G.ds[p];if(!n)return;if(a=='xm'&&isR(v)&&d[v]){d[v]--;return changed()}if(a=='x'&&isR(v)&&sum(d)<n&&d[v]<G.res[p][v]){d[v]++;return changed()}if(a=='clr'){G.ds[p]=Z();return changed()}
   if(a=='ok'&&sum(d)==n){let j=0;R5.forEach(k=>{G.res[p][k]-=d[k];for(let i=0;i<d[k];i++)send(k,PP(p),BANK,j++)});G.drop[p]=0;if(!sum(G.drop)){G.msg='';return begin('cat')}changed()}return}
- if(ph=='offer'){if(a=='no'){if(cur){say('ההצעה בוטלה');return to('main')}if(G.ans[p])return;G.ans[p]=1;if(others(G.cur).every(q=>G.ans[q])){say('הפעם אין עסקה');joke('nodeal',G.cur,p,.9);return to('main')}return changed()}if(a=='yes'&&!cur){const{g,w}=G.offer,q=G.cur;if(R5.some(k=>G.res[p][k]<w[k]||G.res[q][k]<g[k]))return;let j=0;R5.forEach(k=>{G.res[q][k]+=w[k]-g[k];G.res[p][k]+=g[k]-w[k];for(let i=0;i<g[k];i++)send(k,PP(q),PP(p),j++,p);for(let i=0;i<w[k];i++)send(k,PP(p),PP(q),j++,q)});SND.coin();G.tr={g:Z(),w:Z()};G.st.deal[q]++;G.st.deal[p]++;say(`עסקה! ${NAME[q]} ו${NAME[p]} החליפו קלפים`);joke('deal',q,p,1,1);tune([660,990]);to('main')}return}
+ if(ph=='offer'){if(a=='no'){if(cur){tell('cancel');return to('main')}if(G.ans[p])return;G.ans[p]=1;if(others(G.cur).every(q=>G.ans[q])){tell('nodeal');joke('nodeal',G.cur,p,.9);return to('main')}return changed()}if(a=='yes'&&!cur){const{g,w}=G.offer,q=G.cur;if(R5.some(k=>G.res[p][k]<w[k]||G.res[q][k]<g[k]))return;let j=0;R5.forEach(k=>{G.res[q][k]+=w[k]-g[k];G.res[p][k]+=g[k]-w[k];for(let i=0;i<g[k];i++)send(k,PP(q),PP(p),j++,p);for(let i=0;i<w[k];i++)send(k,PP(p),PP(q),j++,q)});SND.coin();G.tr={g:Z(),w:Z()};G.st.deal[q]++;G.st.deal[p]++;tell('deal',{n:NAME[q],o:NAME[p]});joke('deal',q,p,1,1);tune([660,990]);to('main')}return}
  if(!cur)return;
  if(a=='dev')return isR(v)&&playCard(p,v);
  if(ph=='roll'&&a=='roll')return roll();
@@ -395,12 +415,12 @@ function act(p,a,v){const ph=G.phase,cur=p==G.cur;
  if(ph=='pick'&&a=='x'&&isR(v))return pickRes(v);
  if(ph=='main'){if(COST[a]&&a!='card'&&can(p,a)&&spots(a,p).length)return begin(a);if(a=='card')return buyCard();if(a=='trade')return to('trade');if(a=='end')return endTurn();return}
  if(ph=='trade'){if((a=='gm'||a=='wm')&&isR(v)){const l=G.tr[a[0]];if(l[v])l[v]--;return changed()}if((a=='g'||a=='w')&&isR(v)){const l=G.tr[a];if(a=='g'?l[v]<G.res[p][v]:l[v]<9)l[v]++;return changed()}if(a=='clr'){G.tr={g:Z(),w:Z()};return changed()}if(a=='back')return to('main');
-  if(a=='bank'&&bankOk(p)){SND.coin();R5.forEach(k=>{G.res[p][k]-=G.tr.g[k];for(let i=0;i<G.tr.g[k];i++)send(k,PP(p),BANK,i);if(G.tr.w[k])gain(p,k,G.tr.w[k],MID)});G.tr={g:Z(),w:Z()};say(`${NAME[p]} והבנק סגרו עסקה`);joke('bank',p,p,.6);return to('main')}
-  if(a=='offer'&&dealOk(p)&&G.bot<0){G.ans=[0,0,0,0];G.oid++;G.offer=JSON.parse(JSON.stringify(G.tr));say(`הצעה חדשה על השולחן, מאת ${NAME[p]}`);return to('offer')}}}
+  if(a=='bank'&&bankOk(p)){SND.coin();R5.forEach(k=>{G.res[p][k]-=G.tr.g[k];for(let i=0;i<G.tr.g[k];i++)send(k,PP(p),BANK,i);if(G.tr.w[k])gain(p,k,G.tr.w[k],MID)});G.tr={g:Z(),w:Z()};tell('bank',{n:NAME[p]});joke('bank',p,p,.6);return to('main')}
+  if(a=='offer'&&dealOk(p)&&G.bot<0){G.ans=[0,0,0,0];G.oid++;G.offer=JSON.parse(JSON.stringify(G.tr));tell('offer',{n:NAME[p]});return to('offer')}}}
 
 /* ---- computer player ---- */
 let botT=0;
-function botGo(){const me0=G.bot;if(me0>=0&&G.phase=='fun'&&!Net.isPhone()){const f=G.fun,my=seq;if(f.st!=2&&f.a[me0]<0&&(f.k==0?f.st==1:f.k<5)&&!(f.k==3)&&!f.bt){f.bt=1;setTimeout(()=>{if(my==seq&&G.fun===f)funAns(me0,f.k==4?G.on[rnd(G.on.length)]:rnd(f.k==1?3:2))},f.k==0?380+rnd(420):1500+rnd(2500))}return}if(me0<0||G.phase=='lobby'||Net.role=='home'||G.phase=='end'||G.phase=='wait'||botT||Net.isPhone())return;if(!(G.cur==me0||G.phase=='drop'&&G.drop[me0]))return;const my=seq;
+function botGo(){const me0=G.bot;if(me0>=0&&G.phase=='fun'&&!Net.isPhone()){const f=G.fun,my=seq;if(f.st!=2&&f.a[me0]<0&&f.k!=3&&!f.bt){f.bt=1;const ms=380+rnd(420);setTimeout(()=>{if(my==seq&&G.fun===f)funAns(me0,f.k==0?ms:f.k==4?G.on[rnd(G.on.length)]:f.k==5?0:rnd(f.k==1?3:2))},f.k==0?f.go-Net.now()+ms:LEAD+2500+rnd(3000))}return}if(me0<0||G.phase=='lobby'||Net.role=='home'||G.phase=='end'||G.phase=='wait'||botT||Net.isPhone())return;if(!(G.cur==me0||G.phase=='drop'&&G.drop[me0]))return;const my=seq;
  botT=setTimeout(()=>{botT=0;if(my!=seq)return;const ph=G.phase,me=G.res[me0];
  if(ph=='drop'){if(G.drop[me0]){while(sum(G.ds[me0])<G.drop[me0]){const k=R5.slice().sort((a,b)=>me[b]-G.ds[me0][b]-me[a]+G.ds[me0][a])[0];G.ds[me0][k]++}act(me0,'ok')}return}
  if(G.cur!=me0)return;
@@ -427,7 +447,7 @@ const row=(a,dim)=>`<div class="hand">${R5.map(k=>`<button data-a="${a}" data-v=
 const step5=(a,cnt,max,note)=>`<div class="stp">${R5.map(k=>`<div class="${cnt[k]?'on':''}"><button data-a="${a}" data-v="${k}" aria-label="עוד ${RN[k]}" ${cnt[k]<max(k)?'':'disabled'}>+</button><span><b>${cnt[k]}</b>${im(k)}</span>${note?`<small>${note(k)}</small>`:''}<button data-a="${a}m" data-v="${k}" aria-label="פחות ${RN[k]}" ${cnt[k]?'':'disabled'}>−</button></div>`).join('')}</div>`;
 const P5=[1,0,2,3,4];let here=[];
 const many=l=>R5.flatMap(k=>Array(l[k]).fill(im(k))).join('');
-const look=[-1,-1,-1,-1],flip=[0,0,0,0],hadDev=[null,null,null,null],shout=[0,0,0,0]; // the card being read, when it was turned over, and whether the lines sheet is open: on that phone only
+const look=[-1,-1,-1,-1],flip=[0,0,0,0],hadDev=[null,null,null,null]; // the card being read and when it was turned over: on that phone only
 const why=(p,d)=>d==1?'':p!=G.cur?'אפשר להשתמש רק בתור שלך':G.played?'כבר השתמשת בקלף פיתוח בתור הזה':G.dev[p][d]-G.nw[d]<1?'קלף טרי. אפשר להשתמש בו מהתור הבא שלך':'אי אפשר להשתמש בו ברגע הזה';
 const chips=l=>`<div class="who2">${l.map(i=>`<b style="background:${CC[i]};color:${i==2?'#1d1712':'#fff'}">${NAME[i]}</b>`).join('')}</div>`;
 const afford=p=>Object.keys(COST).filter(k=>can(p,k)&&(k=='card'?G.deck.length:spots(k,p).length));
@@ -436,16 +456,17 @@ const bd=p=>{const h=count(p,'house'),v=count(p,'villa');return{h,v,lr:G.lr===p?
 const bdText=p=>{const b=bd(p),n=(k,one,m)=>k?k==1?one:`${k} ${m}`:'';return[n(b.h,'יישוב אחד','יישובים'),b.v?`${b.v==1?'עיר אחת':b.v+' ערים'} (${b.v*2})`:'',b.lr?'הדרך הארוכה (2)':'',b.la?'הצבא הגדול (2)':'',n(b.vp,'נקודת ניצחון סודית','נקודות ניצחון סודיות')].filter(Boolean).join(' · ')};
 const F1=['אודיה','מיכל','נועה','שירה','רחל','שרה','לאה','רבקה','אסתר','חנה','מרים','תמר','יעל','הילה','טליה','איילה','רוני','אמא','סבתא','רות','נעמה','אביגיל','הודיה','מוריה','אפרת','ליאת','ענת','דנה','מאיה','תהילה','אילה','שני','אורית','רונית','סיגל','גילה','ציפי','דבורה','יהודית','נעמי','עדי','מור','ליאור'],M1=['דניאל','דוד','משה','יוסף','יוסי','אברהם','אבי','יצחק','יעקב','חיים','מאיר','נתן','שמעון','ראובן','אהרון','שלמה','איתי','עידו','נועם','אורי','יונתן','מתן','אלון','גיל','רועי','עומר','אריאל','אבא','סבא','משהל׳ה','מנחם','יהודה','אליהו','אלי','רפאל','מיכאל','בנימין','בני','ישראל','שמואל','נחמן','מוטי','דני','איתמר','אלעד','אריה','יאיר','ידידיה'];
 const wonBy=p=>['עדי','מור','ליאור','רוני','שני'].includes(NAME[p])?`הניצחון של ${NAME[p]}!`:F1.includes(NAME[p])?`${NAME[p]} ניצחה!`:M1.includes(NAME[p])?`${NAME[p]} ניצח!`:`הניצחון של ${NAME[p]}!`;
+const vary=l=>l[(G.turn*5+G.rid)%l.length];
 /* what is happening right now, for one player: a title and at most one short line */
 function now(p){const ph=G.phase,who=NAME[G.cur],m=G.mode;
- if(ph=='fun'){const f=G.fun;return f.st==2?[f.w[p]?'קלף מתנה!':'נגמר האתגר',funRes()]:[FT[f.k],f.k==0&&f.a[p]==1?'מוקדם מדי. יצאת מהסיבוב':f.k!=0&&f.a[p]>=0?'נקלט. מחכים לשאר':funText()]}
+ if(ph=='fun'){const f=G.fun,g=stage(f);return g=='soon'?['קוקו עוצר הכול!','להרים עיניים…']:g=='res'?[f.w[p]?'כל הכבוד!':'נגמר האתגר',funRes()]:[FT[f.k],f.a[p]>=0?f.k==0&&f.a[p]==1?'מוקדם מדי. יצאת מהסיבוב':'נקלט. מחכים לשאר':funText()]}
  if(ph=='end')return p==G.win?['ניצחת!',`${points(p)} נקודות. האי כולו שלך`]:[wonBy(G.win),`${points(G.win)} נקודות`];
  if(ph=='drop')return G.drop[p]?[`נפרדים מ־${G.drop[p]} קלפים`,`נבחרו ${sum(G.ds[p])} מתוך ${G.drop[p]}`]:['השודד בדרך','מחכים לשאר השחקנים'];
- const bet=G.bet&&G.bet[p]>=0?`ההימור שלך: ${BETS[G.bet[p]]}`:'';
+ const bet=G.bet&&G.bet[p]>=0?`הניחוש שלך: ${BETS[G.bet[p]]}`:'';
  if(p!=G.cur){if(ph=='offer')return G.ans[p]?['ויתרת על העסקה','מחכים לשאר']:[`הצעה מאת ${who}`,'שווה לך?'];
-  return[`התור של ${who}`,bet||{roll:'עוד רגע מטילים',wait:'הקוביות באוויר',main:'בונים ומתכננים',trade:'מתבשלת עסקה',rob:'השודד בוחר ממי לקחת',pick:'נפתח קלף מיוחד',place:{house:'מחפשים מקום ליישוב',path:'סוללים כביש',villa:'יישוב גדל לעיר',cat:'השודד מחפש יעד'}[m]}[ph]]}
+  return[`התור של ${who}`,bet||{roll:vary(TXT.WAIT.roll),wait:vary(TXT.WAIT.wait),main:vary(TXT.WAIT.main),trade:vary(TXT.WAIT.trade),rob:'השודד בוחר ממי לקחת',pick:'נפתח קלף מיוחד',place:{house:'מחפשים מקום ליישוב',path:'סוללים כביש',villa:'יישוב גדל לעיר',cat:'השודד מחפש יעד'}[m]}[ph]]}
  if(ph=='place'){const two=inSetup()&&G.setup>=G.on.length;return{house:inSetup()?two?['עוד יישוב אחד','ממנו מקבלים את הקלפים הראשונים']:['איפה מתחילים?','בוחרים מקום ליישוב הראשון']:['איפה מתיישבים?',''],path:G.free?[G.free>1?'שני כבישים במתנה':'ועוד כביש אחד',''] :[inSetup()?'ולאן ממשיכים?':'איפה סוללים?',inSetup()?'כביש ראשון מהיישוב':''],villa:['מי גדל לעיר?',''],cat:['לאן השודד?','בוחרים למי לקלקל']}[m]}
- return{roll:['התור שלך!',bet||'הקוביות מחכות לך'],wait:['מתגלגלות…',bet||'אצבעות מוחזקות'],main:afford(p).length?['מה בונים?','']:['התור שלך','עוד אין מספיק לבנייה. אולי מסחר?'],trade:['מה מחליפים?',''],offer:['ההצעה בחוץ','מחכים לתשובה'],rob:['ממי לוקחים קלף?',''],pick:G.pick?.k==4?['איזה משאב לוקחים?','מכל השחקנים, הכול']:['שני קלפים במתנה',G.pick?.l.length?'נשאר עוד אחד':'']}[ph]}
+ return{roll:['התור שלך!',bet||'הקוביות מחכות לך'],wait:['מתגלגלות…',bet||'אצבעות מוחזקות'],main:afford(p).length?['מה בונים?','']:['התור שלך',vary(TXT.POOR)],trade:['מה מחליפים?',''],offer:['ההצעה בחוץ','מחכים לתשובה'],rob:['ממי לוקחים קלף?',''],pick:G.pick?.k==4?['איזה משאב לוקחים?','מכל השחקנים, הכול']:['שני קלפים במתנה',G.pick?.l.length?'נשאר עוד אחד':'']}[ph]}
 const faces=()=>G.dice.map(v=>`<img src="/img/p_die${v}.webp" alt="">`).join('');
 function card(p){const[a,b]=now(p),s=sum(G.dice),me=(p==G.cur||G.phase=='fun')&&G.phase!='end'||G.phase=='end'&&p==G.win,got=G.got[p],show=G.rolled&&G.rid&&G.phase=='main';
  const line=show&&s!=7?(sum(got)?`קיבלת ${many(got)}`:me?b||'הפעם בלי קלפים':b):b;
@@ -456,13 +477,15 @@ function deltas(p){const n=performance.now(),r=G.res[p],w=was[p];if(w&&w.s==seq)
 /* a new development card turns itself over once, picture and explanation included */
 function fresher(p){const d=G.dev[p],h=hadDev[p];if(h&&h.s==seq&&G.phase!='end'&&p!=G.bot)d.forEach((n,k)=>{if(n>h.d[k]){look[p]=k;flip[p]=performance.now()}});hadDev[p]={d:[...d],s:seq}}
 const stand=full=>`<div class="stand">${G.on.slice().sort((a,b)=>full?points(b)-points(a):open(b)-open(a)).map(i=>`<div class="${(full?i==G.win:i==G.cur)?'on':''}"><s style="background:${CC[i]}"></s>${NAME[i]}<span>${full?'':total(i)==1?'קלף אחד':total(i)+' קלפים'}</span><b>${full?points(i):open(i)}</b>${full?`<em>${bdText(i)}</em>`:''}</div>`).join('')}</div>`;
-const coco=()=>`<div class="coco"><img src="/img/p_parrot0.webp" alt=""><p><b>קפטן קוקו</b> מנחה את הערב. פעם בכמה תורות הוא עוצר לאתגר לכולם, ומי שמצליח מקבל קלף.</p>${B('par','',G.par?'להשתיק את קוקו':'להחזיר את קוקו')}</div>`;
-function funUI(p){const f=G.fun,by=p==G.cur;if(f.st==2)return'';if(f.k==0)return f.a[p]==1?'':B('f',0,f.st?'עכשיו!':'מחכים…',`tap ${f.st?'now2':''}`);if(f.a[p]>=0)return'';
- const skip=by||G.cur==G.bot?B('fskip','','לדלג על האתגר'):'';
- if(f.k==1)return`<div class="fun">${[2,1,0].map(i=>B('f',i,BETS[i])).join('')}</div>`+skip;
- if(f.k==2)return`<div class="fun">${MIND[f.q].map((s,i)=>B('f',i,s)).join('')}</div>`+skip;
- if(f.k==3)return by?skip:`<div class="fun"><p>אתם השופטים. איך היה?</p>${B('f',1,'עבר! מגיע קלף','act go')}${B('f',0,'לא השתכנעתי')}</div>`;
- return`<div class="fun">${G.on.map(i=>B('f',i,NAME[i])).join('')}</div>`+skip}
+const coco=()=>`<div class="coco"><img src="/img/p_parrot0.webp" alt=""><p><b>קפטן קוקו</b> מנחה את הערב. פעם בכמה תורות הוא עוצר לאתגר לכולם, סתם בשביל הצחוקים.</p>${B('par','',G.par?'להשתיק את קוקו':'להחזיר את קוקו')}</div>`;
+function funUI(p){const f=G.fun,by=p==G.cur,g=stage(f),n=Net.now();if(g=='soon'||g=='res'||f.st==2)return'';if(f.a[p]>=0)return'';
+ const skip=by||G.cur==G.bot?B('fskip','','לדלג על האתגר'):'',bar=`<i class="fbar"><b style="animation-duration:${f.end-f.at}ms;animation-delay:${f.at-n}ms"></b></i>`;
+ if(f.k==0)return B('f',0,g=='go'?'עכשיו!':'מחכים…',`tap ${g=='go'?'now2':''}`);
+ if(f.k==1)return`<div class="fun">${[2,1,0].map(i=>B('f',i,BETS[i])).join('')}</div>`+bar+skip;
+ if(f.k==2)return`<div class="fun">${MIND[f.q].map((s,i)=>B('f',i,s)).join('')}</div>`+bar+skip;
+ if(f.k==3)return by?skip:`<div class="fun"><p>אתם השופטים. איך היה?</p>${B('f',1,'עבר! כפיים','act go')}${B('f',0,'לא השתכנעתי')}</div>`;
+ if(f.k==5)return`<div class="fun">${B('f',0,'עשיתי!','act go')}</div>`+bar+skip;
+ return`<div class="fun">${G.on.map(i=>B('f',i,NAME[i])).join('')}</div>`+bar+skip}
 function phones(){const lob=G.phase=='lobby',all=Net.role=='all';document.body.classList.toggle('solo',all&&!lob&&G.bot>=0);$('lob').hidden=!(lob&&all);if(lob&&all)$('lob').innerHTML='<p><b>כמה משחקים?</b></p><div><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button></div><button data-n="1">לבד, נגד המחשב</button>';
  for(const p of P4){const el=$('s'+p),mine=p==G.cur,ph=G.phase,me=G.res[p];let b='';el.parentNode.hidden=all?lob||!G.on.includes(p)||G.bot==p:p!=Net.me();
  if(lob||!G.on.includes(p)){const l=lob?here:G.on;el.classList.remove('off');el.innerHTML=`<h2><span>${NAME[p]}</span></h2><div class="mid"><p style="font-size:24px"><b>${lob?'מי כבר על האי':'המשחק כבר התחיל'}</b></p>${chips(l)}<p>${lob?l.length<2?'מחכים לעוד שחקנים, או מתחילים לבד':'כולם כאן? יוצאים לדרך':'מצטרפים במשחק הבא'}</p></div>${lob?coco()+B('go','',l.length<2?'לשחק נגד המחשב':'מתחילים!','act go'):''}`;continue}
@@ -481,19 +504,38 @@ function phones(){const lob=G.phase=='lobby',all=Net.role=='all';document.body.c
  else if(ph=='trade')b=`<div class="cap">נותנים<span style="font-weight:400">המחיר בבנק מתחת לכל קלף</span></div>${step5('g',G.tr.g,k=>me[k],k=>rate(p,k)+' ב־1')}<div class="cap">מקבלים</div>${step5('w',G.tr.w,()=>9)}<div class="${G.bot>=0?'':'two'}">${B('bank','','לבנק','act go',!bankOk(p))}${G.bot>=0?'':B('offer','',G.on.length>2?'להציע לכולם':`להציע ל${NAME[others(p)[0]]}`,'act go',!dealOk(p))}</div><div class="two">${B('clr','','לנקות')}${B('back','','חזרה')}</div>`;
  else if(ph=='main'){const ok=afford(p);b=`<div class="bld">${Object.keys(COST).map(k=>B(k,'',`${LAB[k]}<span>${many(COST[k])}</span>`,'act',!ok.includes(k))).join('')}</div>${cards()}<div class="two">${B('trade','','מסחר')}${B('end','','סיום תור','act go')}</div>`}
  const up=deltas(p),L=look[p],age=performance.now()-flip[p],vp=G.dev[p][1];
- el.classList.toggle('off',!mine&&!['end','offer','drop','fun'].includes(ph)&&all&&G.bot<0);el.innerHTML=`<h2><span>${NAME[p]}</span><span>${points(p)}<small> מתוך ${WIN}${vp&&ph!='end'?vp==1?', אחת סודית':`, ${vp} סודיות`:''}</small></span></h2>${card(p)}${ph=='end'?'':`<div class="mine">${R5.map(k=>`<div class="${me[k]?'':'z'}" aria-label="${RN[k]}: ${me[k]}"><b>${me[k]}</b>${up(k)}</div>`).join('')}</div>`}${b}<div class="emo" ${ph=='trade'?'hidden':''}>${HAND.map((h,i)=>`<button data-a="emo" data-v="${i}" aria-label="תגובה ${h}">${h}</button>`).join('')}<button class="more" data-l="say">להגיד<br>משהו</button></div>${L>=0?`<div class="ask"><div class="big ${age<950?'flip':''}" style="animation-delay:${-Math.round(age)}ms"><div class="pic" style="background-image:url(/img/d_${L}.webp)"></div><h3>${DEV[L]}</h3><p>${DESC[L]}</p>${L==1?'':playable(p,L)?'<button class="act go" data-l="use">להשתמש עכשיו</button>':`<p><b>${why(p,L)}</b></p>`}<button class="act" data-l="no">${L!=1&&playable(p,L)?'לשמור לאחר כך':'הבנתי'}</button>${age<950?`<div class="back" style="animation-delay:${-Math.round(age)}ms"><img src="/img/p_crown.webp" alt=""></div>`:''}</div></div>`:shout[p]?`<div class="ask"><div><h3>להגיד על המסך</h3><div class="lines">${LINES.map((s,i)=>B('emo',i+6,s)).join('')}</div>${coco()}<button class="act" data-l="hush">סגירה</button></div></div>`:''}`}}
+ el.classList.toggle('off',!mine&&!['end','offer','drop','fun'].includes(ph)&&all&&G.bot<0);el.innerHTML=`<h2><span>${NAME[p]}</span><span>${points(p)}<small> מתוך ${WIN}${vp&&ph!='end'?vp==1?', אחת סודית':`, ${vp} סודיות`:''}</small></span></h2>${card(p)}${ph=='end'?'':`<div class="mine">${R5.map(k=>`<div class="${me[k]?'':'z'}" aria-label="${RN[k]}: ${me[k]}"><b>${me[k]}</b>${up(k)}</div>`).join('')}</div>`}${b}<div class="emo" ${ph=='trade'?'hidden':''}>${HAND.map((h,i)=>`<button data-a="emo" data-v="${h}" aria-label="תגובה ${h}">${h}</button>`).join('')}<button class="more" data-l="emoji" aria-label="כל האימוג׳ים">עוד<br>😀</button><button class="more" data-l="say" aria-label="להגיד משהו">להגיד</button></div>${L>=0?`<div class="ask"><div class="big ${age<950?'flip':''}" style="animation-delay:${-Math.round(age)}ms"><div class="pic" style="background-image:url(/img/d_${L}.webp)"></div><h3>${DEV[L]}</h3><p>${DESC[L]}</p>${L==1?'':playable(p,L)?'<button class="act go" data-l="use">להשתמש עכשיו</button>':`<p><b>${why(p,L)}</b></p>`}<button class="act" data-l="no">${L!=1&&playable(p,L)?'לשמור לאחר כך':'הבנתי'}</button>${age<950?`<div class="back" style="animation-delay:${-Math.round(age)}ms"><img src="/img/p_crown.webp" alt=""></div>`:''}</div></div>`:''}`}if(rx>=0){if(lob||!G.on.includes(rx))closeRx();else $('rxc').innerHTML=coco()}}
+/* everything a phone can throw on the TV: all the emoji, ready lines, or free text (the phone's own keyboard has emoji too).
+   It lives outside the player's page, which is redrawn on every move, so typing and scrolling are never cut off */
+let rx=-1,rxTab='',rxSent=0;const LK=Object.keys(TXT.LINES);let recent=[];try{recent=JSON.parse(localStorage.getItem('island_emo'))||[]}catch(e){}if(!Array.isArray(recent))recent=[];recent=recent.filter(x=>typeof x=='string').slice(0,32);
+const he=s=>s.replace(/[&<>"]/g,m=>`&#${m.charCodeAt(0)};`);
+function openRx(p,kind){rx=p;rxTab=kind=='say'?'l0':recent.length?'r':'0';$('rx').style.cssText=`--c:${CC[p]};--t:${p==2?'#1d1712':'#fff'}`;$('rxc').innerHTML=coco();$('rx').hidden=false;$('rxt').value='';drawRx(1)}
+function closeRx(){rx=-1;$('rx').hidden=true;$('rxt').blur()}
+function drawRx(top){const say=rxTab[0]=='l',T=say?LK.map((n,i)=>['l'+i,n,n]):[...(recent.length?[['r','🕘','אחרונים']]:[]),...EMOJI.map(([i,n],k)=>[k+'',i,n])];
+ $('rxm').innerHTML=[['emoji','אימוג׳ים',!say],['say','משפטים',say]].map(([k,n,on])=>`<button data-x="${k}" aria-pressed="${on}">${n}</button>`).join('');
+ $('rxtabs').className=say?'w':'';$('rxtabs').innerHTML=T.map(([k,s,n])=>`<button data-tab="${k}" aria-label="${n}" aria-pressed="${k==rxTab}">${s}</button>`).join('');
+ const L=say?TXT.LINES[LK[+rxTab[1]]]:rxTab=='r'?recent:EMOJI[+rxTab][2].split(' ');$('rxg').className=say?'w':'';$('rxg').innerHTML=L.map(s=>`<button data-s="${he(s)}">${he(s)}</button>`).join('');$('rxc').hidden=!say;if(top)$('rxg').scrollTop=0}
+function throwIt(s){s=tidy(s);const n=performance.now();if(!s||rx<0||n-rxSent<360)return false;rxSent=n;if(isEmo(s)&&chars(s).length==1){recent=[s,...recent.filter(x=>x!=s)].slice(0,32);try{localStorage.setItem('island_emo',JSON.stringify(recent))}catch(e){}}
+ go(rx,'emo',s);try{navigator.vibrate?.(12)}catch(e){}return true}
+$('rx').addEventListener('click',e=>{if(e.target.id=='rx')return closeRx();const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(b.id=='rxx')return closeRx();if(d.a=='par')return go(rx,'par','');
+ if(d.x){rxTab=d.x=='say'?'l0':recent.length?'r':'0';return drawRx(1)}if(d.tab){rxTab=d.tab;return drawRx(1)}
+ if(d.s&&throwIt(d.s)){b.classList.remove('sent');void b.offsetWidth;b.classList.add('sent');if(rxTab[0]=='l')closeRx()}});
+$('rxf').onsubmit=e=>{e.preventDefault();if(throwIt($('rxt').value))$('rxt').value=''};
+addEventListener('keydown',e=>{if(e.key=='Escape'&&rx>=0)closeRx()});
 /* the number fills the phone for a moment after every throw; the winner's phone rains confetti */
 let boomed=null,boomT=0,rained=0;
 function boom(){const me=Net.me();if(G.phase=='end'&&me==G.win&&rained!=G.turn){rained=G.turn;const r=$('rain');r.innerHTML=Array.from({length:70},()=>`<i style="left:${rnd(100)}%;background:${[CC[me],'#c9a24a','#ffe08a','#fff'][rnd(4)]};animation-duration:${2.4+rnd(30)/10}s;animation-delay:${-rnd(40)/10}s"></i>`).join('');r.hidden=false;setTimeout(()=>r.hidden=true,15e3);try{navigator.vibrate?.([200,80,200,80,500])}catch(e){}}
  const n=G.rid,first=boomed===null;if(n===boomed)return;boomed=n;if(first||!n||!G.on.includes(me))return;const el=$('boom'),s=sum(G.dice);el.hidden=true;void el.offsetWidth;el.className=s==7?'r':'';el.innerHTML=`<b>${s}</b>`;el.hidden=false;clearTimeout(boomT);boomT=setTimeout(()=>el.hidden=true,1900)}
-function changed(){acted=performance.now();phones();Net.push();save();botGo()}
+function changed(){acted=performance.now();phones();funTick();Net.push();save();botGo()}
 const save=()=>{if(!Net.isPhone())try{localStorage.setItem('island3',JSON.stringify({G,nm:NAME}))}catch(e){}};
 const go=(p,a,v)=>Net.isPhone()?Net.act(a,v):act(p,a,v);
 let acted=0;
 document.addEventListener('click',e=>{const n=e.target.closest('#lob [data-n]');if(n)return act(-1,'go',+n.dataset.n);const b=e.target.closest('.sc button');if(!b)return;const d=b.dataset,p=+b.closest('.sc').id[1];
- if(d.l=='say'||d.l=='hush'){shout[p]=d.l=='say'?1:0;return phones()}if(d.a=='emo'&&+d.v>5)shout[p]=0;if(d.a=='emo'&&Net.isPhone()){try{navigator.vibrate?.(12)}catch(e){}phones()}
+ if(d.l=='say'||d.l=='emoji')return openRx(p,d.l);if(d.a=='emo'){try{navigator.vibrate?.(12)}catch(e){}return go(p,'emo',d.v)}
  if(d.l){if(d.l=='use')go(p,'dev',look[p]);look[p]=/^\d$/.test(d.l)?+d.l:-1;return phones()}
  if(DIRS[d.a]&&e.detail)return; // arrows already answered on press
+ const f=G.fun;if(d.a=='f'&&f?.k==0){const v=Math.round(Net.now()-f.go);return go(p,'f',v<0?-1:v)}
  go(p,d.a,/^\d$/.test(d.v)?+d.v:'')});
 /* arrows answer on press and keep moving while held */
 let hold=0;const drop=()=>{clearTimeout(hold);hold=0};
@@ -501,11 +543,11 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('.pad [da
 for(const k of['pointerup','pointercancel','blur'])addEventListener(k,drop);
 document.addEventListener('contextmenu',e=>{if(e.target.closest('.sc'))e.preventDefault()});
 /* a phone calls its owner: vibration, a short sound and a flash; the screen stays awake while connected */
-let called=null,wake=null,pc;
+let called=null,wake=null,pc,unl=0;
 const awake=()=>{if(Net.isPhone()&&!document.hidden&&navigator.wakeLock&&!wake)navigator.wakeLock.request('screen').then(w=>{wake=w;w.addEventListener('release',()=>wake=null)}).catch(()=>{})};
 document.addEventListener('visibilitychange',awake);
-document.addEventListener('pointerdown',()=>{awake();if(Net.isPhone())try{pc=pc||new (self.AudioContext||self.webkitAudioContext)();pc.resume()}catch(e){}});
-function call(){const p=Net.me();if(p<0)return;const k=!G.on.includes(p)||['lobby','end'].includes(G.phase)?'':G.phase=='offer'&&p!=G.cur?(G.ans[p]?'':'offer'+G.oid):G.phase=='drop'?(G.drop[p]?'drop'+G.turn:''):G.phase=='fun'?'offun'+G.turn+(G.fun.st==1?'go':''):p==G.cur?'turn'+G.turn:'';
+document.addEventListener('pointerdown',()=>{awake();if(Net.isPhone())try{pc=pc||new (self.AudioContext||self.webkitAudioContext)();pc.resume();if(!unl&&self.speechSynthesis){unl=1;speechSynthesis.speak(new SpeechSynthesisUtterance(' '))}}catch(e){}});
+function call(){const p=Net.me();if(p<0)return;const k=!G.on.includes(p)||['lobby','end'].includes(G.phase)?'':G.phase=='offer'&&p!=G.cur?(G.ans[p]?'':'offer'+G.oid):G.phase=='drop'?(G.drop[p]?'drop'+G.turn:''):G.phase=='fun'?(stage(G.fun)=='soon'?'':'offun'+G.turn+(stage(G.fun)=='go'?'go':'')):p==G.cur?'turn'+G.turn:'';
  if(k===called)return;const first=called===null;called=k;if(!k||first)return;try{navigator.vibrate?.(k[0]=='o'?[120,70,120,70,120]:[260,110,260])}catch(e){}
  const el=$('s'+p);el.classList.remove('hey');void el.offsetWidth;el.classList.add('hey');
  if(pc)try{(k[0]=='o'?[880,1175]:[660,880]).forEach((f,i)=>{const o=pc.createOscillator(),g=pc.createGain(),n=pc.currentTime+i*.16;o.frequency.value=f;g.gain.setValueAtTime(.12,n);g.gain.exponentialRampToValueAtTime(.0001,n+.3);o.connect(g).connect(pc.destination);o.start(n);o.stop(n+.3)})}catch(e){}}
@@ -518,10 +560,10 @@ addEventListener('keydown',e=>{const k={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',
 /* a state from before the parrot and the big dice has none of these */
 function norm(s){if(s){delete s.log;s.rid??=0;s.hist??=[];s.got??=P4.map(Z);s.st??={got:[0,0,0,0],sev:[0,0,0,0],rob:[0,0,0,0],deal:[0,0,0,0]};s.st.fun??=[0,0,0,0];s.par??=1;s.fun??=null;s.bet??=null;s.nf??=(s.turn||0)+3}return s}
 function valid(s){const A=(a,n,lo,hi)=>Array.isArray(a)&&a.length==n&&a.every(v=>Number.isInteger(v)&&v>=lo&&v<=hi),I=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi,q=o=>o&&A(o.g,5,0,19)&&A(o.w,5,0,19);
- return s&&I(s.par,0,1)&&I(s.nf,0,1e6)&&(s.bet===null||A(s.bet,4,-1,2))&&(s.fun===null||I(s.fun.k,0,4)&&I(s.fun.st,0,2)&&I(s.fun.q,0,[0,0,MIND.length-1,ACTS.length-1,VOTE.length-1][s.fun.k])&&A(s.fun.a,4,-1,3)&&(s.fun.k!=2||s.fun.a.every(v=>v<2))&&A(s.fun.w,4,0,1))&&(s.phase!='fun'||s.fun)&&A(s.ks,19,0,5)&&A(s.ns,19,0,12)&&A(s.hb,9,0,5)&&A(s.vo,54,-1,3)&&A(s.vb,54,0,1)&&A(s.eo,72,-1,3)&&P4.every(p=>A(s.res?.[p],5,0,19)&&A(s.dev?.[p],5,0,25)&&A(s.ds?.[p],5,0,19))&&A(s.nw,5,0,25)&&A(s.kn,4,0,14)&&A(s.drop,4,0,60)&&A(s.ans,4,0,1)&&Array.isArray(s.vic)&&A(s.vic,s.vic.length,0,3)&&Array.isArray(s.on)&&s.on.length>1&&A(s.on,s.on.length,0,3)&&s.on.includes(s.cur)&&I(s.bot,-1,3)&&I(s.turn,0,1e6)&&I(s.oid,0,1e6)&&I(s.rolled,0,1)&&I(s.rid,0,1e6)&&Array.isArray(s.hist)&&s.hist.length<13&&A(s.hist,s.hist.length,2,12)&&P4.every(p=>A(s.got?.[p],5,0,19))&&['got','sev','rob','deal','fun'].every(k=>A(s.st?.[k],4,0,1e6))&&A(s.dice,2,1,6)&&Array.isArray(s.deck)&&A(s.deck,s.deck.length,0,4)&&I(s.played,0,1)&&I(s.cur,0,3)&&I(s.setup,0,8)&&I(s.last,-1,53)&&I(s.cat,0,18)&&I(s.lr,-1,3)&&I(s.la,-1,3)&&I(s.free,0,2)&&I(s.win,-1,3)&&PHASES.includes(s.phase)&&MODES.includes(s.mode)&&['roll','main'].includes(s.back)&&q(s.tr)&&(s.offer===null||q(s.offer))&&(s.phase!='offer'||s.offer)&&(s.pick===null||I(s.pick.k,3,4)&&Array.isArray(s.pick.l))&&(s.phase!='pick'||s.pick)&&(s.phase!='end'||s.win>=0)}
+ return s&&I(s.par,0,1)&&I(s.nf,0,1e6)&&(s.bet===null||A(s.bet,4,-1,2))&&(s.fun===null||I(s.fun.k,0,5)&&I(s.fun.st,0,2)&&I(s.fun.q,0,Math.max(0,qn(s.fun.k)-1))&&A(s.fun.ms,4,0,9999)&&['at','go','end','rat'].every(k=>I(s.fun[k],0,1e14))&&A(s.fun.a,4,-1,3)&&(s.fun.k!=2||s.fun.a.every(v=>v<2))&&A(s.fun.w,4,0,1))&&(s.phase!='fun'||s.fun)&&A(s.ks,19,0,5)&&A(s.ns,19,0,12)&&A(s.hb,9,0,5)&&A(s.vo,54,-1,3)&&A(s.vb,54,0,1)&&A(s.eo,72,-1,3)&&P4.every(p=>A(s.res?.[p],5,0,19)&&A(s.dev?.[p],5,0,25)&&A(s.ds?.[p],5,0,19))&&A(s.nw,5,0,25)&&A(s.kn,4,0,14)&&A(s.drop,4,0,60)&&A(s.ans,4,0,1)&&Array.isArray(s.vic)&&A(s.vic,s.vic.length,0,3)&&Array.isArray(s.on)&&s.on.length>1&&A(s.on,s.on.length,0,3)&&s.on.includes(s.cur)&&I(s.bot,-1,3)&&I(s.turn,0,1e6)&&I(s.oid,0,1e6)&&I(s.rolled,0,1)&&I(s.rid,0,1e6)&&Array.isArray(s.hist)&&s.hist.length<13&&A(s.hist,s.hist.length,2,12)&&P4.every(p=>A(s.got?.[p],5,0,19))&&['got','sev','rob','deal','fun'].every(k=>A(s.st?.[k],4,0,1e6))&&A(s.dice,2,1,6)&&Array.isArray(s.deck)&&A(s.deck,s.deck.length,0,4)&&I(s.played,0,1)&&I(s.cur,0,3)&&I(s.setup,0,8)&&I(s.last,-1,53)&&I(s.cat,0,18)&&I(s.lr,-1,3)&&I(s.la,-1,3)&&I(s.free,0,2)&&I(s.win,-1,3)&&PHASES.includes(s.phase)&&MODES.includes(s.mode)&&['roll','main'].includes(s.back)&&q(s.tr)&&(s.offer===null||q(s.offer))&&(s.phase!='offer'||s.offer)&&(s.pick===null||I(s.pick.k,3,4)&&Array.isArray(s.pick.l))&&(s.phase!='pick'||s.pick)&&(s.phase!='end'||s.win>=0)}
 const view=()=>({nm:NAME,G:{...G,msg:'',sel:0,deck:G.deck.map(()=>0)},here:Net.seats()});
 let lastView='';
-function fromTv(d){const k=JSON.stringify(d);if(k==lastView||!valid(norm(d?.G)))return;lastView=k;P4.forEach(i=>{if(d.nm?.[i])NAME[i]=esc(d.nm[i])});G=d.G;here=(Array.isArray(d.here)?d.here:[]).filter(i=>P4.includes(i));phones();call();boom()}
+function fromTv(d){const k=JSON.stringify(d);if(k==lastView||!valid(norm(d?.G)))return;lastView=k;P4.forEach(i=>{if(d.nm?.[i])NAME[i]=esc(d.nm[i])});G=d.G;here=(Array.isArray(d.here)?d.here:[]).filter(i=>P4.includes(i));phones();call();funTick();boom()}
 
 /* ---- frame ---- */
 /* where each player's panel sits: two tall ones, or up to four small ones clockwise from the top right */
@@ -529,12 +571,7 @@ const spot=p=>{const n=G.on.length,i=Math.max(0,G.on.indexOf(p)),[r,b]=n<3?[!i,0
 let last=0,born=null,tp=null,idleAt=0,endAt=0,sparkAt=0,barWas='',barAt=0;const bump=[0,0,0,0];
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),pop=k=>{k=clamp(k)-1;return 1+k*k*(2.9*k+1.9)},ease=k=>1-(1-clamp(k))**3;
 /* the banner above the board: what just happened for four seconds, then an open question to the whole sofa. {n} is the player */
-const BAR={roll:['הקוביות אצל {n}. האי עוצר נשימה','כולם לנשוף על הקוביות של {n}!','תופים בבקשה… {n} על הקוביות','{n} לפני זריקה. מי מהמר בקול?','שקט באולם. הקוביות אצל {n}','{n}, בלי לחץ. כולם רק מסתכלים'],
- main:['משהו מתבשל אצל {n}. תשאלו מה','מי רוצה לעשות עסקה עם {n}?','הבמה של {n}. השאר, תנסו להסיח','כביש? יישוב? סתם להציק? הכול פתוח אצל {n}','{n} עם מבט חשוד. מישהו חייב לשאול','עצות ל{n}? עדיף בקול ולא נכונות'],
- trade:['{n} בשוק. מתחילים להתמקח!','מי מוכר? מי קונה? {n} על הדוכן','חסר קלף ל{n}. מי מרחם?'],offer:['ל{n} יש הצעה. מתמקחים בקול!','ההצעה של {n} על השולחן. מי נשבר ראשון?'],
- house:['יתד חדשה באדמה של {n}. איפה?','דירה חדשה ל{n}. מישהו מכיר שכונה טובה?'],path:['לאן הכביש של {n}? מי שנחסם, זו לא טעות','{n} עם אספלט. תזהרו על הדרך שלכם'],villa:['יישוב אחד של {n} עומד להתקדם בחיים'],
- cat:['השודד אצל {n}. זה הזמן להתחנף!','מחמאות ל{n} מתקבלות עכשיו. השודד מקשיב','מי הרגיז את {n} היום? עוד רגע נדע'],rob:['רגע האמת. ממי נעלם קלף?'],pick:['{n} עם קלף מיוחד. תחזיקו חזק'],drop:['רגע של שקט. נפרדים מקלפים: {d}']};
-const TITLE=()=>{const l=BAR[G.phase=='place'?G.mode:G.phase];if(!l)return'';if(G.phase=='place'&&inSetup())return G.mode=='house'?`${NAME[G.cur]}, איפה גרים על האי הזה?`:`${NAME[G.cur]}, ולאן יוצאת הדרך?`;return l[(G.turn*5+G.rid)%l.length].replace('{n}',NAME[G.cur]).replace('{d}',names(G.on.filter(q=>G.drop[q])))};
+const {BAR}=TXT;let barT='',barL={};const TITLE=()=>{const l=BAR[G.phase=='place'?G.mode:G.phase];if(!l)return'';if(G.phase=='place'&&inSetup())return G.mode=='house'?`${NAME[G.cur]}, איפה גרים על האי הזה?`:`${NAME[G.cur]}, ולאן יוצאת הדרך?`;const k=G.phase=='place'?G.mode:G.phase,b=seq+'-'+G.turn;if(b!=barT){barT=b;barL={}}return fill(l[barL[k]??=draw('b_'+k,l.length)],{n:NAME[G.cur],d:names(G.on.filter(q=>G.drop[q]))})};
 /* new pieces drop from above onto the board */
 const fall=(kind,i,n)=>{const b=born?.[kind][i];if(!b)return[0,1];const k=(n-b)/420;return k>=1?[0,1]:[-(1-k)*(1-k)*190,1+(1-k)*.5]};
 function ring(x,y,b,n,col){const k=(n-b-400)/600;if(k<0||k>1)return;c.globalAlpha=1-k;c.strokeStyle=col;c.lineWidth=7*(1-k)+1;c.beginPath();c.ellipse(x,y,20+60*k,14+42*k,0,0,T);c.stroke();c.globalAlpha=1}
@@ -557,7 +594,7 @@ const wrap=(s,w)=>{const l=[''];for(const x of s.split(' ')){const y=l.at(-1);if
 /* text in a box that shrinks until it fits */
 function fit(s,x,y,w,lines,z,col,fam="'Frank Ruhl Libre',Rubik,serif",wt=700){let l;for(;;z--){c.font=`${wt} ${z}px ${fam}`;l=wrap(s,w);if(l.length<=lines&&l.every(q=>c.measureText(q).width<=w)||z<16)break}c.direction='rtl';c.textAlign='center';c.textBaseline='middle';c.fillStyle=col;l.forEach((q,i)=>c.fillText(q,x,y+(i-(l.length-1)/2)*z*1.12));return l.length*z*1.12}
 function parrotAt(n,x,y,h,r=0){const on=n<talk,m=PIC['p_parrot'+(on&&Math.floor(n/95)%2?1:0)];if(!m)return;const w=h*.69;c.save();c.translate(x,y);c.rotate(r+(on?Math.sin(t*10)*.045:Math.sin(t*1.5)*.02));const j=on?Math.abs(Math.sin(t*8))*h*.03:0;c.drawImage(m,-w/2,-h*.8-j,w,h);c.restore()}
-function drawParrot(n){const a=quip?(n-quip.at)/1000:-1,on=a>=0&&a<6.5;if(quip&&a>=6.5)quip=null;
+function drawParrot(n){while(quips[1]?.at<=n||quips[0]&&n-quips[0].at>=6500)quips.shift();const quip=quips[0],a=quip?(n-quip.at)/1000:-1,on=a>=0;
  if(on){const z=pop(a/.3)*clamp((6.5-a)/.2);let q=25,l;for(;;q--){c.font=`500 ${q}px Rubik,system-ui,sans-serif`;l=wrap(quip.s,282);if(l.length<4||q<19)break}const w=Math.max(...l.map(x=>c.measureText(x).width))+38,lh=q*1.2,h=l.length*lh+22,x=150,y=704-h;
   c.save();c.translate(x,y+h*.4);c.scale(z,z);c.translate(-x,-y-h*.4);c.shadowColor='#0009';c.shadowBlur=16*K;box(c,x,y,w,h,16,'#fbf8f1');c.shadowBlur=0;poly(c,[[x+4,y+h*.2],[x-18,y+h*.12],[x+4,y+h*.5]],'#fbf8f1');c.direction='rtl';c.textAlign='right';c.textBaseline='middle';c.fillStyle='#1d1712';l.forEach((s,i)=>c.fillText(s,x+w-19,y+12+lh*(i+.5)));c.restore()}
  parrotAt(n,74,682,G.on.length>2?150:192)}
@@ -571,18 +608,23 @@ function clouds(){for(const i of[0,1]){const x=((t*(13+i*5)+i*760)%1900)-420;c.d
 function smoke(d,n){if(rnd(9)==0){const l=V.map((v,i)=>i).filter(i=>G.vo[i]>=0&&(G.vb[i]||rnd(3)==0));if(l.length){const i=l[rnd(l.length)];puffs.push({x:V[i].x-6,y:V[i].y-(G.vb[i]?46:34),vx:6+rnd(8),vy:-17-rnd(9),r:3+rnd(3),a:.42,k:.3,c:'#ffffff'})}}
  puffs=puffs.filter(p=>{p.x+=p.vx*d;p.y+=p.vy*d;p.vx*=1-d;p.r+=d*7;p.a-=d*p.k*.6;if(p.a<=0)return 0;c.globalAlpha=p.a;ell(c,p.x,p.y,p.r,p.r*.85,p.c);c.globalAlpha=1;return 1})}
 function lift(i,k){const h=hexes[i],n=G.ns[i],kk=G.ks[i],y=-Math.abs(Math.sin(k*Math.PI*2))*15*(1-k*.5);c.globalAlpha=.5*(1-k)+.2;poly(c,hexP(h,1.0),'#ffe08a');c.globalAlpha=1;spr(c,`t_${KINDS[kk]}_${kk==5?1:1+(i*7+kk)%2}`,h.x,h.y+y,2,2.5,.17);if(!n)return;const X=h.x,Y=h.y+17+y,s=1.02+.5*Math.sin(clamp(k*1.4)*Math.PI);spr(c,'p_disc',X,Y,.9,.9,.02,s);txt(c,String(n),X,Y-3*s,27*s,pips(n)==5?'#b0121b':'#1d1712')}
-function drawEmo(n){emo=emo.filter(e=>{const a=(n-e.at)/1000,L=e.v<6?3:4.2;if(a>L)return 0;const z=pop(a/.3),x=e.x+Math.sin(a*3+e.at)*14*(e.v<6),y=e.y-(e.v<6?a*85:Math.min(a*50,26));c.save();c.globalAlpha=clamp((L-a)/.5);c.translate(x,y);c.scale(z,z);
-  if(e.v<6){c.rotate(Math.sin(a*7)*.14);c.font='78px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(HAND[e.v],0,0);c.font='600 17px Rubik,sans-serif';const w=c.measureText(NAME[e.p]).width+20;box(c,-w/2,44,w,25,12.5,CC[e.p]);c.direction='rtl';c.fillStyle=e.p==2?'#1d1712':'#fff';c.fillText(NAME[e.p],0,57)}
-  else{c.font='600 26px Rubik,sans-serif';const s=LINES[e.v-6],w=c.measureText(s).width+36;c.shadowColor='#0009';c.shadowBlur=14*K;box(c,-w/2,-24,w,48,24,CC[e.p]);c.shadowBlur=0;c.direction='rtl';c.textAlign='center';c.textBaseline='middle';c.fillStyle=e.p==2?'#1d1712':'#fff';c.fillText(s,0,1)}c.restore();return 1})}
+const EF='"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
+function drawEmo(n){emo=emo.filter(e=>{const a=(n-e.at)/1000,L=e.big?3:3.6+e.v.length*.05;if(a>L)return 0;const z=pop(a/.3);let x=e.x+Math.sin(a*3+e.at)*14*e.big,y=e.y-(e.big?a*85:Math.min(a*50,26)),z0=26,l,w;c.save();c.globalAlpha=clamp((L-a)/.5);
+  if(e.big){c.font='78px '+EF;w=c.measureText(e.v).width;z0=Math.min(78,78*330/w);w=Math.min(w,330)}
+  else for(;;z0--){c.font=`600 ${z0}px Rubik,system-ui,sans-serif,${EF}`;l=wrap(e.v,330);w=Math.max(...l.map(s=>c.measureText(s).width))+36;if(l.length<3&&w<=366||z0<17)break}
+  x=clamp(x,w/2+12,W-w/2-12);c.translate(x,y);c.scale(z,z);c.direction='rtl';c.textAlign='center';c.textBaseline='middle';
+  if(e.big){c.rotate(Math.sin(a*7)*.14);c.font=z0+'px '+EF;c.fillStyle='#fff';c.fillText(e.v,0,0);c.font='600 17px Rubik,sans-serif';const w=c.measureText(NAME[e.p]).width+20;box(c,-w/2,44,w,25,12.5,CC[e.p]);c.fillStyle=e.p==2?'#1d1712':'#fff';c.fillText(NAME[e.p],0,57)}
+  else{const lh=z0*1.2,h=l.length*lh+17;c.shadowColor='#0009';c.shadowBlur=14*K;box(c,-w/2,-h/2,w,h,24,CC[e.p]);c.shadowBlur=0;c.fillStyle=e.p==2?'#1d1712':'#fff';l.forEach((s,i)=>c.fillText(s,0,(i-(l.length-1)/2)*lh+1))}c.restore();return 1})}
 /* the challenge takes over the screen */
-function drawFun(n){const f=G.fun,a=(n-funAt)/1000,z=f.st==2?1:ease(a/.4);c.fillStyle=f.st==1?'#0b4a2aee':'#04151fd9';c.globalAlpha=z;c.fillRect(0,0,W,H);
+function drawFun(n){const f=G.fun,g=stage(f),a=(n-funAt)/1000,z=g=='res'?1:ease(a/.4);c.fillStyle=g=='go'?'#0b4a2aee':'#04151fd9';c.globalAlpha=z;c.fillRect(0,0,W,H);
  parrotAt(n,250,590,430);const X=745;c.save();c.translate(0,(1-z)*60);
+ if(g=='soon'){txt(c,'קוקו עוצר הכול!',X,320,92,'#f0d28a');c.restore();c.globalAlpha=1;return}
  txt(c,FT[f.k],X,130,58,'#f0d28a');
- if(f.st==1){const s=1+Math.sin(t*22)*.05;c.save();c.translate(X,340);c.scale(s,s);txt(c,'עכשיו!',0,0,210);c.restore()}
- else if(f.st==2){fit(funRes(),X,300,800,3,66,'#fff');G.on.forEach((p,i,l)=>{if(!f.w[p])return;const w=f.w.reduce((s,x)=>s+x,0),j=G.on.filter(q=>f.w[q]).indexOf(p),x=X+(w-1)*80-j*160;cardAt(c,-1,x,505-Math.abs(Math.sin(t*4+j))*16,120);lab(c,NAME[p],x,590,24,'#fff','center')})}
+ if(g=='go'){const s=1+Math.sin(t*22)*.05;c.save();c.translate(X,340);c.scale(s,s);txt(c,'עכשיו!',0,0,210);c.restore()}
+ else if(g=='res'){fit(funRes(),X,300,800,3,66,'#fff');const w=G.on.filter(q=>f.w[q]);w.forEach((p,j)=>{const x=X+(w.length-1)*80-j*160;c.font='92px '+EF;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(['⚡','🔮','🧠','🌟','👑','🎉'][f.k],x,500-Math.abs(Math.sin(t*4+j))*16);lab(c,NAME[p],x,590,24,'#fff','center')})}
  else{fit(funText(),X,300,800,4,56,'#fff');
   const L=f.k==3?G.on.filter(p=>p!=G.cur&&p!=G.bot):G.on,w=200;if(f.k)L.forEach((p,i)=>{const x=X+(L.length-1)*w/2-i*w,ok=f.a[p]>=0;box(c,x-88,480,176,52,26,ok?CC[p]:'#ffffff1f');lab(c,NAME[p]+(ok?' ✓':'…'),x,507,23,ok&&p==2?'#1d1712':'#fff','center')});
-  if(funEnd){const k=clamp((funEnd-n)/(funEnd-funAt));box(c,X-300,575,600,10,5,'#ffffff26');box(c,X+300-600*k,575,600*k||1,10,5,k<.2?'#e2574a':'#f0d28a')}lab(c,'עונים בטלפון',X,622,20,'#ffffffa0','center')}
+  if(f.k){const k=clamp((f.end-Net.now())/(f.end-f.at));box(c,X-300,575,600,10,5,'#ffffff26');box(c,X+300-600*k,575,600*k||1,10,5,k<.2?'#e2574a':'#f0d28a')}lab(c,'עונים בטלפון',X,622,20,'#ffffffa0','center')}
  c.restore();c.globalAlpha=1}
 /* ---- the win ---- */
 function firework(x,y,col){SND.boom();for(let i=0;i<70;i++){const a=Math.random()*T,v=60+Math.random()*330;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,a:1,c:i%4?col:'#fff6d8'})}}
@@ -636,7 +678,7 @@ let old;try{old=JSON.parse(localStorage.getItem('island3'));
  if(!old){const o=JSON.parse(localStorage.getItem('island2'));if(o?.G?.res?.length==2){const g=o.G,pad=(a,f)=>[...a,f(),f()],z=()=>0;old={G:{...g,on:[0,1],bot:o.bot?0:-1,turn:0,oid:0,rolled:g.setup>3?1:0,ans:[0,0,0,0],vic:[],res:pad(g.res,Z),dev:pad(g.dev,Z),ds:pad(g.ds,Z),kn:pad(g.kn,z),drop:pad(g.drop,z)}}}} // a game saved by the two-player version
 }catch(e){}
 if(old&&valid(norm(old.G))){G=old.G;P4.forEach(i=>{if(old.nm?.[i])NAME[i]=esc(old.nm[i])});G.msg=String(G.msg||'').slice(0,120);if(G.phase=='wait'||G.phase=='fun'){G.phase='roll';G.fun=null}if(G.phase=='place'&&!spots(G.mode,G.cur).includes(G.sel))G.sel=spots(G.mode,G.cur)[0];if(!(G.sel>=0))G.sel=0;if(G.phase=='end'){party();endAt=performance.now()}paintBase()}else lobby();
-Net.start({names:()=>NAME,name(p,n){if(NAME[p]===n)return false;const o=NAME[p];NAME[p]=n;const f=m=>m.split(o).join(n);G.msg=f(G.msg);phones();return true},plays:i=>G.phase!='lobby'&&i!=G.bot&&G.on.includes(i),busy:()=>G.phase!='lobby'&&Net.any(),role(){lastView='';if(!Net.isPhone())called=null;changed()},act,state:fromTv,pos(){}},view);
+Net.start({names:()=>NAME,name(p,n){if(NAME[p]===n)return false;const o=NAME[p];NAME[p]=n;const f=m=>m.split(o).join(n);G.msg=f(G.msg);phones();return true},plays:i=>G.phase!='lobby'&&i!=G.bot&&G.on.includes(i),busy:()=>G.phase!='lobby'&&Net.any(),role(){lastView='';if(!Net.isPhone())called=null;changed()},act,voice:()=>!!voice(),say:utter,state:fromTv,pos(){}},view);
 changed();loadPics(paintBase);document.fonts?.ready.then(paintBase);requestAnimationFrame(frame);
 }
 </script>
