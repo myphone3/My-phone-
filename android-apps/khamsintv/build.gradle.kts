@@ -3,7 +3,7 @@ plugins { id("com.android.application") }
 android {
     namespace = "com.myphone.khamsin.tv"
     compileSdk = 34
-    defaultConfig { applicationId = "com.myphone.khamsin.tv"; minSdk = 23; targetSdk = 34; versionCode = 1; versionName = "1.0" }
+    defaultConfig { applicationId = "com.myphone.khamsin.tv"; minSdk = 23; targetSdk = 34; versionCode = 2; versionName = "1.1" }
     signingConfigs {
         create("release") { storeFile = rootProject.file("release.keystore"); storePassword = "shaon123456"; keyAlias = "shaon"; keyPassword = "shaon123456" }
     }
