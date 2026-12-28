@@ -153,7 +153,7 @@ body:not(.phone):not(.solo) .emo{display:none}
     <p><b>השודד</b> תמיד מתחיל במדבר, באמצע האי.</p>
     <p><b>יצא 7?</b> מי שמחזיק יותר מ־7 קלפים זורק חצי לבחירתו, ואז מזיזים את השודד: הוא חוסם שטח וגונב קלף.</p>
     <p><b>מסחר:</b> 4 תמורת 1 עם הבנק, 3 או 2 תמורת 1 דרך נמל שבניתם לידו, וכל עסקה שתסכימו עליה ביניכם. ההצעה נשלחת לכולם, והראשון שמסכים סוגר.</p>
-    <p><b>קפטן קוקו:</b> התוכי עוצר מדי פעם את המשחק לאתגר לכולם: מהירות, ניחוש, קריאת מחשבות, משימה או הצבעה. האתגרים רק בשביל הצחוקים, ולא משנים כלום במשחק. אפשר להשתיק אותו בטלפון, תחת ״להגיד משהו״.</p>
+    <p><b>קפטן קוקו:</b> התוכי עוצר מדי פעם את המשחק לאתגר לכולם: מהירות, הצגות, ניחושים, אמת או קוקו, קריאת מחשבות ומשימות. האתגרים רק בשביל הצחוקים, ולא משנים כלום במשחק. אפשר להשתיק אותו בטלפון, תחת ״להגיד משהו״.</p>
     <p><b>קלפי פיתוח:</b> אביר, נקודת ניצחון, שני כבישים, שפע ומונופול. קלף אחד בתור, ולא בתור שבו נקנה.</p>
   </div>
 </div></div>
@@ -201,7 +201,10 @@ const SND={
  turn(){tune([587,784])},whoosh(){nz(0,.3,300,2600,.14,'bandpass',.8)},
  boom(){nz(0,.5,900,70,.35,'lowpass');nz(.12,.5,5000,2500,.06,'highpass')},
  clap(){for(let i=0;i<70;i++)nz(.02*i+Math.random()*.05,.035,1100+rnd(1300),900,.05+.09*Math.sin(i/70*Math.PI),'bandpass',1.5)},
- win(){[[523,0],[523,150],[523,300],[698,450],[880,750],[784,1050],[880,1250],[1047,1450]].forEach(([f,at])=>later(at,()=>{beep(f,.42,'triangle',.13);beep(f/2,.42,'sawtooth',.03);beep(f*1.5,.42,'triangle',.05)}));later(700,SND.clap);later(2100,SND.clap)}};
+ /* fireworks: a whistle on the way up, a deep boom, then crackle falling down */
+ whistle(d=.8){const a=700+rnd(500);beep(a,d,'sine',.035,a*2.6);nz(0,d,1500,5200,.03,'bandpass',4)},
+ burst(v=1){nz(0,.9,420,45,.75*v,'lowpass',.7);beep(95,.5,'sine',.3*v,34);nz(0,.12,2600,700,.3*v,'bandpass',.8);const n=14+rnd(10);for(let i=0;i<n;i++)nz(.22+i*.045+Math.random()*.06,.025,3800+rnd(3500),2600,.13*v*(1-i/n),'bandpass',3)},
+ win(){[523,659,784,1047].forEach((f,i)=>later(i*95,()=>beep(f,.3,'triangle',.1)));later(2600,SND.clap);later(7600,SND.clap)}};
 /* the parrot talks, in real Hebrew: with the voice of the TV app (window.CocoTTS), or of this browser, or of one of the phones. Only when nobody has a Hebrew voice: parrot chatter */
 let talk=0,heb=null;const voice=()=>{try{return heb||(heb=self.speechSynthesis?.getVoices().find(v=>/^(he|iw)/i.test(v.lang))||null)}catch(e){return null}};
 try{speechSynthesis.getVoices();speechSynthesis.addEventListener?.('voiceschanged',voice)}catch(e){}
@@ -219,7 +222,7 @@ let piles={};try{piles=JSON.parse(localStorage.getItem('island_piles'))||{}}catc
 function draw(k,n){let b=piles[k];if(!b||b.n!==n||!Array.isArray(b.l)||b.l.some(i=>!(i>=0&&i<n)))b=piles[k]={n,l:[],z:-1};if(!b.l.length){b.l=shuf([...Array(n).keys()]);if(n>1&&b.l.at(-1)===b.z)b.l.reverse()}b.z=b.l.pop();try{localStorage.setItem('island_piles',JSON.stringify(piles))}catch(e){}return b.z}
 const fill=(s,o)=>s.replace(/{(\w)}/g,(m,k)=>o[k]??m),one=(k,l,o={})=>fill(l[draw(k,l.length)],o);
 const tell=(k,o)=>say(one('s_'+k,TXT.SAY[k],o));
-const {JOKES,MIND,ACTS,VOTE,ALL}=TXT;
+const {JOKES,MIND,ACTS,VOTE,ALL,CHAR,KNOW,FACT}=TXT;
 /* remarks wait for each other: a new one starts only after the one before it was up long enough to read */
 let quips=[],quiet=0;const readMs=s=>2200+s.length*45;
 function joke(k,n,o,ch=1,must){const w=performance.now();if(Net.isPhone()||!G.par||!must&&(w<quiet||Math.random()>ch))return;
@@ -227,32 +230,34 @@ function joke(k,n,o,ch=1,must){const w=performance.now();if(Net.isPhone()||!G.pa
  const s=one('j_'+k,JOKES[k],{n:NAME[n],o:NAME[o]}),q={s,at};quips.push(q);quiet=at+8000;setTimeout(()=>{if(quips.includes(q))speak(s)},at-w)}
 /* ---- Captain Coco's challenges: every few turns the parrot stops the game and everybody plays, off the phones and at each other.
    Only numbers travel to the phones; every text below is looked up on each screen. G.fun: k kind, q question, st 0 asking 1 go 2 result, a answers, w winners ---- */
-const FT=['מי הכי מהיר?','מה ייצא בקוביות?','קריאת מחשבות','משימה מהקפטן','מי הכי סביר?','כולם ביחד!'];
+const FT=['מי הכי מהיר?','מה ייצא בקוביות?','קריאת מחשבות','משימה מהקפטן','מי הכי סביר?','כולם ביחד!','הצגה בלי מילים','כמה מכירים?','אמת או קוקו?','שעון בראש'];
 const BETS=['נמוך: 2 עד 6','בדיוק 7','גבוה: 8 עד 12'];
-let funT=0,funAt=0;let kbag=[];
+let funT=0,funAt=0;
 const live=()=>G.on.filter(p=>p!=G.bot&&(Net.role!='tv'||Net.seats().includes(p)));
 const names=l=>l.map(p=>NAME[p]).join(' ו־');
 function funLater(ms,f){clearTimeout(funT);const s=seq;funT=setTimeout(()=>{if(s==seq&&G.phase=='fun')f()},ms)}
 /* the challenges are only for laughs: they never touch cards, points or dice.
    at: when it opens, go: when the race starts, end: when time is up, rat: when the result shows. All by the TV's clock, so every screen turns at the same moment */
-const LEAD=1000,qn=k=>[0,0,MIND.length,ACTS.length,VOTE.length,ALL.length][k];
-const stage=f=>{const n=Net.now();return n<f.at?'soon':f.st==2&&n>=f.rat?'res':f.k==0&&n>=f.go?'go':'ask'};
-function startFun(){const L=live();let k,z=0;do{if(!kbag.length)kbag=shuf([0,1,2,3,4,5]);k=kbag.pop()}while(L.length<2&&(k==3||k==4)&&z++<20);if(L.length<1)return to('roll');if(k==3&&!L.includes(G.cur))k=5;
- const at=Net.now()+LEAD,go=k==0?at+4200+rnd(3600):0,end=k==0?go+7000:at+(k==3?80e3:32e3);
- G.fun={k,q:qn(k)?draw(['','','mind','acts','vote','all'][k],qn(k)):0,st:0,a:[-1,-1,-1,-1],w:[0,0,0,0],ms:[0,0,0,0],at,go,end,rat:0};
+const LEAD=1000,qn=k=>[0,0,MIND.length,ACTS.length,VOTE.length,ALL.length,CHAR.length,KNOW.length,FACT.length,8][k];
+const stage=f=>{const n=Net.now();return n<f.at?'soon':f.st==2&&n>=f.rat?'res':f.go&&n>=f.go?'go':'ask'};
+function startFun(want){const L=live();if(L.length<1)return to('roll');let k=want,z=0;if(k==null){do k=draw('kind',10);while(L.length<2&&[3,4,6,7].includes(k)&&z++<20);if([3,6,7].includes(k)&&!L.includes(G.cur))k=8}
+ const at=Net.now()+LEAD,q=qn(k)?draw(['','','mind','acts','vote','all','char','know','fact','count'][k],qn(k)):0,go=k==0?at+4200+rnd(3600):k==9?at+5500:0,end=k==0?go+7000:k==9?go+(q+5)*1000+7000:at+(k==3||k==6?80e3:32e3);
+ G.fun={k,q,o:k==6?shuf([q,...shuf([...CHAR.keys()].filter(i=>i!=q)).slice(0,3)]):[0,0,0,0],st:0,a:[-1,-1,-1,-1],w:[0,0,0,0],ms:[0,0,0,0],at,go,end,rat:0};
  G.msg='';quips=[];hush();funAt=performance.now();SND.whoosh();const f=G.fun,on=g=>()=>{if(G.fun===f&&G.phase=='fun'&&f.st!=2)g()};
- later(LEAD,on(()=>{tune([392,523,659,784]);speak(funText())}));if(k==0)later(go-Net.now(),on(()=>beep(1400,.35,'square',.07)));
+ later(LEAD,on(()=>{tune([392,523,659,784]);speak(funText())}));if(go)later(go-Net.now(),on(()=>beep(1400,.35,'square',.07)));
  funLater(end-Net.now(),funDone);G.phase='fun';changed()}
 /* wake up exactly when the challenge opens, starts or shows its result */
-let funW=0;function funTick(){clearTimeout(funW);const f=G.fun;if(G.phase!='fun'||!f)return;const n=Net.now(),l=[f.at,f.k==0?f.go:0,f.st==2?f.rat:0].filter(x=>x>n);if(l.length)funW=setTimeout(()=>{phones();call();funTick()},Math.min(...l)-n+1)}
-const funText=()=>{const f=G.fun;return f.k==0?'כשאני צועק ״עכשיו״, לוחצים. לא רגע לפני!':f.k==1?'מה ייצא בזריקה הבאה? סתם בשביל הכבוד':f.k==2?`לבחור אותו דבר בלי לדבר: ${MIND[f.q].join(' או ')}?`:f.k==3?`${NAME[G.cur]}: ${ACTS[f.q]}`:f.k==4?VOTE[f.q]:ALL[f.q]};
+let funW=0;function funTick(){clearTimeout(funW);const f=G.fun;if(G.phase!='fun'||!f)return;const n=Net.now(),l=[f.at,f.go,f.st==2?f.rat:0].filter(x=>x>n);if(l.length)funW=setTimeout(()=>{phones();call();funTick()},Math.min(...l)-n+1)}
+/* p: the phone it is written for. Without it, the TV: nothing secret there */
+const funText=p=>{const f=G.fun,by=p===G.cur,n=NAME[G.cur];return f.k==6?by?`להציג בלי מילים ובלי קולות: ${CHAR[f.q]}`:`ההצגה של ${n}, בלי מילים! השאר מנחשים בטלפון`:f.k==7?by?'לענות בכנות. השאר מנחשים מה בחרת':`מה יותר מתאים ל${n}: ${KNOW[f.q].join(', או ')}?`:f.k==8?FACT[f.q][0]:f.k==9?`לספור בלב מהצפצוף, וללחוץ בדיוק אחרי ${f.q+5} שניות`:f.k==0?'כשאני צועק ״עכשיו״, לוחצים. לא רגע לפני!':f.k==1?'מה ייצא בזריקה הבאה? סתם בשביל הכבוד':f.k==2?`לבחור אותו דבר בלי לדבר: ${MIND[f.q].join(' או ')}?`:f.k==3?`${NAME[G.cur]}: ${ACTS[f.q]}`:f.k==4?VOTE[f.q]:ALL[f.q]};
 /* v: the answer. race: how many milliseconds after "now", measured on the phone itself so a slow network costs nobody anything; -1 too early. act 1 passed, 0 failed. vote: a player */
 function funAns(p,v){const f=G.fun;if(!f||f.st==2||f.a[p]>=0||!G.on.includes(p)||!Number.isInteger(v)||Net.now()<f.at)return;
  const all=()=>[...live(),...(G.bot>=0?[G.bot]:[])];
  if(f.k==0){const first=!f.a.includes(0);if(v<0||Net.now()<f.go-400){f.a[p]=1;beep(160,.3,'sawtooth',.06,90)}else{f.a[p]=0;f.ms[p]=Math.min(v,9999);if(first)funLater(700,funDone)}
   if(all().every(q=>f.a[q]>=0))return funDone();return changed()}
- if(v<0||(f.k==3?p==G.cur||v>1:f.k==4?!G.on.includes(v):v>(f.k==1?2:f.k==5?0:1)))return;f.a[p]=v;SND.card();
- const need=f.k==3?live().filter(q=>q!=G.cur):all();if(need.every(q=>f.a[q]>=0))return funDone();changed()}
+ if(f.k==9){if(v<1||Net.now()<f.go)return;f.a[p]=0;f.ms[p]=Math.min(v,59999);SND.card();return all().every(q=>f.a[q]>=0)?funDone():changed()}
+ if(v<0||(f.k==3||f.k==6?p==G.cur||v>(f.k==6?3:1):f.k==4?!G.on.includes(v):v>(f.k==1?2:f.k==5?0:1)))return;f.a[p]=v;SND.card();
+ const need=all().filter(q=>q!=G.cur||f.k!=3&&f.k!=6);if(need.every(q=>f.a[q]>=0))return funDone();changed()}
 function funDone(){const f=G.fun;if(!f||f.st==2)return;const A=G.on.filter(p=>f.a[p]>=0);let w=[];
  if(f.k==0){const h=A.filter(p=>f.a[p]==0),m=Math.min(...h.map(p=>f.ms[p]));w=h.filter(p=>f.ms[p]==m)}
  if(f.k==1){G.bet=[...f.a];G.fun=null;clearTimeout(funT);tell(A.length?'bets':'nobets');return to('roll')}
@@ -260,11 +265,15 @@ function funDone(){const f=G.fun;if(!f||f.st==2)return;const A=G.on.filter(p=>f.
  if(f.k==3){const y=A.filter(p=>f.a[p]==1).length;w=A.length&&y*2>=A.length?[G.cur]:[]}
  if(f.k==4&&A.length){const c=P4.map(p=>A.filter(q=>f.a[q]==p).length),m=Math.max(...c);w=P4.filter(p=>c[p]==m)}
  if(f.k==5)w=A;
+ if(f.k==6){w=A.filter(p=>f.o[f.a[p]]==f.q);if(w.length)w.push(G.cur)}
+ if(f.k==7)w=f.a[G.cur]<0?[]:A.filter(p=>p!=G.cur&&f.a[p]==f.a[G.cur]);
+ if(f.k==8)w=A.filter(p=>f.a[p]==FACT[f.q][1]);
+ if(f.k==9&&A.length){const d=p=>Math.abs(f.ms[p]-(f.q+5)*1000),m=Math.min(...A.map(d));w=A.filter(p=>d(p)==m)}
  f.st=2;f.w=P4.map(p=>w.includes(p)?1:0);f.rat=Net.now()+500;w.forEach(p=>G.st.fun[p]++);
- later(500,()=>{if(G.fun!==f)return;funAt=performance.now();if(w.length){SND.clap();tune([660,880,1100])}else beep(300,.5,'sawtooth',.05,120);speak(funRes())});changed();funLater(6300,endFun)}
+ later(500,()=>{if(G.fun!==f)return;funAt=performance.now();if(w.length){SND.clap();tune([660,880,1100])}else beep(300,.5,'sawtooth',.05,120);speak(funRes())});changed();funLater(f.k>5?8200:6300,endFun)}
 function endFun(){clearTimeout(funT);G.fun=null;to('roll')}
 /* worked out on every screen from the same numbers, so the TV and the phones say the same thing */
-const funRes=()=>{const f=G.fun,w=G.on.filter(p=>f.w[p]),R=TXT.FUNRES[f.k],l=R[!w.length?'lose':R.all&&w.length==G.on.length?'all':'win'];return(f.k==2&&w.length?MIND[f.q][f.a[w[0]]]+'! ':'')+fill(l[(G.turn+f.q)%l.length],{l:names(w)})+(f.k==0&&w.length?` ${(f.ms[w[0]]/1000).toFixed(2)} שניות`:'')};
+const funRes=()=>{const f=G.fun,w=G.on.filter(p=>f.w[p]),R=TXT.FUNRES[f.k],l=R[!w.length?'lose':R.all&&w.length==G.on.length?'all':'win'];return(f.k==2&&w.length?MIND[f.q][f.a[w[0]]]+'! ':f.k==6?`זה היה: ${CHAR[f.q]}! `:f.k==7&&f.a[G.cur]>=0?`${NAME[G.cur]}: ${KNOW[f.q][f.a[G.cur]]}. `:f.k==8?`${FACT[f.q][1]?'אמת':'קוקו! לא נכון'}. ${FACT[f.q][2]}. `:'')+fill(l[(G.turn+f.q)%l.length],{l:names(w)})+(f.k==0&&w.length?` ${(f.ms[w[0]]/1000).toFixed(2)} שניות`:f.k==9?' '+G.on.filter(p=>f.a[p]>=0).map(p=>`${NAME[p]} ${(f.ms[p]/1000).toFixed(1)}`).join(' · '):'')};
 /* reactions from the phones, shown on the TV above the player's panel */
 const HAND=['😂','👏','😱','😭','🔥','🐑'];
 let emo=[];const emoAt=[0,0,0,0],MAXSAY=40;
@@ -363,8 +372,9 @@ function road(p){let best=0;const go=(v,used)=>{best=Math.max(best,used.size);if
 function longest(){const r=P4.map(p=>G.on.includes(p)?road(p):0),h=G.lr,m=Math.max(...r),top=P4.filter(p=>r[p]==m);if(h>=0&&m>=5&&r[h]==m)return;G.lr=m>=5&&top.length==1?top[0]:-1;if(G.lr>=0&&G.lr!=h){say(`הדרך הארוכה עוברת ל${NAME[G.lr]}: שתי נקודות!`);joke('lr',G.lr,0,1,1)}}
 function gain(p,k,n,from){G.res[p][k]+=n;G.st.got[p]+=n;for(let i=0;i<n;i++)send(k,from,PP(p),i,p)}
 const MID={x:640,y:-60};let nearSaid='';
-function won(){const p=G.cur;if(!inSetup()&&open(p)>=8&&open(p)<WIN&&nearSaid!=seq+'-'+p+open(p)){nearSaid=seq+'-'+p+open(p);joke('near',p,p,1)}if(inSetup()||points(p)<WIN)return 0;G.win=p;G.phase='end';say('');endAt=performance.now();quips=[];SND.win();party();changed();return 1}
-function party(){conf=Array.from({length:100},()=>({x:rnd(W),y:-rnd(600),v:160+rnd(220),r:rnd(6),k:[LINE[G.win],LINE[G.win],'#ffd84a','#fff'][rnd(4)]}))}
+function won(){const p=G.cur;if(!inSetup()&&open(p)>=8&&open(p)<WIN&&nearSaid!=seq+'-'+p+open(p)){nearSaid=seq+'-'+p+open(p);joke('near',p,p,1)}if(inSetup()||points(p)<WIN)return 0;finish(p);return 1}
+function finish(p){G.win=p;G.phase='end';G.fun=null;say('');endAt=performance.now();quips=[];hush();SND.win();party();changed()}
+function party(){show();conf=Array.from({length:100},()=>({x:rnd(W),y:-rnd(600),v:160+rnd(220),r:rnd(6),k:[LINE[G.win],LINE[G.win],'#ffd84a','#fff'][rnd(4)]}))}
 function to(ph){if(won())return;G.phase=ph;changed()}
 function confirm(){const p=G.cur,k=G.mode,s=G.sel;if(!spots(k,p).includes(s))return;if(k=='cat')SND.steal();
  if(k=='cat'){G.cat=s;G.vic=others(p).filter(o=>total(o)&&hexes[s].v.some(v=>G.vo[v]===o));if(G.vic.length>1){G.msg='';return to('rob')}if(G.vic.length)return steal(G.vic[0]);tell('cat');joke('cat',p,p,.6);return to(G.back)}
@@ -420,7 +430,7 @@ function act(p,a,v){const ph=G.phase,cur=p==G.cur;
 
 /* ---- computer player ---- */
 let botT=0;
-function botGo(){const me0=G.bot;if(me0>=0&&G.phase=='fun'&&!Net.isPhone()){const f=G.fun,my=seq;if(f.st!=2&&f.a[me0]<0&&f.k!=3&&!f.bt){f.bt=1;const ms=380+rnd(420);setTimeout(()=>{if(my==seq&&G.fun===f)funAns(me0,f.k==0?ms:f.k==4?G.on[rnd(G.on.length)]:f.k==5?0:rnd(f.k==1?3:2))},f.k==0?f.go-Net.now()+ms:LEAD+2500+rnd(3000))}return}if(me0<0||G.phase=='lobby'||Net.role=='home'||G.phase=='end'||G.phase=='wait'||botT||Net.isPhone())return;if(!(G.cur==me0||G.phase=='drop'&&G.drop[me0]))return;const my=seq;
+function botGo(){const me0=G.bot;if(me0>=0&&G.phase=='fun'&&!Net.isPhone()){const f=G.fun,my=seq;if(f.st!=2&&f.a[me0]<0&&f.k!=3&&!f.bt){f.bt=1;const ms=380+rnd(420),bt=(f.q+5)*1000+rnd(3000)-1500;setTimeout(()=>{if(my==seq&&G.fun===f)funAns(me0,f.k==0?ms:f.k==9?bt:f.k==4?G.on[rnd(G.on.length)]:f.k==5?0:rnd(f.k==6?4:f.k==1?3:2))},f.go?f.go-Net.now()+(f.k==9?bt:ms):LEAD+2500+rnd(3000))}return}if(me0<0||G.phase=='lobby'||Net.role=='home'||G.phase=='end'||G.phase=='wait'||botT||Net.isPhone())return;if(!(G.cur==me0||G.phase=='drop'&&G.drop[me0]))return;const my=seq;
  botT=setTimeout(()=>{botT=0;if(my!=seq)return;const ph=G.phase,me=G.res[me0];
  if(ph=='drop'){if(G.drop[me0]){while(sum(G.ds[me0])<G.drop[me0]){const k=R5.slice().sort((a,b)=>me[b]-G.ds[me0][b]-me[a]+G.ds[me0][a])[0];G.ds[me0][k]++}act(me0,'ok')}return}
  if(G.cur!=me0)return;
@@ -459,7 +469,7 @@ const wonBy=p=>['עדי','מור','ליאור','רוני','שני'].includes(NAM
 const vary=l=>l[(G.turn*5+G.rid)%l.length];
 /* what is happening right now, for one player: a title and at most one short line */
 function now(p){const ph=G.phase,who=NAME[G.cur],m=G.mode;
- if(ph=='fun'){const f=G.fun,g=stage(f);return g=='soon'?['קוקו עוצר הכול!','להרים עיניים…']:g=='res'?[f.w[p]?'כל הכבוד!':'נגמר האתגר',funRes()]:[FT[f.k],f.a[p]>=0?f.k==0&&f.a[p]==1?'מוקדם מדי. יצאת מהסיבוב':'נקלט. מחכים לשאר':funText()]}
+ if(ph=='fun'){const f=G.fun,g=stage(f);return g=='soon'?['קוקו עוצר הכול!','להרים עיניים…']:g=='res'?[f.w[p]?'כל הכבוד!':'נגמר האתגר',funRes()]:[FT[f.k],f.a[p]>=0?f.k==0&&f.a[p]==1?'מוקדם מדי. יצאת מהסיבוב':'נקלט. מחכים לשאר':funText(p)]}
  if(ph=='end')return p==G.win?['ניצחת!',`${points(p)} נקודות. האי כולו שלך`]:[wonBy(G.win),`${points(G.win)} נקודות`];
  if(ph=='drop')return G.drop[p]?[`נפרדים מ־${G.drop[p]} קלפים`,`נבחרו ${sum(G.ds[p])} מתוך ${G.drop[p]}`]:['השודד בדרך','מחכים לשאר השחקנים'];
  const bet=G.bet&&G.bet[p]>=0?`הניחוש שלך: ${BETS[G.bet[p]]}`:'';
@@ -484,6 +494,10 @@ function funUI(p){const f=G.fun,by=p==G.cur,g=stage(f),n=Net.now();if(g=='soon'|
  if(f.k==1)return`<div class="fun">${[2,1,0].map(i=>B('f',i,BETS[i])).join('')}</div>`+bar+skip;
  if(f.k==2)return`<div class="fun">${MIND[f.q].map((s,i)=>B('f',i,s)).join('')}</div>`+bar+skip;
  if(f.k==3)return by?skip:`<div class="fun"><p>אתם השופטים. איך היה?</p>${B('f',1,'עבר! כפיים','act go')}${B('f',0,'לא השתכנעתי')}</div>`;
+ if(f.k==6)return by?bar+skip:`<div class="fun">${f.o.map((i,n)=>B('f',n,CHAR[i])).join('')}</div>`+bar;
+ if(f.k==7)return`<div class="fun">${KNOW[f.q].map((s,i)=>B('f',i,s)).join('')}</div>`+bar+skip;
+ if(f.k==8)return`<div class="fun">${B('f',1,'אמת','act go')}${B('f',0,'קוקו! לא נכון')}</div>`+bar+skip;
+ if(f.k==9)return B('f',0,g=='go'?'עצור!':'מתכוננים…',`tap ${g=='go'?'now2':''}`,g!='go');
  if(f.k==5)return`<div class="fun">${B('f',0,'עשיתי!','act go')}</div>`+bar+skip;
  return`<div class="fun">${G.on.map(i=>B('f',i,NAME[i])).join('')}</div>`+bar+skip}
 function phones(){const lob=G.phase=='lobby',all=Net.role=='all';document.body.classList.toggle('solo',all&&!lob&&G.bot>=0);$('lob').hidden=!(lob&&all);if(lob&&all)$('lob').innerHTML='<p><b>כמה משחקים?</b></p><div><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button></div><button data-n="1">לבד, נגד המחשב</button>';
@@ -535,7 +549,7 @@ document.addEventListener('click',e=>{const n=e.target.closest('#lob [data-n]');
  if(d.l=='say'||d.l=='emoji')return openRx(p,d.l);if(d.a=='emo'){try{navigator.vibrate?.(12)}catch(e){}return go(p,'emo',d.v)}
  if(d.l){if(d.l=='use')go(p,'dev',look[p]);look[p]=/^\d$/.test(d.l)?+d.l:-1;return phones()}
  if(DIRS[d.a]&&e.detail)return; // arrows already answered on press
- const f=G.fun;if(d.a=='f'&&f?.k==0){const v=Math.round(Net.now()-f.go);return go(p,'f',v<0?-1:v)}
+ const f=G.fun;if(d.a=='f'&&(f?.k==0||f?.k==9)){const v=Math.round(Net.now()-f.go);return go(p,'f',v<0?-1:v)}
  go(p,d.a,/^\d$/.test(d.v)?+d.v:'')});
 /* arrows answer on press and keep moving while held */
 let hold=0;const drop=()=>{clearTimeout(hold);hold=0};
@@ -560,7 +574,7 @@ addEventListener('keydown',e=>{const k={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',
 /* a state from before the parrot and the big dice has none of these */
 function norm(s){if(s){delete s.log;s.rid??=0;s.hist??=[];s.got??=P4.map(Z);s.st??={got:[0,0,0,0],sev:[0,0,0,0],rob:[0,0,0,0],deal:[0,0,0,0]};s.st.fun??=[0,0,0,0];s.par??=1;s.fun??=null;s.bet??=null;s.nf??=(s.turn||0)+3}return s}
 function valid(s){const A=(a,n,lo,hi)=>Array.isArray(a)&&a.length==n&&a.every(v=>Number.isInteger(v)&&v>=lo&&v<=hi),I=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi,q=o=>o&&A(o.g,5,0,19)&&A(o.w,5,0,19);
- return s&&I(s.par,0,1)&&I(s.nf,0,1e6)&&(s.bet===null||A(s.bet,4,-1,2))&&(s.fun===null||I(s.fun.k,0,5)&&I(s.fun.st,0,2)&&I(s.fun.q,0,Math.max(0,qn(s.fun.k)-1))&&A(s.fun.ms,4,0,9999)&&['at','go','end','rat'].every(k=>I(s.fun[k],0,1e14))&&A(s.fun.a,4,-1,3)&&(s.fun.k!=2||s.fun.a.every(v=>v<2))&&A(s.fun.w,4,0,1))&&(s.phase!='fun'||s.fun)&&A(s.ks,19,0,5)&&A(s.ns,19,0,12)&&A(s.hb,9,0,5)&&A(s.vo,54,-1,3)&&A(s.vb,54,0,1)&&A(s.eo,72,-1,3)&&P4.every(p=>A(s.res?.[p],5,0,19)&&A(s.dev?.[p],5,0,25)&&A(s.ds?.[p],5,0,19))&&A(s.nw,5,0,25)&&A(s.kn,4,0,14)&&A(s.drop,4,0,60)&&A(s.ans,4,0,1)&&Array.isArray(s.vic)&&A(s.vic,s.vic.length,0,3)&&Array.isArray(s.on)&&s.on.length>1&&A(s.on,s.on.length,0,3)&&s.on.includes(s.cur)&&I(s.bot,-1,3)&&I(s.turn,0,1e6)&&I(s.oid,0,1e6)&&I(s.rolled,0,1)&&I(s.rid,0,1e6)&&Array.isArray(s.hist)&&s.hist.length<13&&A(s.hist,s.hist.length,2,12)&&P4.every(p=>A(s.got?.[p],5,0,19))&&['got','sev','rob','deal','fun'].every(k=>A(s.st?.[k],4,0,1e6))&&A(s.dice,2,1,6)&&Array.isArray(s.deck)&&A(s.deck,s.deck.length,0,4)&&I(s.played,0,1)&&I(s.cur,0,3)&&I(s.setup,0,8)&&I(s.last,-1,53)&&I(s.cat,0,18)&&I(s.lr,-1,3)&&I(s.la,-1,3)&&I(s.free,0,2)&&I(s.win,-1,3)&&PHASES.includes(s.phase)&&MODES.includes(s.mode)&&['roll','main'].includes(s.back)&&q(s.tr)&&(s.offer===null||q(s.offer))&&(s.phase!='offer'||s.offer)&&(s.pick===null||I(s.pick.k,3,4)&&Array.isArray(s.pick.l))&&(s.phase!='pick'||s.pick)&&(s.phase!='end'||s.win>=0)}
+ return s&&I(s.par,0,1)&&I(s.nf,0,1e6)&&(s.bet===null||A(s.bet,4,-1,2))&&(s.fun===null||I(s.fun.k,0,9)&&A(s.fun.o,4,0,CHAR.length-1)&&I(s.fun.st,0,2)&&I(s.fun.q,0,Math.max(0,qn(s.fun.k)-1))&&A(s.fun.ms,4,0,59999)&&['at','go','end','rat'].every(k=>I(s.fun[k],0,1e14))&&A(s.fun.a,4,-1,3)&&(![2,7,8].includes(s.fun.k)||s.fun.a.every(v=>v<2))&&A(s.fun.w,4,0,1))&&(s.phase!='fun'||s.fun)&&A(s.ks,19,0,5)&&A(s.ns,19,0,12)&&A(s.hb,9,0,5)&&A(s.vo,54,-1,3)&&A(s.vb,54,0,1)&&A(s.eo,72,-1,3)&&P4.every(p=>A(s.res?.[p],5,0,19)&&A(s.dev?.[p],5,0,25)&&A(s.ds?.[p],5,0,19))&&A(s.nw,5,0,25)&&A(s.kn,4,0,14)&&A(s.drop,4,0,60)&&A(s.ans,4,0,1)&&Array.isArray(s.vic)&&A(s.vic,s.vic.length,0,3)&&Array.isArray(s.on)&&s.on.length>1&&A(s.on,s.on.length,0,3)&&s.on.includes(s.cur)&&I(s.bot,-1,3)&&I(s.turn,0,1e6)&&I(s.oid,0,1e6)&&I(s.rolled,0,1)&&I(s.rid,0,1e6)&&Array.isArray(s.hist)&&s.hist.length<13&&A(s.hist,s.hist.length,2,12)&&P4.every(p=>A(s.got?.[p],5,0,19))&&['got','sev','rob','deal','fun'].every(k=>A(s.st?.[k],4,0,1e6))&&A(s.dice,2,1,6)&&Array.isArray(s.deck)&&A(s.deck,s.deck.length,0,4)&&I(s.played,0,1)&&I(s.cur,0,3)&&I(s.setup,0,8)&&I(s.last,-1,53)&&I(s.cat,0,18)&&I(s.lr,-1,3)&&I(s.la,-1,3)&&I(s.free,0,2)&&I(s.win,-1,3)&&PHASES.includes(s.phase)&&MODES.includes(s.mode)&&['roll','main'].includes(s.back)&&q(s.tr)&&(s.offer===null||q(s.offer))&&(s.phase!='offer'||s.offer)&&(s.pick===null||I(s.pick.k,3,4)&&Array.isArray(s.pick.l))&&(s.phase!='pick'||s.pick)&&(s.phase!='end'||s.win>=0)}
 const view=()=>({nm:NAME,G:{...G,msg:'',sel:0,deck:G.deck.map(()=>0)},here:Net.seats()});
 let lastView='';
 function fromTv(d){const k=JSON.stringify(d);if(k==lastView||!valid(norm(d?.G)))return;lastView=k;P4.forEach(i=>{if(d.nm?.[i])NAME[i]=esc(d.nm[i])});G=d.G;here=(Array.isArray(d.here)?d.here:[]).filter(i=>P4.includes(i));phones();call();funTick();boom()}
@@ -616,23 +630,36 @@ function drawEmo(n){emo=emo.filter(e=>{const a=(n-e.at)/1000,L=e.big?3:3.6+e.v.l
   if(e.big){c.rotate(Math.sin(a*7)*.14);c.font=z0+'px '+EF;c.fillStyle='#fff';c.fillText(e.v,0,0);c.font='600 17px Rubik,sans-serif';const w=c.measureText(NAME[e.p]).width+20;box(c,-w/2,44,w,25,12.5,CC[e.p]);c.fillStyle=e.p==2?'#1d1712':'#fff';c.fillText(NAME[e.p],0,57)}
   else{const lh=z0*1.2,h=l.length*lh+17;c.shadowColor='#0009';c.shadowBlur=14*K;box(c,-w/2,-h/2,w,h,24,CC[e.p]);c.shadowBlur=0;c.fillStyle=e.p==2?'#1d1712':'#fff';l.forEach((s,i)=>c.fillText(s,0,(i-(l.length-1)/2)*lh+1))}c.restore();return 1})}
 /* the challenge takes over the screen */
-function drawFun(n){const f=G.fun,g=stage(f),a=(n-funAt)/1000,z=g=='res'?1:ease(a/.4);c.fillStyle=g=='go'?'#0b4a2aee':'#04151fd9';c.globalAlpha=z;c.fillRect(0,0,W,H);
+function drawFun(n){const f=G.fun,g=stage(f),a=(n-funAt)/1000,z=g=='res'?1:ease(a/.4);c.fillStyle=g=='go'&&!f.k?'#0b4a2aee':'#04151fd9';c.globalAlpha=z;c.fillRect(0,0,W,H);
  parrotAt(n,250,590,430);const X=745;c.save();c.translate(0,(1-z)*60);
  if(g=='soon'){txt(c,'קוקו עוצר הכול!',X,320,92,'#f0d28a');c.restore();c.globalAlpha=1;return}
  txt(c,FT[f.k],X,130,58,'#f0d28a');
- if(g=='go'){const s=1+Math.sin(t*22)*.05;c.save();c.translate(X,340);c.scale(s,s);txt(c,'עכשיו!',0,0,210);c.restore()}
- else if(g=='res'){fit(funRes(),X,300,800,3,66,'#fff');const w=G.on.filter(q=>f.w[q]);w.forEach((p,j)=>{const x=X+(w.length-1)*80-j*160;c.font='92px '+EF;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(['⚡','🔮','🧠','🌟','👑','🎉'][f.k],x,500-Math.abs(Math.sin(t*4+j))*16);lab(c,NAME[p],x,590,24,'#fff','center')})}
+ if(g=='go'&&!f.k){const s=1+Math.sin(t*22)*.05;c.save();c.translate(X,340);c.scale(s,s);txt(c,'עכשיו!',0,0,210);c.restore()}
+ else if(g=='res'){fit(funRes(),X,300,800,4,60,'#fff');const w=G.on.filter(q=>f.w[q]);w.forEach((p,j)=>{const x=X+(w.length-1)*80-j*160;c.font='92px '+EF;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(['⚡','🔮','🧠','🌟','👑','🎉','🎭','💞','🦜','⏱️'][f.k],x,500-Math.abs(Math.sin(t*4+j))*16);lab(c,NAME[p],x,590,24,'#fff','center')})}
  else{fit(funText(),X,300,800,4,56,'#fff');
-  const L=f.k==3?G.on.filter(p=>p!=G.cur&&p!=G.bot):G.on,w=200;if(f.k)L.forEach((p,i)=>{const x=X+(L.length-1)*w/2-i*w,ok=f.a[p]>=0;box(c,x-88,480,176,52,26,ok?CC[p]:'#ffffff1f');lab(c,NAME[p]+(ok?' ✓':'…'),x,507,23,ok&&p==2?'#1d1712':'#fff','center')});
-  if(f.k){const k=clamp((f.end-Net.now())/(f.end-f.at));box(c,X-300,575,600,10,5,'#ffffff26');box(c,X+300-600*k,575,600*k||1,10,5,k<.2?'#e2574a':'#f0d28a')}lab(c,'עונים בטלפון',X,622,20,'#ffffffa0','center')}
+  const L=f.k==3||f.k==6?G.on.filter(p=>p!=G.cur&&p!=G.bot):G.on,w=200;if(f.k)L.forEach((p,i)=>{const x=X+(L.length-1)*w/2-i*w,ok=f.a[p]>=0;box(c,x-88,480,176,52,26,ok?CC[p]:'#ffffff1f');lab(c,NAME[p]+(ok?' ✓':'…'),x,507,23,ok&&p==2?'#1d1712':'#fff','center')});
+  if(f.k&&f.k!=9){const k=clamp((f.end-Net.now())/(f.end-f.at));box(c,X-300,575,600,10,5,'#ffffff26');box(c,X+300-600*k,575,600*k||1,10,5,k<.2?'#e2574a':'#f0d28a')}lab(c,g=='go'?'סופרים בלב… בלי להציץ בשעון':'עונים בטלפון',X,622,20,'#ffffffa0','center')}
  c.restore();c.globalAlpha=1}
 /* ---- the win ---- */
-function firework(x,y,col){SND.boom();for(let i=0;i<70;i++){const a=Math.random()*T,v=60+Math.random()*330;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,a:1,c:i%4?col:'#fff6d8'})}}
+/* rockets climb with a tail and open at the top; meanwhile the island's cards pour down and bounce across the screen, leaving a trail, as at the end of a solitaire game */
+let rockets=[],hop=[],hopN=0,hopAt=0,shotN=0;const trail=document.createElement('canvas');trail.width=W;trail.height=H;const deckPic=[];
+function show(){rockets=[];hop=[];hopN=0;hopAt=0;shotN=0;sparks=[];sparkAt=0;trail.getContext('2d').clearRect(0,0,W,H)}
+function rocket(big){const cols=[LINE[G.win]=='#17171b'?'#fff':LINE[G.win],'#ffd98a','#ff7a59','#7fd8ff','#b69bff','#8df0a6'],x=110+rnd(1060),y=70+rnd(230),d=.65+Math.random()*.35;SND.whistle(d);rockets.push({x:x+rnd(160)-80,x0:x,y0:H+10,ty:y,k:0,d,col:cols[rnd(cols.length)],col2:cols[rnd(cols.length)],kind:rnd(4),big})}
+let flash=[];
+function burst(x,y,f){flash.push({x,y,k:1,c:f.col,r:f.big?330:230});SND.burst(f.big?1:.7);const n=f.big?84:56,R=f.big?640:480;for(let i=0;i<n;i++){const a=i/n*T+Math.random()*.1,v=f.kind==0?R*(.92+Math.random()*.1):f.kind==1?(i%2?R:R*.5):R*Math.sqrt(Math.random());sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,a:1,g:f.kind==3?210:110,f:f.kind==3?.42:.68,s:f.big?4.4:3.4,c:i%5==0?'#fff6d8':i%2?f.col:f.col2})}if(sparks.length>520)sparks.splice(0,sparks.length-520)}
+function drawShow(a,d){
+ if(a>.5&&hopN<30&&a>hopAt){hopAt=a+.5;const k=hopN++,right=k%2;if(!deckPic.length)for(let i=0;i<5;i++){const e=document.createElement('canvas');e.width=92;e.height=130;const q=e.getContext('2d');box(q,0,0,92,130,11,'#8a7a5c');box(q,1.5,1.5,89,127,10,'#fffaf0');const m=PIC['c_'+RES[i]];q.beginPath();q.roundRect(6,6,80,118,6);q.clip();if(m)q.drawImage(m,6,6,80,118);deckPic.push(e)}
+  hop.push({x:right?1130-(k%8)*26:58+(k%8)*26,y:-70,vx:(right?-1:1)*(130+rnd(260)),vy:rnd(160),p:deckPic[k%5],b:.72+Math.random()*.13})}
+ const q=trail.getContext('2d');{q.globalCompositeOperation='destination-out';q.fillStyle=`rgba(0,0,0,${Math.min(1,d*(hop.length?2.3:6))})`;q.fillRect(0,0,W,H);q.globalCompositeOperation='source-over'}
+ hop=hop.filter(o=>{for(let i=0;i<2;i++){const e=d/2;o.vy+=1500*e;o.x+=o.vx*e;o.y+=o.vy*e;if(o.y>H-65){o.y=H-65;o.vy*=-o.b;if(o.vy>-90)o.vy=0}q.drawImage(o.p,o.x-46,o.y-65)}return o.x>-60&&o.x<W+60});
+ c.globalAlpha=.62;c.drawImage(trail,0,0,W,H);c.globalAlpha=1;
+ if(a>.25&&a>sparkAt&&a<45){const fin=a>8&&a<10.5;sparkAt=a+(a<8?.62:fin?.2:1.9)+Math.random()*.2;rocket(fin||++shotN%4==0)}
+ rockets=rockets.filter(f=>{f.k+=d/f.d;const k=Math.min(1,f.k),e=1-(1-k)*(1-k),x=f.x0+(f.x-f.x0)*e,y=f.y0+(f.ty-f.y0)*e;sparks.push({x,y,vx:rnd(30)-15,vy:50,a:.55,g:60,f:1.5,s:2.4,c:'#ffd98a'});c.fillStyle='#fff';c.fillRect(x-3,y-3,6,6);if(k<1)return 1;burst(x,y,f);return 0});
+ c.globalCompositeOperation='lighter';flash=flash.filter(f=>{f.k-=d*2.2;if(f.k<=0)return 0;const g=c.createRadialGradient(f.x,f.y,0,f.x,f.y,f.r);g.addColorStop(0,'#fff');g.addColorStop(.15,f.c);g.addColorStop(1,'#0000');c.globalAlpha=f.k*.55;c.fillStyle=g;c.fillRect(f.x-f.r,f.y-f.r,f.r*2,f.r*2);return 1});sparks=sparks.filter(p=>{p.x+=p.vx*d;p.y+=p.vy*d;p.vy+=p.g*d;p.vx*=1-1.5*d;p.vy*=1-1.5*d;p.a-=d*p.f;if(p.a<=0)return 0;c.globalAlpha=Math.min(1,p.a*1.6);c.strokeStyle=p.c;c.lineWidth=p.s*1.7;c.lineCap='round';c.beginPath();c.moveTo(p.x-p.vx*.085,p.y-p.vy*.085);c.lineTo(p.x+.1,p.y);c.stroke();if(p.a>.45){c.fillStyle='#fff';c.fillRect(p.x-p.s*.6,p.y-p.s*.6,p.s*1.2,p.s*1.2)}return 1});c.globalCompositeOperation='source-over';c.globalAlpha=1}
 const awards=()=>{const top=(k,s,u)=>{const m=Math.max(...G.on.map(p=>G.st[k][p])),w=G.on.filter(p=>G.st[k][p]==m);return m&&w.length==1?[s,NAME[w[0]],u(m)]:0};return[top('got','הכי הרבה קלפים',m=>`${m} קלפים במשחק`),top('rob','הכי נשדד',m=>m==1?'השודד לקח פעם אחת':`השודד לקח ${m} פעמים`),top('sev','הכי הרבה 7 בקוביות',m=>m==1?'פעם אחת':`${m} פעמים`),top('deal','הכי הרבה עסקאות',m=>m==1?'עסקה אחת':`${m} עסקאות`),top('fun','הכי חזק באתגרים',m=>m==1?'ניצחון אחד':`${m} ניצחונות`)].filter(Boolean).slice(0,4)};
 function drawEnd(n,d){const a=(n-endAt)/1000,w=G.win;c.fillStyle='#04121b';c.globalAlpha=.86*ease(a/.8);c.fillRect(0,0,W,H);c.globalAlpha=1;
  c.save();c.translate(640,170);c.rotate(t*.09);for(let i=0;i<14;i++){c.rotate(T/14);const g=c.createLinearGradient(0,0,0,760);g.addColorStop(0,'#ffd98a55');g.addColorStop(1,'#ffd98a00');c.fillStyle=g;c.beginPath();c.moveTo(0,0);c.lineTo(-62,760);c.lineTo(62,760);c.fill()}c.restore();
- if(n>sparkAt&&a<40){sparkAt=n+(a<6?480:1500);firework(130+rnd(1020),70+rnd(260),[LINE[w],'#ffd98a','#ff9d6b','#9fe0ff'][rnd(4)])}
- sparks=sparks.filter(p=>{p.x+=p.vx*d;p.y+=p.vy*d;p.vy+=130*d;p.vx*=1-1.3*d;p.vy*=1-1.3*d;p.a-=d*.65;if(p.a<=0)return 0;c.globalAlpha=p.a;ell(c,p.x,p.y,3.2,3.2,p.c);return 1});c.globalAlpha=1;
+ drawShow(a,d);{const g=c.createRadialGradient(640,205,40,640,205,430);g.addColorStop(0,'#04121be0');g.addColorStop(.6,'#04121b99');g.addColorStop(1,'#04121b00');c.fillStyle=g;c.fillRect(150,0,980,H)}
  for(const p of conf){p.y+=p.v*d;p.r+=d*5;if(p.y>H)p.y=-20;c.save();c.translate(p.x+Math.sin(p.r)*14,p.y);c.rotate(p.r);c.fillStyle=p.k;c.fillRect(-7,-4*Math.cos(p.r*1.7),14,8*Math.cos(p.r*1.7));c.restore()}
  const m=PIC.p_crown,b=clamp((a-.5)/.7),y=78-(1-b)*(1-b)*330;if(m&&a>.5)c.drawImage(m,640-82,y-58+Math.sin(t*2)*4,164,122);
  const z=pop((a-.15)/.5);c.save();c.translate(640,186);c.scale(z,z);c.shadowColor='#000c';c.shadowBlur=22*K;txt(c,wonBy(w),0,0,NAME[w].length>7?84:104);c.restore();
@@ -673,7 +700,7 @@ function frame(n){requestAnimationFrame(frame);const d=Math.min(.05,(n-last)/100
  if(G.phase=='fun'&&G.fun){drawFun(n);drawFly(0)}
  if(G.phase=='end')drawEnd(n,d);
  drawEmo(n)}
-self.__i={startFun,funAns,react,bd,won,get G(){return G},set G(g){G=g},phones,throwDice,now,joke,JOKES,NAME,step,spots,at,look,DIRS,call,points,bankOk,rate,total,E,V,HARB};
+self.__i={finish,startFun,funAns,react,bd,won,get G(){return G},set G(g){G=g},phones,throwDice,now,joke,JOKES,NAME,step,spots,at,look,DIRS,call,points,bankOk,rate,total,E,V,HARB};
 let old;try{old=JSON.parse(localStorage.getItem('island3'));
  if(!old){const o=JSON.parse(localStorage.getItem('island2'));if(o?.G?.res?.length==2){const g=o.G,pad=(a,f)=>[...a,f(),f()],z=()=>0;old={G:{...g,on:[0,1],bot:o.bot?0:-1,turn:0,oid:0,rolled:g.setup>3?1:0,ans:[0,0,0,0],vic:[],res:pad(g.res,Z),dev:pad(g.dev,Z),ds:pad(g.ds,Z),kn:pad(g.kn,z),drop:pad(g.drop,z)}}}} // a game saved by the two-player version
 }catch(e){}
