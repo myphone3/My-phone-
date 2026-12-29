@@ -11,7 +11,7 @@ const Net = (() => {
   const linked = p => now() - seen[p] < 9000;
   const send = (event, payload) => { if (ch && up) ch.send({ type: 'broadcast', event, payload }); };
   const push = () => { if (role === 'tv' && !timer) timer = setTimeout(() => { timer = 0; send('st', { s: get(), ids }); }, 60); };
-  const act = (a, v = '') => send('act', { p: me(), a, v, id: my, n: name, h: hooks.voice?.() ? 1 : 0 });
+  const act = (a, v = '', k = '') => send('act', { p: me(), a, v, k, id: my, n: name, h: hooks.voice?.() ? 1 : 0 });
   /* one clock for everybody: a phone asks the TV what time it is, and trusts the quickest answers. Challenges open by this clock, at the same moment on every screen */
   const ping = () => { if (me() >= 0) send('pi', { t: now(), id: my }); };
   function join(c) {
@@ -24,7 +24,7 @@ const Net = (() => {
       const id = clean(d.id); if (linked(p) && ids[p] !== id) return push();
       const first = !linked(p); seen[p] = now(); ids[p] = id; hears[p] = d.h ? 1 : 0;
       if (hooks.name(p, clean(d.n) || DEF[p]) || first) { push(); status(); }
-      if (d.a !== 'hi') hooks.act(p, String(d.a).slice(0, 12), typeof d.v === 'number' ? d.v | 0 : String(d.v ?? '').slice(0, 200));
+      if (d.a !== 'hi') hooks.act(p, String(d.a).slice(0, 12), typeof d.v === 'number' ? d.v | 0 : String(d.v ?? '').slice(0, 200), String(d.k || '').slice(0, 80));
     });
     ch.on('broadcast', { event: 'st' }, ({ payload: d }) => {
       if (me() < 0 || !d) return; const o = d.ids?.[me()]; taken = !!o && o !== my; const first = !tvAt; tvAt = now(); if (first) status();
