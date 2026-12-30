@@ -220,7 +220,7 @@ const check=(s,bad)=>{const at=performance.now(),q=seq;later(2600,()=>{if(heard<
 function hush(){talk=0;shut();try{self.CocoTTS?.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
 /* Coco's own recorded voice (voice/*.mp3, listed in voice.js): heard from the TV itself, whatever voices the TV has. The name of a player is a recording of its own, played before the line */
 const vid=s=>{let h=2166136261;for(const x of s.replace(/[^א-ת0-9a-z]+/gi,' ').trim())h=Math.imul(h^x.charCodeAt(0),16777619);return(h>>>0).toString(36)};
-const clips=new Map,clip=id=>{let c=clips.get(id);if(!c){c=fetch('/voice/'+id+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(b=>ac.decodeAudioData(b));c.catch(()=>clips.delete(id));clips.set(id,c);if(clips.size>40)clips.delete(clips.keys().next().value)}return c};
+const clips=new Map,clip=id=>{let c=clips.get(id);if(!c){c=fetch('/voice/'+id+'.mp3?2').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(b=>ac.decodeAudioData(b));c.catch(()=>clips.delete(id));clips.set(id,c);if(clips.size>40)clips.delete(clips.keys().next().value)}return c};
 let playing=[],sayNo=0;const shut=()=>{sayNo++;playing.forEach(x=>{try{x.stop()}catch(e){}});playing=[]};
 /* s: the text, or a list of parts in order. False when a part was never recorded */
 function record(s){if(Net.isPhone()||typeof VOICE=='undefined')return false;const l=(Array.isArray(s)?s:[s]).filter(Boolean),ids=[];for(const x of l){const i=vid(x);if(VOICE.includes(i))ids.push(i);else if(!NAME.includes(x))return false}if(!ids.length)return false;
@@ -239,10 +239,14 @@ const fill=(s,o)=>s.replace(/{(\w)}/g,(m,k)=>o[k]??m),one=(k,l,o={})=>fill(l[dra
 const tell=safe((k,o)=>say(one('s_'+k,TXT.SAY[k],o)));
 const {JOKES,MIND,ACTS,VOTE,ALL,CHAR,KNOW,FACT}=TXT;
 /* remarks wait for each other: a new one starts only after the one before it was up long enough to read */
-let quips=[],quiet=0;const readMs=s=>2200+s.length*45;
-const joke=safe((k,n,o,ch=1,must)=>{const w=performance.now();if(Net.isPhone()||!G.par||!must&&(w<quiet||Math.random()>ch))return;const turn=G.turn;
+let quips=[];const readMs=s=>2200+s.length*45;
+/* Coco must not nag. He stays silent on ordinary moves (building, buying, the bank, an empty roll) and speaks only about the moments below:
+   [chance, seconds that must have passed since his last remark]. A kind that is not listed is never said */
+const TALK={start:[1,0],idle:[1,100],seven:[.35,120],haul:[.6,120],villa:[.5,120],steal:[.5,120],knight:[.35,120],deal:[.35,120],mono:[1,40],lr:[1,40],la:[1,40],near:[1,40]};
+let lastSaid=-1e9;
+const joke=safe((k,n,o)=>{const w=performance.now(),y=TALK[k];if(!y||Net.isPhone()||!G.par||w-lastSaid<y[1]*1e3||Math.random()>y[0])return;const turn=G.turn;
  let at=w+(toss?Math.max(0,toss.at+2500-w):500);const l=quips[quips.length-1];if(l)at=Math.max(at,l.at+readMs(l.s));if(at-w>4000)return;
- const f=JOKES[k][draw('j_'+k,JOKES[k].length)],s=fill(f,{n:NAME[n],o:NAME[o]}),m=/^{([no])}, /.exec(f),q={s,at};quips.push(q);quiet=at+16000;
+ const f=JOKES[k][draw('j_'+k,JOKES[k].length)],s=fill(f,{n:NAME[n],o:NAME[o]}),m=/^{([no])}, /.exec(f),q={s,at};quips.push(q);lastSaid=at;
  setTimeout(()=>{if(!quips.includes(q))return;if(G.turn>turn+1){quips=quips.filter(x=>x!==q);return}speak(m?[NAME[m[1]=='n'?n:o],f.slice(5)]:s)},at-w)});
 /* ---- Captain Coco's challenges: every few turns the parrot stops the game and everybody plays, off the phones and at each other.
    Only numbers travel to the phones; every text below is looked up on each screen. G.fun: k kind, q question, st 0 asking 1 go 2 result, a answers, w winners ---- */
@@ -710,7 +714,7 @@ let slow=0,seenF=0,lite=false;function lighter(){lite=true;K=1;cv.width=W;cv.hei
 function frame(n){requestAnimationFrame(frame);if(!lite&&last&&!Net.isPhone()&&!document.hidden){const g=n-last;if(g<1000){seenF++;if(g>45)slow++;if(seenF>=150){if(slow>75)lighter();seenF=slow=0}}}
  try{paint(n)}catch(e){console.error(e);for(let i=0;i<20;i++)c.restore();c.globalAlpha=1;c.shadowColor='transparent'}}
 function paint(n){const d=Math.min(.05,(n-last)/1000||0);last=n;t+=d;if(Net.isPhone())return;n=performance.now();c.setTransform(K,0,0,K,0,0);watch(n);const cur=G.cur,air=G.phase=='wait'||toss&&n-toss.at<TOSS+1900,aim=G.phase=='place'&&G.sel>=0&&!air;
- if(!['end','lobby','wait','fun'].includes(G.phase)&&G.bot!=cur&&n-acted>75e3&&n-idleAt>75e3){idleAt=n;joke('idle',cur,cur)}
+ if(!['end','lobby','wait','fun'].includes(G.phase)&&G.bot!=cur&&n-acted>60e3&&n-idleAt>150e3){idleAt=n;joke('idle',cur,cur)}
  c.drawImage(base,0,0,W,H);water();
  hexes.forEach((h,i)=>{if(glow[i]>0&&!(toss&&n-toss.at<TOSS+1200)){glow[i]-=d;lift(i,clamp(1-glow[i]/1.6))}});
  E.forEach((e,i)=>{if(G.eo[i]<0)return;const[dy]=fall('e',i,n);if(born.e[i])ring(e.x,e.y,born.e[i],n,LINE[G.eo[i]]);c.save();c.translate(0,dy);stick(c,V[e.a],V[e.b],G.eo[i]);c.restore()});
