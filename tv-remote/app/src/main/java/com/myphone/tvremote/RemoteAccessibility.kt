@@ -111,6 +111,7 @@ class RemoteAccessibility : AccessibilityService() {
     private val homeClasses = mutableMapOf<String, Set<String>>()
 
     private fun openOurHome() {
+        if (AirPlayServer.isActive || MirrorServer.isActive) return // לא קופצים באמצע שיקוף
         val now = android.os.SystemClock.uptimeMillis()
         if (now - lastHomeSwitch < 400) return
         lastHomeSwitch = now

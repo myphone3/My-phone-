@@ -156,6 +156,10 @@ object AirPlayServer {
     /** 60 פריימים בשנייה (תנועה חלקה כמו ב-Apple TV) אם המפענח של הטלוויזיה עומד בזה, אחרת 30. */
     private fun chooseFps(w: Int, h: Int): Int {
         if (appContext.getSharedPreferences("airplay_guard", Context.MODE_PRIVATE).getInt("fps", 60) == 30) return 30
+        // טלוויזיה עם מעט זיכרון: 30 פריימים יציבים (סרטים הם 24-30 בכל מקרה)
+        val mem = android.app.ActivityManager.MemoryInfo()
+        (appContext.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager).getMemoryInfo(mem)
+        if (mem.totalMem < 2560L * 1024 * 1024) return 30
         return try {
             val list = android.media.MediaCodecList(android.media.MediaCodecList.REGULAR_CODECS)
             val ok = list.codecInfos.any { info ->
@@ -220,11 +224,17 @@ object AirPlayServer {
         synchronized(lock) {
             onLog("surface ${if (s != null) "ready" else "gone"} gop=${gop.size} sps=${sps != null}")
             surface = s
-            releaseVideo()
+            val codec = decoder
+            // המסך נסגר לרגע: המפענח ממשיך לעבוד בלי להציג. האייפון כמעט לא שולח פריים מלא חדש, ואם מאבדים
+            // את הרצף התמונה מתמלאת בריבועים צבעוניים
+            if (s == null) return
+            if (codec != null) {
+                try { codec.setOutputSurface(s); return } catch (e: Exception) { onLog("setOutputSurface: $e"); releaseVideo() }
+            }
             // ההרצה מחדש של הפריימים נעשית ב-thread של הווידאו, לא כאן (כאן זה ה-thread של המסך)
-            replayPending = s != null
+            replayPending = true
         }
-        if (s != null && isActive) ensureDecodeThread()
+        if (isActive) ensureDecodeThread()
     }
 
     @Volatile private var replayPending = false
@@ -263,11 +273,39 @@ object AirPlayServer {
             releaseVideo()
             gop.clear()
             gopBytes = 0
+            gopFull = false
+            replayPending = false
             sps = null
             shownSize = null
         }
         synchronized(audioLock) { releaseAudio() }
         if (wasActive) main.post { screen?.onEnded() }
+        // ירדנו ל-30 פריימים: מפרסמים את זה לאייפון, כדי שיחול כבר בשיקוף הבא
+        if (relaunchAfter) {
+            relaunchAfter = false
+            main.postDelayed({ if (!isActive) restart() }, 1500)
+        }
+    }
+
+    @Volatile private var relaunchAfter = false
+    /** רצף הפריימים מאז הפריים המלא ארוך מדי לשמירה - אי אפשר יותר להתחיל ממנו מפענח חדש */
+    private var gopFull = false
+    private var recoveries = 0
+    private var badFrames = 0
+
+    /** המפענח נפל באמצע: מתחילים אותו מחדש מהפריים המלא. לא ממשיכים מאמצע הרצף - זה מה שנראה כמו קשקוש. */
+    private fun recover(why: String) {
+        onLog("decoder recover ($why) gop=${gop.size} full=$gopFull")
+        releaseVideo()
+        if (gopFull || ++recoveries > 3) giveUp(why) else replayPending = true
+    }
+
+    /** אין דרך להציג תמונה תקינה: מסיימים את השיקוף עם הודעה, במקום להראות קשקוש. */
+    private fun giveUp(why: String) {
+        onLog("mirroring ended: $why")
+        relaunchAfter = true
+        Thread({ stop() }, "airplay-giveup").start()
+        main.post { android.widget.Toast.makeText(appContext, "השיקוף נעצר. הפעילו אותו שוב מהאייפון", android.widget.Toast.LENGTH_LONG).show() }
     }
 
     // ===== וידאו =====
@@ -306,7 +344,15 @@ object AirPlayServer {
     fun onVideo(data: ByteArray, ptsUs: Long) {
         if (!isActive) openScreen()
         if (!isActive) return
-        if (frames == 0L) { rendered = 0; lagEvents = 0 }
+        // פריים שהפענוח של ההצפנה שלו נכשל - לא מציגים אותו
+        if (data.isEmpty() || data[0].toInt() != 0) {
+            badFrames++
+            if (badFrames == 1 || badFrames % 50 == 0) onLog("bad frame #$badFrames ${data.size}B")
+            if (badFrames == 30) giveUp("cannot decrypt")
+            return
+        }
+        badFrames = 0
+        if (frames == 0L) { rendered = 0; lagEvents = 0; recoveries = 0 }
         frames++
         if (frames <= 3 || frames % 600 == 0L) onLog("video frame #$frames ${data.size}B decoder=${decoder != null} surface=${surface != null} queue=${queue.size}")
         queue.offer(data to ptsUs)
@@ -327,11 +373,18 @@ object AirPlayServer {
     private fun decodeLoop() {
         try { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_DISPLAY) } catch (e: Exception) { }
         var idle = 0
+        // רק ה-thread הזה נוגע ב-backlog. פריימים אף פעם לא חוזרים לתור של הרשת: אם פריים חדש נכנס בינתיים
+        // הסדר מתערבב, והתמונה נהרסת עד הפריים המלא הבא (שאולי לא יגיע)
+        val backlog = ArrayDeque<Pair<ByteArray, Long>>()
+        var behind = false
         while (true) {
-            val item = queue.poll(8, java.util.concurrent.TimeUnit.MILLISECONDS)
+            if (!isActive) backlog.clear()
+            if (backlog.isEmpty()) queue.poll(8, java.util.concurrent.TimeUnit.MILLISECONDS)?.let { backlog.addLast(it) }
+            while (true) backlog.addLast(queue.poll() ?: break)
+            val item = backlog.removeFirstOrNull()
             if (replayPending) synchronized(lock) {
                 replayPending = false
-                if (surface != null && decoder == null) replay()
+                if (surface != null && decoder == null) { if (gopFull) giveUp("screen opened too late") else replay() }
             }
             if (item == null) {
                 synchronized(lock) { drain() }
@@ -342,35 +395,46 @@ object AirPlayServer {
             idle = 0
             // המפענח לא עומד בקצב (יותר מחצי שנייה בתור): קופצים לפריים המלא האחרון שבתור, כדי לחזור ל"עכשיו"
             var next = item
-            if (queue.size > 30) {
-                val pending = ArrayList<Pair<ByteArray, Long>>(queue.size + 1)
-                pending += item
-                queue.drainTo(pending)
-                val lastIdr = pending.indexOfLast { isIdr(it.first) }
-                if (lastIdr > 0) {
+            if (backlog.size > 30) {
+                if (!behind) {
+                    behind = true
                     lagEvents++
-                    onLog("decoder behind by ${pending.size} frames, skipping to latest key frame")
+                    onLog("decoder behind by ${backlog.size} frames")
                     if (lagEvents == 3) lowerFpsNextTime()
-                    next = pending[lastIdr]
-                    for (i in lastIdr + 1 until pending.size) queue.offer(pending[i])
-                } else {
-                    next = pending[0]
-                    for (i in 1 until pending.size) queue.offer(pending[i])
+                    val lastIdr = backlog.indexOfLast { isIdr(it.first) }
+                    if (lastIdr >= 0) {
+                        repeat(lastIdr) { backlog.removeFirst() }
+                        next = backlog.removeFirst()
+                    }
                 }
-            }
+                if (backlog.size > 600) {
+                    lowerFpsNextTime()
+                    backlog.clear()
+                    giveUp("too slow")
+                    continue
+                }
+            } else if (backlog.size < 5) behind = false
+            // מאחרים: מפענחים את כל הפריימים לפי הסדר, אבל מציגים רק חלק - ככה משיגים את הזמן האמיתי בלי לקלקל
+            catchingUp = backlog.size > 12
             synchronized(lock) {
                 val (data, pts) = next
                 val idr = scanNals(data)
                 if (idr) {
                     gop.clear()
                     gopBytes = 0
+                    gopFull = false
                 }
-                if (gopBytes < 12 shl 20 && gop.size < 400) {
+                if (!gopFull && gopBytes < 16 shl 20 && gop.size < 900) {
                     gop += data to pts
                     gopBytes += data.size
+                } else if (!gopFull) {
+                    // רצף חלקי לא שווה כלום - משחררים את הזיכרון
+                    gopFull = true
+                    gop.clear()
+                    gopBytes = 0
                 }
                 if (decoder == null) {
-                    if (surface != null && idr) startDecoder()
+                    if (surface != null && idr && !replayPending) startDecoder()
                 }
                 if (decoder != null) feed(data, pts)
             }
@@ -438,7 +502,6 @@ object AirPlayServer {
                 if (lowLatency) {
                     if (Build.VERSION.SDK_INT >= 30) format.setInteger(MediaFormat.KEY_LOW_LATENCY, 1)
                     format.setInteger(MediaFormat.KEY_PRIORITY, 0)
-                    format.setInteger(MediaFormat.KEY_OPERATING_RATE, Short.MAX_VALUE.toInt())
                 }
                 codec = MediaCodec.createDecoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
                 codec.configure(format, s, null, 0)
@@ -460,7 +523,7 @@ object AirPlayServer {
         if (gop.isEmpty()) return
         startDecoder()
         val delay = paceDelayNs
-        for ((d, p) in gop.toList()) feed(d, p)
+        for ((d, p) in gop.toList()) { if (decoder == null) break; feed(d, p) }
         paceDelayNs = delay; paceReset()
     }
 
@@ -469,7 +532,7 @@ object AirPlayServer {
         val codec = decoder ?: return
         try {
             var index = -1
-            val deadline = android.os.SystemClock.uptimeMillis() + 500
+            val deadline = android.os.SystemClock.uptimeMillis() + 1000
             while (index < 0 && android.os.SystemClock.uptimeMillis() < deadline) {
                 index = codec.dequeueInputBuffer(5_000)
                 if (index < 0) drain()
@@ -484,14 +547,12 @@ object AirPlayServer {
                     codec.queueInputBuffer(index, 0, 0, pts, 0)
                 }
             } else {
-                onLog("decoder stuck - restarting it")
-                releaseVideo()
+                recover("stuck")
                 return
             }
             drain()
         } catch (e: Exception) {
-            Log.w(TAG, "feed", e)
-            releaseVideo()
+            recover("feed $e")
         }
     }
 
@@ -545,6 +606,9 @@ object AirPlayServer {
         return target
     }
 
+    private var catchingUp = false
+    private var outCount = 0L
+
     /** מציג כל פריים מוכן בזמן שלו. */
     private fun drain() {
         val codec = decoder ?: return
@@ -553,6 +617,8 @@ object AirPlayServer {
                 val out = codec.dequeueOutputBuffer(info, 0)
                 when {
                     out >= 0 -> {
+                        outCount++
+                        if (surface == null || (catchingUp && outCount % 3 != 0L)) { codec.releaseOutputBuffer(out, false); continue }
                         val at = renderAt(info.presentationTimeUs)
                         if (at > 0) codec.releaseOutputBuffer(out, at) else codec.releaseOutputBuffer(out, true)
                         rendered++
@@ -563,8 +629,7 @@ object AirPlayServer {
                 }
             }
         } catch (e: Exception) {
-            Log.w(TAG, "drain", e)
-            releaseVideo()
+            recover("drain $e")
         }
     }
 
@@ -573,6 +638,7 @@ object AirPlayServer {
         val prefs = appContext.getSharedPreferences("airplay_guard", Context.MODE_PRIVATE)
         if (prefs.getInt("fps", 60) != 30) {
             onLog("switching to 30fps for next sessions")
+            relaunchAfter = true
             prefs.edit().putInt("fps", 30).apply()
         }
     }
@@ -708,6 +774,10 @@ object AirPlayServer {
     /** כמה פריימים של קול נכתבו לרמקול (סופרים כ-Int, כמו playbackHeadPosition, כדי שהחיסור יעבוד גם אחרי "גלישה") */
     private var writtenFrames = 0
     private var droppedChunks = 0
+    private var lastHead = 0
+    private var headMovedAt = 0L
+    private var lastPlayAt = 0L
+    private var lowLatencyAudio = true
 
     /**
      * משמיע קול. שומרים שבתור לרמקול לא יהיה יותר מ-0.12 שנייה: אם הצטבר יותר (רשת שגמגמה, שעון של האייפון
@@ -721,27 +791,48 @@ object AirPlayServer {
                 .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(44100).setChannelMask(AudioFormat.CHANNEL_OUT_STEREO).build())
                 .setBufferSizeInBytes(maxOf(min, 44100 / 5 * 4)) // 0.2 שנייה - קצת יותר מהתקרה, כדי שכתיבה לא תיחתך
                 .setTransferMode(AudioTrack.MODE_STREAM)
-                .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
+                .setPerformanceMode(if (lowLatencyAudio) AudioTrack.PERFORMANCE_MODE_LOW_LATENCY else AudioTrack.PERFORMANCE_MODE_NONE)
                 .build()
                 .also {
                     it.setVolume(volume)
+                    if (Build.VERSION.SDK_INT >= 31) try { it.setStartThresholdInFrames(44100 * 6 / 100) } catch (e: Exception) { }
                     it.play()
                     track = it
                     writtenFrames = 0
                     droppedChunks = 0
+                    lastHead = 0
+                    headMovedAt = android.os.SystemClock.uptimeMillis()
                     onLog("audio track buffer=${it.bufferSizeInFrames} frames min=${min / 4}")
                 }
         } catch (e: Exception) {
             return
         }
-        val pending = writtenFrames - t.playbackHeadPosition
-        if (pending > MAX_PENDING_FRAMES) {
+        // הרמקול מתחיל לנגן רק כשהתור שלו מלא מספיק. לכן כל עוד הוא לא זז - ממלאים, ולא מדלגים
+        // (הדילוג לפני שהתחיל לנגן השאיר את השיקוף בלי קול בכלל)
+        val head = t.playbackHeadPosition
+        val nowMs = android.os.SystemClock.uptimeMillis()
+        if (nowMs - lastPlayAt > 300) headMovedAt = nowMs // חזרנו מהפסקה (לא תקלה)
+        lastPlayAt = nowMs
+        if (head != lastHead) {
+            if (lastHead <= 0 && head > 0) onLog("audio playing")
+            lastHead = head
+            headMovedAt = nowMs
+        }
+        val pending = writtenFrames - head
+        if (head > 0 && nowMs - headMovedAt < 150 && pending > MAX_PENDING_FRAMES) {
             droppedChunks++
             if (droppedChunks == 1 || droppedChunks % 200 == 0) onLog("audio catching up (dropped $droppedChunks chunks, pending=$pending)")
             return
         }
         val n = t.write(pcm, 0, pcm.size, AudioTrack.WRITE_NON_BLOCKING)
         if (n > 0) writtenFrames += n / 4
+        // הרמקול תקוע כבר שנייה וחצי למרות שיש מה לנגן: פותחים אותו מחדש במצב הרגיל
+        if (nowMs - headMovedAt > 1500 && pending > 0) {
+            onLog("audio stuck at $head pending=$pending - reopening")
+            lowLatencyAudio = false
+            try { t.release() } catch (e: Exception) { }
+            track = null
+        }
     }
 
     private const val MAX_PENDING_FRAMES = 44100 * 12 / 100

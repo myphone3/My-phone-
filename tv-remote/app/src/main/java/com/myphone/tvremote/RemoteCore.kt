@@ -30,8 +30,8 @@ object RemoteCore {
         // השיקוף כבד לטעינה: נותנים קודם למסך הבית לעלות
         android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
             try { MirrorServer.start(app) } catch (t: Throwable) { Log.w("RemoteCore", "mirror", t) }
-            try { AirPlayServer.start(app) } catch (t: Throwable) { Log.w("RemoteCore", "airplay", t) }
         }, 5000)
+        try { AirPlayServer.start(app) } catch (t: Throwable) { Log.w("RemoteCore", "airplay", t) } // מחכה בעצמו כמה שניות
         try { Updater.start(app) } catch (t: Throwable) { Log.w("RemoteCore", "updater", t) }
         try { KeepAliveJob.schedule(app) } catch (e: Exception) { Log.w("RemoteCore", "job", e) }
         // מונע מה-WiFi "להירדם" כשהטלוויזיה לא בשימוש, כדי שהשלט יישאר מחובר
