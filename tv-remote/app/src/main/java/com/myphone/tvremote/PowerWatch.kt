@@ -34,6 +34,8 @@ object PowerWatch {
                     Intent.ACTION_SCREEN_OFF -> {
                         beforeOff = RemoteAccessibility.instance?.foregroundPackage()
                         main.removeCallbacksAndMessages(null)
+                        // מכינים את מסך הבית שלנו כבר בכיבוי: בהדלקה הבאה הוא כבר על המסך, מיד ובלי אינטרנט
+                        if (RemoteAccessibility.homeTakeover(app)) openHome(app)
                         // הזמן הכי טוב להתעדכן: כשמכבים את הטלוויזיה (אף אחד לא צופה)
                         Updater.checkNow(app, force = false, screenOff = true)
                     }
@@ -52,13 +54,14 @@ object PowerWatch {
 
     private fun onScreenOn(app: Context) {
         // אחרי המתנה הטלוויזיה לפעמים "נעלמת" לאייפון (השידור ברשת נרדם) - מעירים את השיקוף מחדש
-        main.postDelayed({ if (!AirPlayServer.isActive) AirPlayServer.restart() }, 4000)
+        main.postDelayed({ if (!AirPlayServer.isActive) AirPlayServer.restart() }, 8000)
         if (!RemoteAccessibility.homeTakeover(app)) return
-        RemoteAccessibility.wokeAt = System.currentTimeMillis()
+        RemoteAccessibility.markWake("screen on")
         RemoteAccessibility.instance?.kick()
-        // אחרי הדלקה - מוודאים שוב שמסך הבית שלנו נבחר ושל היצרן כבוי (יש טלוויזיות ש"שוכחות" בהמתנה)
-        Thread { try { HomeGuard.apply() } catch (_: Exception) {} }.start()
         openHome(app)
+        // אחרי הדלקה - מוודאים שוב שמסך הבית שלנו נבחר ושל היצרן כבוי (יש טלוויזיות ש"שוכחות" בהמתנה).
+        // רק אחרי שהמסך כבר מוצג, כדי לא להאט אותו
+        main.postDelayed({ Thread { try { HomeGuard.apply() } catch (_: Exception) {} }.start() }, 3000)
         val previous = beforeOff
         val homes = RemoteAccessibility.originalHomes(app)
         for (delay in listOf(1500L, 4000L, 8000L, 15000L, 25000L, 40000L)) {
@@ -66,7 +69,7 @@ object PowerWatch {
                 val now = RemoteAccessibility.instance?.foregroundPackage()
                 // מחליפים רק אם המסך חזר לבד למה שהיה לפני הכיבוי או למסך של היצרן - לא אם בחרתם כבר אפליקציה
                 val unwanted = now != null && now != app.packageName && ((now == previous && delay <= 4000L) || now in homes)
-                if (unwanted && !AirPlayServer.isActive && !MirrorServer.isActive) openHome(app)
+                if (unwanted && !RemoteAccessibility.userChose() && !AirPlayServer.isActive && !MirrorServer.isActive) openHome(app)
             }, delay)
         }
     }
@@ -76,7 +79,7 @@ object PowerWatch {
         try {
             (RemoteAccessibility.instance ?: app).startActivity(
                 Intent(app, HomeActivity::class.java)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NO_ANIMATION),
             )
         } catch (e: Exception) {
             AdbBridge.shell("am start -n ${app.packageName}/${app.packageName}.HomeActivity")

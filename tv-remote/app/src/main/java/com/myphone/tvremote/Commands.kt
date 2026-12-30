@@ -16,8 +16,12 @@ object Commands {
     /** מתי השתמשו בשלט לאחרונה (לא כולל בדיקות מצב) - לא מעדכנים באמצע שימוש */
     @Volatile var lastUse = 0L
 
+    /** פקודות שפותחות משהו: אחריהן לא מחזירים למסך הבית, גם מיד אחרי הדלקה */
+    private val CHOICES = setOf("launch", "key", "click", "youtube", "web_search", "install_store")
+
     fun handle(context: Context, command: String, params: Map<String, String>): Result {
         if (command != "status" && command != "diag" && command != "keyboards") lastUse = System.currentTimeMillis()
+        if (command in CHOICES && params["k"] != "HOME") RemoteAccessibility.markChoice()
         return handleInner(context, command, params)
     }
 

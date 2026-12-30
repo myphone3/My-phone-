@@ -79,7 +79,10 @@ object CloudRelay {
     private fun watchNetwork() {
         val connectivity = appContext.getSystemService(ConnectivityManager::class.java) ?: return
         connectivity.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
-            override fun onAvailable(network: Network) = reconnectNow()
+            override fun onAvailable(network: Network) {
+                AdbBridge.retryQuietly()
+                reconnectNow()
+            }
             override fun onLost(network: Network) {
                 online = false
             }

@@ -56,7 +56,12 @@ object AdbBridge {
         keyPair = AdbKeyPair.read(priv, pub)
         FastInput.init(context)
         reconnect()
+        // בהדלקה ה-ADB של הטלוויזיה לפעמים עולה אחרינו: ממשיכים לנסות לבד, גם בלי טלפון ובלי אינטרנט
+        for (sec in listOf(12L, 25L, 45L, 90L, 180L, 360L)) timer.schedule({ retryQuietly() }, sec, TimeUnit.SECONDS)
     }
+
+    /** רק אם החיבור כבר אושר פעם - כדי לא להקפיץ שוב ושוב את שאלת האישור על המסך. */
+    fun retryQuietly() { if (prefs?.getBoolean("approved", false) == true) ensureConnected() }
 
     @Volatile private var lastAttempt = 0L
 
@@ -202,6 +207,7 @@ object AdbBridge {
                 dadb = candidate
                 connected = true
                 everConnected = true
+                prefs?.edit()?.putBoolean("approved", true)?.apply()
                 status = "מחובר ✓ אפשר לשלוט מהטלפון"
                 keepAlive(candidate)
                 return candidate

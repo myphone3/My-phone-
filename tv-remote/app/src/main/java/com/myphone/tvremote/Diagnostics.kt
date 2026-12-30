@@ -38,6 +38,8 @@ object Diagnostics {
                 appendLine("exit reasons unavailable: $t")
             }
         }
+        appendLine("--- after power-on ---")
+        appendLine(RemoteAccessibility.wakeReport().ifBlank { "(empty)" })
         appendLine("--- android mirror log ---")
         appendLine(MirrorServer.log().ifBlank { "(empty)" })
         appendLine("--- airplay log ---")

@@ -19,15 +19,21 @@ class RemoteAccessibility : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
-        wokeAt = System.currentTimeMillis()
+        // הטלוויזיה עכשיו עלתה: קודם כל המסך שלנו, ורק אחר כך שאר החלקים (שלט, שיקוף, אינטרנט)
+        val booted = android.os.SystemClock.elapsedRealtime() < 180_000
+        if (booted) {
+            markWake("service connected")
+            if (homeTakeover(this)) openOurHome()
+        }
         kick()
-        RemoteService.start(this)
+        android.os.Handler(mainLooper).postDelayed({ RemoteService.start(this) }, 300)
+        if (!booted) return // השירות רק הופעל מחדש באמצע צפייה - לא קופצים למסך הבית
         // בהדלקה: אם הטלוויזיה פתחה את מסך הבית של היצרן - מחליפים מיד לשלנו
         // אחרי הדלקה מלאה (גם מהשקע) הטלוויזיה עולה לאט - בודקים כמה פעמים ב-45 השניות הראשונות
         val handler = android.os.Handler(mainLooper)
         for (delay in listOf(800L, 2500L, 5000L, 9000L, 14000L, 20000L, 30000L, 45000L)) {
             handler.postDelayed({
-                if (isOriginalHome(foregroundPackage(), rootInActiveWindow?.className?.toString(), allowAnyClass = true)) {
+                if (isOriginalHome(foregroundPackage(), null, allowAnyClass = true) && !userChose()) {
                     lastHomeSwitch = 0
                     openOurHome()
                 }
@@ -44,11 +50,17 @@ class RemoteAccessibility : AccessibilityService() {
         val pkg = event.packageName?.toString()
         // בדקה שאחרי הדלקה: כל מסך של היצרן נחשב מסך בית (יש טלוויזיות שמראות בהדלקה מסך "פתיחה" אחר),
         // חוץ ממה שבחרתם בעצמכם מתוך מסך הבית שלנו (למשל "טלוויזיה חיה")
-        val afterWake = System.currentTimeMillis() - wokeAt < 60_000 && lastPkg != packageName
-        if (isOriginalHome(pkg, event.className?.toString(), allowAnyClass = afterWake)) openOurHome()
+        if (sinceWake() < CATCH_MS) note("$pkg/${event.className?.toString()?.substringAfterLast('.')}")
+        if (isOriginalHome(pkg, event.className?.toString(), allowAnyClass = catching())) openOurHome()
         if (pkg != null && pkg != "com.android.systemui") lastPkg = pkg
     }
     private var lastPkg: String? = null
+
+    /** אחרי הדלקה, כל עוד לא בחרתם כלום: כל מסך של היצרן מוחלף, גם אם הוא קפץ מעל המסך שלנו */
+    private fun catching(): Boolean {
+        val since = sinceWake()
+        return since < CATCH_MS && !userChose() && (lastPkg != packageName || since < 20_000)
+    }
 
     /**
      * בדיקה רציפה: מה פתוח על המסך. בדקה וחצי שאחרי הדלקה - כל 0.3 שניות; אחר כך כל שנייה וחצי.
@@ -60,12 +72,12 @@ class RemoteAccessibility : AccessibilityService() {
             watchHandler.removeCallbacks(this)
             val power = getSystemService(POWER_SERVICE) as android.os.PowerManager
             if (!power.isInteractive || !homeTakeover(this@RemoteAccessibility)) return
-            val afterWake = System.currentTimeMillis() - wokeAt < 90_000
+            val since = sinceWake()
             val pkg = foregroundPackage()
             if (pkg != null && pkg != packageName && pkg in originalHomes(this@RemoteAccessibility) &&
-                ((afterWake && lastPkg != packageName) || pureHome(pkg)) &&
+                (catching() || pureHome(pkg)) &&
                 !AirPlayServer.isActive && !MirrorServer.isActive) openOurHome()
-            watchHandler.postDelayed(this, if (afterWake) 300L else 1500L)
+            watchHandler.postDelayed(this, if (since < 10_000) 150L else if (since < CATCH_MS) 300L else 1500L)
         }
     }
     fun kick() { watchHandler.post(watch) }
@@ -100,10 +112,11 @@ class RemoteAccessibility : AccessibilityService() {
 
     private fun openOurHome() {
         val now = android.os.SystemClock.uptimeMillis()
-        if (now - lastHomeSwitch < 700) return
+        if (now - lastHomeSwitch < 400) return
         lastHomeSwitch = now
+        if (sinceWake() < CATCH_MS) note("-> our home")
         try {
-            startActivity(Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP))
+            startActivity(Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NO_ANIMATION))
         } catch (e: Exception) {
             AdbBridge.shell("am start -n $packageName/$packageName.HomeActivity")
         }
@@ -114,6 +127,12 @@ class RemoteAccessibility : AccessibilityService() {
      * גם אם היצרן קיבע את הכפתור למסך הבית שלו.
      */
     override fun onKeyEvent(event: KeyEvent): Boolean {
+        // OK מתוך המסך שלנו, או כפתור מיוחד (מקור, ערוץ, נטפליקס): בחרתם לאן ללכת, ולא מחזירים אתכם הביתה
+        if (event.action == KeyEvent.ACTION_DOWN && sinceWake() < CATCH_MS) when (event.keyCode) {
+            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> if (lastPkg == packageName) markChoice()
+            in PASSIVE_KEYS -> {}
+            else -> markChoice()
+        }
         if (event.keyCode != KeyEvent.KEYCODE_HOME || !homeTakeover(this)) return false
         if (event.action == KeyEvent.ACTION_UP) {
             try {
@@ -221,7 +240,35 @@ class RemoteAccessibility : AccessibilityService() {
 
     companion object {
         /** מתי הטלוויזיה נדלקה לאחרונה (או שהשירות עלה) */
-        @Volatile var wokeAt = 0L
+        // לפי הזמן מאז שהטלוויזיה עלתה ולא לפי השעון: בלי אינטרנט השעון שגוי, וקופץ כשמתחברים לנקודה החמה
+        @Volatile private var wokeAt = 0L
+        @Volatile private var choiceAt = 0L
+        private const val CATCH_MS = 90_000L
+
+        fun sinceWake() = android.os.SystemClock.elapsedRealtime() - wokeAt
+        fun userChose() = choiceAt > wokeAt
+        fun markChoice() { choiceAt = android.os.SystemClock.elapsedRealtime() }
+        fun markWake(why: String) {
+            wokeAt = android.os.SystemClock.elapsedRealtime()
+            synchronized(wakeLog) { wakeLog.clear() }
+            note(why)
+        }
+
+        /** מה הופיע על המסך מאז ההדלקה האחרונה (לדוח התקלות) */
+        private val wakeLog = ArrayDeque<String>()
+        private fun note(line: String) = synchronized(wakeLog) {
+            if (wakeLog.size < 60) wakeLog.addLast("+${sinceWake()}ms $line")
+        }
+        fun wakeReport(): String = synchronized(wakeLog) { wakeLog.joinToString("\n") }
+
+        private val PASSIVE_KEYS = setOf(
+            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT,
+            KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_HOME, KeyEvent.KEYCODE_POWER, KeyEvent.KEYCODE_WAKEUP, KeyEvent.KEYCODE_SLEEP,
+            KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE, KeyEvent.KEYCODE_UNKNOWN,
+        )
+
+        @Volatile private var homesCache: Set<String> = emptySet()
+        @Volatile private var homesAt = 0L
 
         fun homeTakeover(context: android.content.Context) =
             context.getSharedPreferences("home", MODE_PRIVATE).getBoolean("takeover", false)
@@ -230,6 +277,13 @@ class RemoteAccessibility : AccessibilityService() {
          * כל מסכי הבית שיש בטלוויזיה חוץ משלנו. יש יצרנים עם אחד להדלקה ואחר ליום-יום, ולכן לא מספיק להכיר רק אחד.
          */
         fun originalHomes(context: android.content.Context): Set<String> {
+            // נבדק כמה פעמים בשנייה אחרי הדלקה, אז זוכרים את התשובה לדקה
+            val at = android.os.SystemClock.elapsedRealtime()
+            if (homesCache.isNotEmpty() && at - homesAt < 60_000) return homesCache
+            return findHomes(context).also { homesCache = it; homesAt = at }
+        }
+
+        private fun findHomes(context: android.content.Context): Set<String> {
             val found = try {
                 context.packageManager.queryIntentActivities(
                     Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),

@@ -139,8 +139,9 @@ class HomeActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // מסך הבית רץ בתהליך נפרד (קל לסגור כשצריך זיכרון) - רק מעירים את השלט, שרץ בתהליך הראשי
-        RemoteService.wake(this)
         setContentView(buildScreen())
+        // אחרי שהמסך כבר מוצג, כדי שלא יתחרו על המעבד בהדלקה
+        main.postDelayed({ RemoteService.wake(this) }, 1500)
     }
 
     override fun onResume() {
@@ -172,6 +173,8 @@ class HomeActivity : Activity() {
      */
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
+        // הטלוויזיה כבתה כשהמסך שלנו פתוח: משאירים אותו מוכן, כדי שבהדלקה יופיע מיד
+        if (level == TRIM_MEMORY_UI_HIDDEN && !(getSystemService(POWER_SERVICE) as android.os.PowerManager).isInteractive) return
         if (level >= TRIM_MEMORY_UI_HIDDEN && !hasWindowFocus()) releaseMemory()
     }
 
@@ -387,7 +390,11 @@ class HomeActivity : Activity() {
         }
         show(online(cm.getNetworkCapabilities(cm.activeNetwork)))
         val callback = object : ConnectivityManager.NetworkCallback() {
-            override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) { show(online(caps)) }
+            override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
+                show(online(caps))
+                // התחברתם לנקודה החמה: עכשיו אפשר להביא מזג אוויר
+                if (online(caps)) main.post { loadWeather() }
+            }
             override fun onLost(network: Network) { show(false) }
             override fun onUnavailable() { show(false) }
         }
@@ -493,7 +500,8 @@ class HomeActivity : Activity() {
             top.setImageBitmap(bitmap)
             top.alpha = 0f
             zoom(top)
-            top.animate().alpha(1f).setDuration(1400).setInterpolator(DecelerateInterpolator()).withEndAction {
+            // התמונה הראשונה נכנסת מהר, ורק ההחלפות שאחריה רכות ואיטיות
+            top.animate().alpha(1f).setDuration(if (old == null) 350 else 1400).setInterpolator(DecelerateInterpolator()).withEndAction {
                 bottom.setImageDrawable(null)
                 bottom.alpha = 0f
                 plainBg.visibility = View.INVISIBLE
@@ -531,9 +539,14 @@ class HomeActivity : Activity() {
 
     /** קריאת השם מתוך כל אפליקציה איטית. שומרים אותו עד שהאפליקציה מתעדכנת. */
     private val labels = java.util.concurrent.ConcurrentHashMap<String, String>()
+    private val labelStore by lazy { getSharedPreferences("home_labels", Context.MODE_PRIVATE) }
     private fun labelOf(info: ResolveInfo): String {
         val stamp = try { java.io.File(info.activityInfo.applicationInfo.sourceDir).lastModified() } catch (e: Exception) { 0L }
-        return labels.getOrPut("${info.activityInfo.name}:$stamp") { info.loadLabel(packageManager).toString() }
+        val key = "${info.activityInfo.packageName}/${info.activityInfo.name}:$stamp:${Locale.getDefault()}"
+        // נשמר גם לדיסק: אחרי הדלקה מהשקע הכרטיסים מופיעים בלי לפתוח כל אפליקציה מחדש
+        return labels.getOrPut(key) {
+            labelStore.getString(key, null) ?: info.loadLabel(packageManager).toString().also { labelStore.edit().putString(key, it).apply() }
+        }
     }
 
     // רק מה שבחרתם מופיע במועדפים - אין ברירות מחדל
@@ -929,10 +942,16 @@ class HomeActivity : Activity() {
 
     // ===== מזג אוויר (לפי המיקום המשוער של החיבור לאינטרנט) =====
 
+    @Volatile private var weatherBusy = false
+
     private fun loadWeather() {
         prefs.getString("weather2", null)?.let { showWeather(JSONObject(it)) }
-        if (System.currentTimeMillis() - prefs.getLong("weather2_at", 0) < 30 * 60_000) return
-        loader.execute {
+        if (System.currentTimeMillis() - prefs.getLong("weather2_at", 0) in 0 until 30 * 60_000L) return
+        val cm = getSystemService(ConnectivityManager::class.java)
+        if (cm?.activeNetwork == null || weatherBusy) return // בלי אינטרנט: נשאר מזג האוויר האחרון
+        weatherBusy = true
+        // בנפרד מטעינת האייקונים, כדי שרשת איטית לא תעכב אותם
+        Thread {
             try {
                 val client = OkHttpClient.Builder().callTimeout(12, TimeUnit.SECONDS).build()
                 fun get(url: String) = client.newCall(Request.Builder().url(url).build()).execute().use { it.body!!.string() }
@@ -955,8 +974,10 @@ class HomeActivity : Activity() {
                 main.post { showWeather(data) }
             } catch (e: Exception) {
                 Log.w("HomeActivity", "weather", e)
+            } finally {
+                weatherBusy = false
             }
-        }
+        }.start()
     }
 
     private fun showWeather(data: JSONObject) {

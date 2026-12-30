@@ -7,4 +7,4 @@
     android:canRequestFilterKeyEvents="true"
     android:canRetrieveWindowContent="true"
     android:description="@string/a11y_description"
-    android:notificationTimeout="1000" />
+    android:notificationTimeout="0" />
