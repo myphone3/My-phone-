@@ -7,7 +7,7 @@
   ],
   "headers": [
     {
-      "source": "/(|tv|index.html|net.js|texts.js|emoji.js|net.css|manifest.json)",
+      "source": "/(|tv|index.html|net.js|texts.js|emoji.js|voice.js|net.css|manifest.json)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -21,6 +21,15 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=604800"
+        }
+      ]
+    },
+    {
+      "source": "/voice/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
         }
       ]
     },

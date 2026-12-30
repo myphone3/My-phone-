@@ -118,15 +118,15 @@ header button[aria-pressed=true]{background:#fff;color:var(--deep)}
 #rx button{border:0;background:none;color:inherit;font:600 16px Rubik,sans-serif;padding:0;border-radius:12px;min-height:44px}
 .rxh{display:flex;gap:8px}#rxm{flex:1;display:grid;grid-template-columns:1fr 1fr;background:#1d171214;border-radius:14px;padding:3px}#rxm button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #0003}#rx #rxx{width:48px;font-size:19px}
 #rxf{display:flex;gap:8px}#rxt{flex:1;border:2px solid #1d171233;border-radius:14px;min-height:48px;padding:0 13px;font:500 17px Rubik,sans-serif;background:#fff;color:var(--ink)}#rxt:focus{outline:none;border-color:#2a1c12}#rx #rxf button{background:#2a1c12;color:#fff;padding:0 18px;min-height:48px}
-#rxtabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;border-bottom:1px solid #1d17121f;padding-bottom:6px}#rx #rxtabs button{font-size:21px;opacity:.65}#rx #rxtabs.w button{font-size:15px;opacity:1}#rx #rxtabs button[aria-pressed=true]{background:#1d171217;opacity:1}
+#rxtabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;border-bottom:1px solid #1d17121f;padding-bottom:6px}#rx #rxtabs button{font-size:21px;opacity:.65}#rxtabs.w{grid-auto-columns:max-content;overflow-x:auto;scrollbar-width:none}#rx #rxtabs.w button{font-size:15px;opacity:1;padding:0 11px}#rx #rxtabs button[aria-pressed=true]{background:#1d171217;opacity:1}
 #rxg{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));align-content:start;gap:2px}#rx #rxg button{font-size:30px;line-height:1;height:48px}#rxg.w{grid-template-columns:1fr 1fr;gap:7px}#rx #rxg.w button{font:600 16px/1.2 Rubik,sans-serif;height:auto;min-height:50px;background:#fff;box-shadow:0 1px 3px #0002,inset 0 0 0 1px #1d17121f;padding:6px}
-#rxg .sent{animation:sent .45s}@keyframes sent{40%{transform:translateY(-9px) scale(1.45)}}#rxc .coco{padding:4px 12px;grid-template-columns:40px 1fr auto}#rxc .coco img{width:34px;grid-row:auto}#rxc .coco p{font-size:0}#rxc .coco p b{font-size:16px}#rx #rxc .coco button{width:auto;padding:0 12px;background:#1d17120f}
+#rxg .sent{animation:sent .45s}@keyframes sent{40%{transform:translateY(-9px) scale(1.45)}}#rxc .coco{padding:4px 12px;grid-template-columns:40px 1fr 1fr}#rxc .coco img{width:34px;grid-row:auto}#rxc .coco p{display:none}#rx #rxc .coco button{width:auto;padding:0 12px;background:#1d17120f}
 body:not(.phone):not(.solo) .emo{display:none}
 @container (max-width:300px){.now{padding:4px 0 7px;min-height:0}.now strong{font-size:21px}.now em{font-size:14px}.num{display:none}.mine{gap:3px}.mine b{min-width:22px;height:22px;line-height:22px;font-size:14px;padding:0 4px}.hand,.stp{gap:2px}.stp img{width:20px;height:20px}.stp b{font-size:16px}.stp small{font-size:10px}.bld .act span img{width:19px;height:19px}.act{padding:4px 8px;font-size:14px}.two{grid-template-columns:1fr}.pad{gap:4px}.pad button{border-radius:11px;font-size:17px}}
 #lob{max-width:460px;margin:0 auto 14px;display:grid;gap:10px;text-align:center}#lob[hidden]{display:none}#lob p{margin:0;font-size:20px}#lob div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#lob button{border:0;border-radius:14px;min-height:56px;background:#fbf8f1;color:#1d1712;font-weight:700;font-size:18px}
 .who2{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.who2 b{border-radius:99px;padding:8px 18px;font-size:19px}
 .fbar{display:block;height:7px;border-radius:4px;background:#1d17121a;overflow:hidden}.fbar b{display:block;height:100%;background:var(--c);border-radius:4px;animation:fbar linear both}@keyframes fbar{to{width:0}}
-.coco{display:grid;grid-template-columns:78px 1fr;gap:4px 12px;align-items:center;text-align:start;background:#fff;border-radius:16px;padding:12px;box-shadow:0 1px 3px #0002,inset 0 0 0 1px var(--line)}.coco img{width:78px;grid-row:1/3}.coco p{text-align:start;font-size:15px}.coco .act{min-height:44px;font-size:15px}
+.coco{display:grid;grid-template-columns:78px 1fr;gap:4px 12px;align-items:center;text-align:start;background:#fff;border-radius:16px;padding:12px;box-shadow:0 1px 3px #0002,inset 0 0 0 1px var(--line)}.coco img{width:78px;grid-row:1/4}.coco p{text-align:start;font-size:15px}.coco .act{min-height:44px;font-size:15px}
 @keyframes hey{0%,60%{box-shadow:inset 0 0 0 7px #c9a24a}100%{box-shadow:inset 0 0 0 0 #c9a24a00}}.sc.hey::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;animation:hey 1.6s both}
 /* the number that came out, over the whole phone for a moment */
 #boom{position:fixed;inset:0;z-index:20;display:grid;place-items:center;pointer-events:none;background:radial-gradient(#04151fd9,#04151f66);animation:fade 1.9s both}#boom[hidden]{display:none}
@@ -166,6 +166,7 @@ body:not(.phone):not(.solo) .emo{display:none}
 <script src="/net.js"></script>
 <script src="/texts.js"></script>
 <script src="/emoji.js"></script>
+<script src="/voice.js"></script>
 <script>
 {
 /* TVs run old browsers (Chrome 88 and even older): no Array.at, structuredClone, replaceAll and the like in this file.
@@ -201,7 +202,7 @@ const SND={
  coin(){beep(1976,.07,'square',.025);later(70,()=>beep(2637,.28,'square',.025))},
  steal(){for(let i=0;i<4;i++)later(i*130,()=>nz(0,.06,300,120,.35,'lowpass'));later(560,()=>beep(620,.35,'sawtooth',.045,150))},
  seven(){beep(220,.7,'sawtooth',.07,82);nz(0,.7,500,90,.3,'lowpass');later(250,()=>beep(233,.6,'sawtooth',.05,87))},
- turn(){tune([587,784])},whoosh(){nz(0,.3,300,2600,.14,'bandpass',.8)},
+ turn(p){[()=>[659,784,988,1319].forEach((f,i)=>later(i*105,()=>beep(f,.34,'triangle',.17))),()=>[330,330,494].forEach((f,i)=>later(i*150,()=>{beep(f,.22,'square',.06);beep(f*2,.22,'triangle',.1)})),()=>[1568,1175,1568].forEach((f,i)=>later(i*130,()=>beep(f,.5,'sine',.17))),()=>[392,523,392,587].forEach((f,i)=>later(i*120,()=>beep(f,.2,'sawtooth',.07)))][p]?.()},whoosh(){nz(0,.3,300,2600,.14,'bandpass',.8)},
  boom(){nz(0,.5,900,70,.35,'lowpass');nz(.12,.5,5000,2500,.06,'highpass')},
  clap(){for(let i=0;i<70;i++)nz(.02*i+Math.random()*.05,.035,1100+rnd(1300),900,.05+.09*Math.sin(i/70*Math.PI),'bandpass',1.5)},
  /* fireworks: a whistle on the way up, a deep boom, then crackle falling down */
@@ -212,13 +213,24 @@ const SND={
 let talk=0,heb=null;const voice=()=>{try{return heb||(heb=self.speechSynthesis?.getVoices().find(v=>/^(he|iw)/i.test(v.lang))||null)}catch(e){return null}};
 try{speechSynthesis.getVoices();speechSynthesis.addEventListener?.('voiceschanged',voice)}catch(e){}
 const aloud=s=>s.replace(/[״"]/g,'').replace(/…/g,', ');
-function utter(s){const v=voice();if(!v)return false;try{const u=new SpeechSynthesisUtterance(aloud(s));u.voice=v;u.lang=v.lang;u.pitch=1.6;u.rate=1.08;speechSynthesis.cancel();speechSynthesis.speak(u);return true}catch(e){return false}}
-function hush(){talk=0;try{self.CocoTTS?.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
-const speak=safe(s=>{if(!s||!G.par)return;const n=Math.min(16,Math.ceil(s.length/3.6));talk=performance.now()+s.length*78;
- try{if(self.CocoTTS?.ready()){CocoTTS.say(aloud(s));return}}catch(e){}
- if(utter(s)||Net.sayOn(s))return;talk=performance.now()+n*105;
+function utter(s){const v=voice();if(!v)return false;try{const u=new SpeechSynthesisUtterance(aloud(s));u.voice=v;u.lang=v.lang;u.pitch=1.6;u.rate=1.08;u.onstart=()=>{if(Net.isPhone())Net.act('spk')};keepU=u;const S=speechSynthesis;if(S.speaking||S.pending){S.cancel();setTimeout(()=>S.speak(u),80)}else{S.resume();S.speak(u)}return true}catch(e){return false}}
+let keepU=null,heard=-1e9,tvMute=false; // keepU: Chrome drops an utterance nobody holds. heard: the last time a voice really started
+/* somebody promised to talk. If no voice started in time, pass the line to the next one: TV, then each phone, then parrot chatter */
+const check=(s,bad)=>{const at=performance.now(),q=seq;later(2600,()=>{if(heard<at&&q==seq&&G.par){bad();speak(s,1)}})};
+function hush(){talk=0;shut();try{self.CocoTTS?.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+/* Coco's own recorded voice (voice/*.mp3, listed in voice.js): heard from the TV itself, whatever voices the TV has. The name of a player is a recording of its own, played before the line */
+const vid=s=>{let h=2166136261;for(const x of s.replace(/[^א-ת0-9a-z]+/gi,' ').trim())h=Math.imul(h^x.charCodeAt(0),16777619);return(h>>>0).toString(36)};
+const clips=new Map,clip=id=>{let c=clips.get(id);if(!c){c=fetch('/voice/'+id+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(b=>ac.decodeAudioData(b));c.catch(()=>clips.delete(id));clips.set(id,c);if(clips.size>40)clips.delete(clips.keys().next().value)}return c};
+let playing=[],sayNo=0;const shut=()=>{sayNo++;playing.forEach(x=>{try{x.stop()}catch(e){}});playing=[]};
+/* s: the text, or a list of parts in order. False when a part was never recorded */
+function record(s){if(Net.isPhone()||typeof VOICE=='undefined')return false;const l=(Array.isArray(s)?s:[s]).filter(Boolean),ids=[];for(const x of l){const i=vid(x);if(VOICE.includes(i))ids.push(i);else if(!NAME.includes(x))return false}if(!ids.length)return false;
+ beep(1,.01,'sine',.0001);if(!ac||ac.state!='running')return false;shut();const my=sayNo;
+ Promise.all(ids.map(clip)).then(bs=>{if(my!=sayNo||!G.par)return;let t=ac.currentTime+.05;const t0=t;for(const b of bs){const n=ac.createBufferSource(),g=ac.createGain();n.buffer=b;g.gain.value=1;n.connect(g).connect(ac.destination);n.start(t);t+=b.duration+.04;playing.push(n)}talk=performance.now()+(t-t0)*1000}).catch(()=>{if(my==sayNo)speak(s,1)});return true}
+const speak=safe((s,live)=>{if(!s||!s.length||!G.par)return;if(!live&&record(s))return;if(Array.isArray(s))s=s.filter(Boolean).join(', ');const n=Math.min(16,Math.ceil(s.length/3.6));talk=performance.now()+s.length*78;
+ try{if(!tvMute&&self.CocoTTS?.ready()){CocoTTS.say(aloud(s));check(s,()=>{tvMute=true});return}}catch(e){}
+ if(utter(s))return;if(Net.sayOn(s)){check(s,Net.dumb);return}talk=performance.now()+n*105;
  for(let i=0;i<n;i++)later(i*105,()=>{const f=620+rnd(620);beep(f,.075,'sawtooth',.022,f*(.75+Math.random()*.7));if(rnd(4)==0)nz(0,.05,2600,1700,.05)})});
-self.__coco=on=>{talk=on?performance.now()+20000:0};
+self.__coco=on=>{if(on)heard=performance.now();talk=on?performance.now()+20000:0};
 /* ---- the parrot: short remarks on the TV about what just happened. {n} the player, {o} the other one ---- */
 /* a shuffled pile per kind of text, kept between games: nothing comes back until everything was used */
 let piles={};try{piles=JSON.parse(localStorage.getItem('island_piles'))||{}}catch(e){}
@@ -228,9 +240,10 @@ const tell=safe((k,o)=>say(one('s_'+k,TXT.SAY[k],o)));
 const {JOKES,MIND,ACTS,VOTE,ALL,CHAR,KNOW,FACT}=TXT;
 /* remarks wait for each other: a new one starts only after the one before it was up long enough to read */
 let quips=[],quiet=0;const readMs=s=>2200+s.length*45;
-const joke=safe((k,n,o,ch=1,must)=>{const w=performance.now();if(Net.isPhone()||!G.par||!must&&(w<quiet||Math.random()>ch))return;
- let at=w+(toss?Math.max(0,toss.at+2500-w):500);const l=quips[quips.length-1];if(l)at=Math.max(at,l.at+readMs(l.s));if(at-w>9000)return;
- const s=one('j_'+k,JOKES[k],{n:NAME[n],o:NAME[o]}),q={s,at};quips.push(q);quiet=at+8000;setTimeout(()=>{if(quips.includes(q))speak(s)},at-w)});
+const joke=safe((k,n,o,ch=1,must)=>{const w=performance.now();if(Net.isPhone()||!G.par||!must&&(w<quiet||Math.random()>ch))return;const turn=G.turn;
+ let at=w+(toss?Math.max(0,toss.at+2500-w):500);const l=quips[quips.length-1];if(l)at=Math.max(at,l.at+readMs(l.s));if(at-w>4000)return;
+ const f=JOKES[k][draw('j_'+k,JOKES[k].length)],s=fill(f,{n:NAME[n],o:NAME[o]}),m=/^{([no])}, /.exec(f),q={s,at};quips.push(q);quiet=at+16000;
+ setTimeout(()=>{if(!quips.includes(q))return;if(G.turn>turn+1){quips=quips.filter(x=>x!==q);return}speak(m?[NAME[m[1]=='n'?n:o],f.slice(5)]:s)},at-w)});
 /* ---- Captain Coco's challenges: every few turns the parrot stops the game and everybody plays, off the phones and at each other.
    Only numbers travel to the phones; every text below is looked up on each screen. G.fun: k kind, q question, st 0 asking 1 go 2 result, a answers, w winners ---- */
 const FT=['מי הכי מהיר?','מה ייצא בקוביות?','קריאת מחשבות','משימה מהקפטן','מי הכי סביר?','כולם ביחד!','הצגה בלי מילים','כמה מכירים?','אמת או קוקו?','שעון בראש'];
@@ -243,16 +256,20 @@ function funLater(ms,f){clearTimeout(funT);const s=seq;funT=setTimeout(()=>{if(s
    at: when it opens, go: when the race starts, end: when time is up, rat: when the result shows. All by the TV's clock, so every screen turns at the same moment */
 const LEAD=1000,qn=k=>[0,0,MIND.length,ACTS.length,VOTE.length,ALL.length,CHAR.length,KNOW.length,FACT.length,8][k];
 const stage=f=>{const n=Net.now();return n<f.at?'soon':f.st==2&&n>=f.rat?'res':f.go&&n>=f.go?'go':'ask'};
-function startFun(want){const L=live();if(L.length<1)return to('roll');let k=want,z=0;if(k==null){do k=draw('kind',10);while(L.length<2&&[3,4,6,7].includes(k)&&z++<20);if([3,6,7].includes(k)&&!L.includes(G.cur))k=8}
+/* the ones people laugh at. Quizzes, guessing the dice and counting seconds were left out: they felt like a test */
+const GOOD=[0,2,3,4,5,6];
+function startFun(want){const L=live();if(L.length<1)return to('roll');let k=want,z=0;if(k==null){do k=GOOD[draw('kinds',GOOD.length)];while(L.length<2&&[2,3,4,6].includes(k)&&z++<20);if([3,6].includes(k)&&!L.includes(G.cur))k=5}
  const at=Net.now()+LEAD,q=qn(k)?draw(['','','mind','acts','vote','all','char','know','fact','count'][k],qn(k)):0,go=k==0?at+4200+rnd(3600):k==9?at+5500:0,end=k==0?go+7000:k==9?go+(q+5)*1000+7000:at+(k==3||k==6?80e3:32e3);
  G.fun={k,q,o:k==6?shuf([q,...shuf([...CHAR.keys()].filter(i=>i!=q)).slice(0,3)]):[0,0,0,0],st:0,a:[-1,-1,-1,-1],w:[0,0,0,0],ms:[0,0,0,0],at,go,end,rat:0};
  G.msg='';quips=[];hush();funAt=performance.now();SND.whoosh();const f=G.fun,on=g=>()=>{if(G.fun===f&&G.phase=='fun'&&f.st!=2)g()};
- later(LEAD,on(()=>{tune([392,523,659,784]);speak(funText())}));if(go)later(go-Net.now(),on(()=>beep(1400,.35,'square',.07)));
+ later(LEAD,on(()=>{tune([392,523,659,784]);speak(funSay())}));if(go)later(go-Net.now(),on(()=>beep(1400,.35,'square',.07)));
  funLater(end-Net.now(),funDone);G.phase='fun';changed()}
 /* wake up exactly when the challenge opens, starts or shows its result */
 let funW=0;function funTick(){clearTimeout(funW);const f=G.fun;if(G.phase!='fun'||!f)return;const n=Net.now(),l=[f.at,f.go,f.st==2?f.rat:0].filter(x=>x>n);if(l.length)funW=setTimeout(()=>{phones();call();funTick()},Math.min(...l)-n+1)}
 /* p: the phone it is written for. Without it, the TV: nothing secret there */
-const funText=p=>{const f=G.fun,by=p===G.cur,n=NAME[G.cur];return f.k==6?by?`להציג בלי מילים ובלי קולות: ${CHAR[f.q]}`:`ההצגה של ${n}, בלי מילים! השאר מנחשים בטלפון`:f.k==7?by?'לענות בכנות. השאר מנחשים מה בחרת':`מה יותר מתאים ל${n}: ${KNOW[f.q].join(', או ')}?`:f.k==8?FACT[f.q][0]:f.k==9?`לספור בלב מהצפצוף, וללחוץ בדיוק אחרי ${f.q+5} שניות`:f.k==0?'כשאני צועק ״עכשיו״, לוחצים. לא רגע לפני!':f.k==1?'מה ייצא בזריקה הבאה? סתם בשביל הכבוד':f.k==2?`לבחור אותו דבר בלי לדבר: ${MIND[f.q].join(' או ')}?`:f.k==3?`${NAME[G.cur]}: ${ACTS[f.q]}`:f.k==4?VOTE[f.q]:ALL[f.q]};
+const funText=p=>{const f=G.fun,by=p===G.cur,n=NAME[G.cur];return f.k==6?by?`להציג בלי מילים ובלי קולות: ${CHAR[f.q]}`:`${n}, הצגה בלי מילים! השאר מנחשים בטלפון.`:f.k==7?by?'לענות בכנות. השאר מנחשים מה בחרת':`מה יותר מתאים ל${n}: ${KNOW[f.q].join(', או ')}?`:f.k==8?FACT[f.q][0]:f.k==9?`לספור בלב מהצפצוף, וללחוץ בדיוק אחרי ${f.q+5} שניות`:f.k==0?'כשאני צועק ״עכשיו״, לוחצים. לא רגע לפני!':f.k==1?'מה ייצא בזריקה הבאה? סתם בשביל הכבוד':f.k==2?`${MIND[f.q].join(' או ')}? לנסות לבחור כולם אותו דבר, בלי לדבר!`:f.k==3?`${NAME[G.cur]}, ${ACTS[f.q]}`:f.k==4?VOTE[f.q]:ALL[f.q]};
+/* the same, as parts that were recorded */
+const funSay=()=>{const f=G.fun,n=NAME[G.cur];return f.k==3?[n,ACTS[f.q]]:f.k==6?[n,'הצגה בלי מילים! השאר מנחשים בטלפון.']:funText()};
 /* v: the answer. race: how many milliseconds after "now", measured on the phone itself so a slow network costs nobody anything; -1 too early. act 1 passed, 0 failed. vote: a player */
 function funAns(p,v){const f=G.fun;if(!f||f.st==2||f.a[p]>=0||!G.on.includes(p)||!Number.isInteger(v)||Net.now()<f.at)return;
  const all=()=>[...live(),...(G.bot>=0?[G.bot]:[])];
@@ -273,10 +290,11 @@ function funDone(){const f=G.fun;if(!f||f.st==2)return;const A=G.on.filter(p=>f.
  if(f.k==8)w=A.filter(p=>f.a[p]==FACT[f.q][1]);
  if(f.k==9&&A.length){const d=p=>Math.abs(f.ms[p]-(f.q+5)*1000),m=Math.min(...A.map(d));w=A.filter(p=>d(p)==m)}
  f.st=2;f.w=P4.map(p=>w.includes(p)?1:0);f.rat=Net.now()+500;w.forEach(p=>G.st.fun[p]++);
- later(500,()=>{if(G.fun!==f)return;funAt=performance.now();if(w.length){SND.clap();tune([660,880,1100])}else beep(300,.5,'sawtooth',.05,120);speak(funRes())});changed();funLater(f.k>5?8200:6300,endFun)}
+ later(500,()=>{if(G.fun!==f)return;funAt=performance.now();if(w.length){SND.clap();tune([660,880,1100])}else beep(300,.5,'sawtooth',.05,120);speak(funResSay())});changed();funLater(f.k>5?8200:6300,endFun)}
 function endFun(){clearTimeout(funT);G.fun=null;to('roll')}
 /* worked out on every screen from the same numbers, so the TV and the phones say the same thing */
 const funRes=()=>{const f=G.fun,w=G.on.filter(p=>f.w[p]),R=TXT.FUNRES[f.k],l=R[!w.length?'lose':R.all&&w.length==G.on.length?'all':'win'];return(f.k==2&&w.length?MIND[f.q][f.a[w[0]]]+'! ':f.k==6?`זה היה: ${CHAR[f.q]}! `:f.k==7&&f.a[G.cur]>=0?`${NAME[G.cur]}: ${KNOW[f.q][f.a[G.cur]]}. `:f.k==8?`${FACT[f.q][1]?'אמת':'קוקו! לא נכון'}. ${FACT[f.q][2]}. `:'')+fill(l[(G.turn+f.q)%l.length],{l:names(w)})+(f.k==0&&w.length?` ${(f.ms[w[0]]/1000).toFixed(2)} שניות`:f.k==9?' '+G.on.filter(p=>f.a[p]>=0).map(p=>`${NAME[p]} ${(f.ms[p]/1000).toFixed(1)}`).join(' · '):'')};
+const funResSay=()=>{const f=G.fun,w=G.on.filter(p=>f.w[p]),R=TXT.FUNRES[f.k],l=R[!w.length?'lose':R.all&&w.length==G.on.length?'all':'win'],x=l[(G.turn+f.q)%l.length];return[...(f.k==2&&w.length?[MIND[f.q][f.a[w[0]]]]:f.k==6?['זה היה: '+CHAR[f.q]]:[]),...(x.startsWith('{l}, ')?[...w.map(p=>NAME[p]),x.slice(5)]:[x])]};
 /* reactions from the phones, shown on the TV above the player's panel */
 const HAND=['😂','👏','😱','😭','🔥','🐑'];
 let emo=[];const emoAt=[0,0,0,0],MAXSAY=40;
@@ -304,7 +322,7 @@ function poly(q,p,col){q.fillStyle=col;q.beginPath();p.forEach(([x,y],i)=>i?q.li
 function txt(q,s,x,y,z,col='#fff',f='Frank Ruhl Libre'){q.font=`700 ${z}px '${f}',Rubik,serif`;q.direction='rtl';q.textAlign='center';q.textBaseline='middle';q.fillStyle=col;q.fillText(s,x,y)}
 /* ---- pictures: every object was modelled and rendered in 3D (Blender), all under the same sun ---- */
 const PIC={},KINDS=['wood','brick','sheep','wheat','ore','sand'];
-const files=['sea2.jpg',...KINDS.flatMap(k=>k=='sand'?['t_sand_1.webp']:[`t_${k}_1.webp`,`t_${k}_2.webp`]),...P4.flatMap(p=>['house','city','road0','road1','road2'].map(n=>`p_${n}_${p}.webp`)),'p_robber.webp','p_crown.webp','p_token.webp','p_parrot0.webp','p_parrot1.webp',...RES.map(r=>`c_${r}.jpg`),'p_disc.webp',...[1,2,3,4,5,6].map(n=>`p_die${n}.webp`),...[0,1,2,3,4].map(k=>`i_${k}.webp`)];
+const files=['sea2.jpg',...KINDS.flatMap(k=>k=='sand'?['t_sand_1.webp']:[`t_${k}_1.webp`,`t_${k}_2.webp`]),...P4.flatMap(p=>['house','city','road0','road1','road2'].map(n=>`p_${n}_${p}.webp`)),'p_robber.webp','p_crown.webp','p_token.webp','p_parrot0.webp','p_parrot1.webp',...RES.map(r=>`c_${r}.jpg`),'p_disc.webp',...[1,2,3,4,5,6].map(n=>`p_die${n}.webp`),...[0,1,2,3,4].map(k=>`i_${k}.webp`),...[0,1,2,3,4].map(k=>`d_${k}.webp`)];
 const loadPics=done=>Promise.all(files.map(f=>new Promise(r=>{const m=new Image();m.onload=()=>{PIC[f.split('.')[0]]=m;r()};m.onerror=()=>r();m.src='/img/'+f}))).then(done);
 const spr=(q,n,x,y,w,h=w,up=0,f=1)=>{const m=PIC[n];if(m){const u=66*f;q.drawImage(m,x-w*u/2,y-h*u/2-up*u,w*u,h*u)}};
 const icon=(q,k,x,y,s)=>{const m=PIC['i_'+k];if(m)q.drawImage(m,x-s,y-s,s*2,s*2)};
@@ -341,7 +359,7 @@ const rate=(p,k)=>HARB.reduce((m,e,i)=>G.vo[E[e].a]===p||G.vo[E[e].b]===p?Math.m
 const say=s=>{G.msg=s;sayAt=performance.now()};
 function fresh(on=[0,1],bot=-1){seq++;const par=G?.par??1;clearTimeout(funT);const ks=shuf([0,0,0,0,1,1,1,2,2,2,2,3,3,3,3,4,4,4]);ks.splice(MIDDLE,0,5);let ns,ok=0;
  for(let z=0;z<800&&!ok;z++){const n=shuf([2,3,3,4,4,5,5,6,6,8,8,9,9,10,10,11,11,12]);ns=ks.map(k=>k==5?0:n.pop());ok=!hexes.some((a,i)=>pips(ns[i])==5&&hexes.some((b,j)=>pips(ns[j])==5&&adj(a,b)))}
- G={ks,ns,hb:shuf([0,1,2,3,4,5,5,5,5]),vo:Array(54).fill(-1),vb:Array(54).fill(0),eo:Array(72).fill(-1),on,bot,turn:0,oid:0,rolled:0,rid:0,hist:[],got:P4.map(Z),st:{got:[0,0,0,0],sev:[0,0,0,0],rob:[0,0,0,0],deal:[0,0,0,0],fun:[0,0,0,0]},par,fun:null,bet:null,nf:on.length*3,ans:[0,0,0,0],vic:[],res:P4.map(Z),dev:P4.map(Z),nw:Z(),kn:[0,0,0,0],played:0,
+ G={ks,ns,hb:shuf([0,1,2,3,4,5,5,5,5]),vo:Array(54).fill(-1),vb:Array(54).fill(0),eo:Array(72).fill(-1),on,bot,turn:0,oid:0,rolled:0,rid:0,hist:[],got:P4.map(Z),st:{got:[0,0,0,0],sev:[0,0,0,0],rob:[0,0,0,0],deal:[0,0,0,0],fun:[0,0,0,0]},par,fun:null,bet:null,nf:on.length*5,ans:[0,0,0,0],vic:[],res:P4.map(Z),dev:P4.map(Z),nw:Z(),kn:[0,0,0,0],played:0,
   deck:shuf([...Array(14).fill(0),...Array(5).fill(1),2,2,3,3,4,4]),cur:on[0],setup:0,phase:'place',mode:'house',last:-1,cat:MIDDLE,dice:[3,4],lr:-1,la:-1,free:0,back:'main',
   offer:null,tr:{g:Z(),w:Z()},drop:[0,0,0,0],ds:P4.map(Z),pick:null,win:-1,msg:'',sel:0};
  fly=[];conf=[];sparks=[];puffs=[];emo=[];toss=null;quips=[];paintBase();begin('house');joke('start',0,0,1,1)}
@@ -380,31 +398,31 @@ function finish(p){G.win=p;G.phase='end';G.fun=null;say('');endAt=performance.no
 function party(){show();conf=Array.from({length:100},()=>({x:rnd(W),y:-rnd(600),v:160+rnd(220),r:rnd(6),k:[LINE[G.win],LINE[G.win],'#ffd84a','#fff'][rnd(4)]}))}
 function to(ph){if(won())return;G.phase=ph;changed()}
 function confirm(){const p=G.cur,k=G.mode,s=G.sel;if(!spots(k,p).includes(s))return;if(k=='cat')SND.steal();
- if(k=='cat'){G.cat=s;G.vic=others(p).filter(o=>total(o)&&hexes[s].v.some(v=>G.vo[v]===o));if(G.vic.length>1){G.msg='';return to('rob')}if(G.vic.length)return steal(G.vic[0]);tell('cat');joke('cat',p,p,.6);return to(G.back)}
+ if(k=='cat'){G.cat=s;G.vic=others(p).filter(o=>total(o)&&hexes[s].v.some(v=>G.vo[v]===o));if(G.vic.length>1){G.msg='';return to('rob')}if(G.vic.length)return steal(G.vic[0]);tell('cat');joke('cat',p,p,.7);return to(G.back)}
  if(k=='path'){G.eo[s]=p;if(inSetup()){const n=G.on.length;G.setup++;G.turn++;G.last=-1;G.cur=G.on[G.setup<n?G.setup:G.setup<2*n?2*n-1-G.setup:0];if(inSetup())return begin('house');tell('allin');return to('roll')}
   if(G.free>0)G.free--;else pay(p,'path');G.msg='';joke('path',p,p,.4);longest();if(won())return;if(G.free>0&&spots('path',p).length)return begin('path');G.free=0;return to('main')}
  G.vo[s]=p;
- if(k=='house'){if(inSetup()){G.last=s;if(G.setup>=G.on.length)for(const h of V[s].h)if(G.ks[h]<5)gain(p,G.ks[h],1,hexes[h]);G.msg='';return begin('path')}pay(p,'house');tell('house',{n:NAME[p]});joke('house',p,p,.8);longest()}
+ if(k=='house'){if(inSetup()){G.last=s;if(G.setup>=G.on.length)for(const h of V[s].h)if(G.ks[h]<5)gain(p,G.ks[h],1,hexes[h]);G.msg='';return begin('path')}pay(p,'house');tell('house',{n:NAME[p]});joke('house',p,p,.7);longest()}
  else{pay(p,'villa');G.vb[s]=1;tell('villa',{n:NAME[p]});joke('villa',p,p,1,1)}
  to('main')}
-function steal(o){const p=G.cur,bag=R5.flatMap(r=>Array(G.res[o][r]).fill(r)),r=bag[rnd(bag.length)];G.res[o][r]--;G.res[p][r]++;G.st.got[p]++;send(-1,PP(o),PP(p),0,p);G.vic=[];G.st.rob[o]++;tell('steal',{n:NAME[p],o:NAME[o]});joke('steal',p,o,1,1);to(G.back)}
+function steal(o){const p=G.cur,bag=R5.flatMap(r=>Array(G.res[o][r]).fill(r)),r=bag[rnd(bag.length)];G.res[o][r]--;G.res[p][r]++;G.st.got[p]++;send(-1,PP(o),PP(p),0,p);G.vic=[];G.st.rob[o]++;tell('steal',{n:NAME[p],o:NAME[o]});joke('steal',p,o,.75);to(G.back)}
 const TOSS=1300; // how long the dice are in the air
 function roll(){const next=throwDice(),my=seq;G.phase='wait';G.msg='';toss={at:performance.now(),v:next};changed();SND.rattle();[[371,1],[743,.8],[800,.6],[1114,.55],[1180,.4],[1290,.35]].forEach(([ms,v])=>later(ms,()=>SND.clack(v)));
  setTimeout(()=>{if(my!=seq)return;G.dice=next;G.rolled=1;G.rid++;G.got=P4.map(Z);const s=sum(G.dice),me=NAME[G.cur];G.hist.unshift(s);G.hist.length=Math.min(G.hist.length,12);const betW=G.bet?G.on.filter(p=>G.bet[p]==(s<7?0:s==7?1:2)):[],hadBet=!!G.bet;G.bet=null;betW.forEach(p=>G.st.fun[p]++);
-  if(s==7){G.st.sev[G.cur]++;joke('seven',G.cur,G.cur,1,1);SND.seven();G.back='main';G.drop=P4.map(p=>total(p)>7?Math.floor(total(p)/2):0);G.ds=P4.map(Z);if(sum(G.drop)){say('7! מי שמחזיק יותר מ־7 קלפים נפרד מחצי');return to('drop')}say(betW.length?`7! ניחוש מושלם: ${names(betW)}`:'7! השודד יוצא לדרך');return begin('cat')}
+  if(s==7){G.st.sev[G.cur]++;joke('seven',G.cur,G.cur,.9);SND.seven();G.back='main';G.drop=P4.map(p=>total(p)>7?Math.floor(total(p)/2):0);G.ds=P4.map(Z);if(sum(G.drop)){say('7! מי שמחזיק יותר מ־7 קלפים נפרד מחצי');return to('drop')}say(betW.length?`7! ניחוש מושלם: ${names(betW)}`:'7! השודד יוצא לדרך');return begin('cat')}
   const due=P4.map(Z),src=[];hexes.forEach((h,i)=>{if(G.ns[i]!=s)return;glow[i]=1.6;if(i==G.cat)return;for(const v of h.v)if(G.vo[v]>=0){const n=1+G.vb[v];due[G.vo[v]][G.ks[i]]+=n;src.push([G.vo[v],G.ks[i],n,h])}});
   const left=R5.map(bank),both=R5.map(k=>due.filter(d=>d[k]).length>1&&due.reduce((a,d)=>a+d[k],0)>left[k]);let any=0;
   for(const[p,k,n,h]of src){if(both[k])continue;const m=Math.min(n,left[k]);left[k]-=m;if(m){gain(p,k,m,h);G.got[p][k]+=m;any=1}}
-  const got=G.on.map(p=>[p,sum(G.got[p])]).filter(a=>a[1]);if(hadBet)tell(betW.length?'hit':'miss',{s,l:names(betW)});else if(any)say(`${s}! קלפים: `+got.map(([p,n])=>`${NAME[p]} ${n}`).join(' · '));else tell('none',{s});const top=got.find(a=>a[1]>3);if(top)joke('haul',top[0],top[0],1);else if(!any)joke('none',G.cur,G.cur,.75);if(any)tune([660,880]);to('main')},TOSS)}
-function buyCard(){if(!can(G.cur,'card')||!G.deck.length)return;pay(G.cur,'card');const d=G.deck.pop();G.dev[G.cur][d]++;G.nw[d]++;send(-1,{x:118,y:G.on.length>2?530:458},PP(G.cur),3,G.cur);later(300,()=>tune([600,750,900]));tell('card',{n:NAME[G.cur]});joke('card',G.cur,G.cur,.7);to('main')}
+  const got=G.on.map(p=>[p,sum(G.got[p])]).filter(a=>a[1]);if(hadBet)tell(betW.length?'hit':'miss',{s,l:names(betW)});else if(any)say(`${s}! קלפים: `+got.map(([p,n])=>`${NAME[p]} ${n}`).join(' · '));else tell('none',{s});const top=got.find(a=>a[1]>3);if(top)joke('haul',top[0],top[0],1);else if(!any)joke('none',G.cur,G.cur,.4);if(any)tune([660,880]);to('main')},TOSS)}
+function buyCard(){if(!can(G.cur,'card')||!G.deck.length)return;pay(G.cur,'card');shown={d:-1,p:G.cur,at:performance.now()};const d=G.deck.pop();G.dev[G.cur][d]++;G.nw[d]++;send(-1,{x:118,y:G.on.length>2?530:458},PP(G.cur),3,G.cur);later(300,()=>tune([600,750,900]));tell('card',{n:NAME[G.cur]});joke('card',G.cur,G.cur,.5);to('main')}
 const playable=(p,d)=>p==G.cur&&!G.played&&d!=1&&G.dev[p][d]-G.nw[d]>0&&(G.phase=='main'||G.phase=='roll'&&d==0)&&(d!=2||spots('path',p).length);
-function playCard(p,d){if(!playable(p,d))return;G.dev[p][d]--;G.played=1;tune([500,700,900]);const n=NAME[p];
+function playCard(p,d){if(!playable(p,d))return;G.dev[p][d]--;G.played=1;shown={d,p,at:performance.now()};SND.whoosh();tune([500,700,900]);const n=NAME[p];
  if(d==0){G.kn[p]++;if(G.kn[p]>=3&&G.la!==p&&(G.la<0||G.kn[p]>G.kn[G.la])){G.la=p;joke('la',p,p,1,1)}G.back=G.phase;if(won())return;tell('knight',{n});joke('knight',p,p,.8);return begin('cat')}
  if(d==2){G.free=2;say(`שני כבישים במתנה ל${n}!`);return begin('path')}
  G.pick={k:d,l:[]};say(d==3?`קלף שפע! שני קלפים במתנה ל${n}`:`מונופול! ${n} על הכוונת של כולם`);if(d==3)joke('gift',p,p,.8);to('pick')}
 function pickRes(k){const p=G.cur;if(G.pick.k==4){let n=0;for(const o of others(p)){const m=G.res[o][k];if(!m)continue;G.res[o][k]=0;n+=m;gain(p,k,m,PP(o))}say(`מונופול על ${RN[k]}! ${n==1?'קלף אחד עבר':n+' קלפים עברו'} ל${NAME[p]}`);joke('mono',p,p,1,1);G.pick=null;return to('main')}
  if(bank(k)<1)return;gain(p,k,1,MID);G.pick.l.push(k);if(G.pick.l.length>1){G.pick=null;return to('main')}changed()}
-function endTurn(){G.cur=G.on[(G.on.indexOf(G.cur)+1)%G.on.length];G.turn++;G.nw=Z();G.played=0;G.tr={g:Z(),w:Z()};G.msg='';if(G.par&&G.turn>=G.nf){G.nf=G.turn+2*G.on.length+1;return startFun()}SND.turn();to('roll')}
+function endTurn(){G.cur=G.on[(G.on.indexOf(G.cur)+1)%G.on.length];G.turn++;G.nw=Z();G.played=0;G.tr={g:Z(),w:Z()};G.msg='';if(G.par&&G.turn>=G.nf){G.nf=G.turn+(6+rnd(3))*G.on.length;return startFun()}to('roll')}
 function bankOk(p){const{g,w}=G.tr;return sum(w)>0&&R5.every(k=>g[k]<=G.res[p][k]&&!(g[k]&&w[k])&&g[k]%rate(p,k)==0&&w[k]<=bank(k))&&R5.reduce((s,k)=>s+g[k]/rate(p,k),0)==sum(w)}
 const dealOk=p=>{const{g,w}=G.tr;return sum(g)>0&&sum(w)>0&&R5.every(k=>g[k]<=G.res[p][k]&&!(g[k]&&w[k]))};
 
@@ -412,8 +430,8 @@ const dealOk=p=>{const{g,w}=G.tr;return sum(g)>0&&sum(w)>0&&R5.every(k=>g[k]<=G.
 const D7=Math.SQRT1_2,DIRS={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0],ur:[D7,-D7],ul:[-D7,-D7],dr:[D7,D7],dl:[-D7,D7]},isR=v=>R5.includes(v);
 /* the exact moment a button was drawn for. A tap that arrives after the game moved on (a double tap, a slow network) is dropped instead of making another move */
 const moment=()=>[G.phase,G.mode,G.cur,G.turn,G.setup,G.free,G.rid,G.oid,G.deck.length,G.eo.filter(o=>o>=0).length,G.vo.filter(o=>o>=0).length,sum(G.vb)].join();
-const ANY=['new','par','emo'],TAPS=['x','xm','g','w','gm','wm','f',...ANY];
-function act(p,a,v,k){if(k&&k!==moment()&&!ANY.includes(a))return Net.push();const ph=G.phase,cur=p==G.cur;
+const ANY=['new','par','emo','spk'],TAPS=['x','xm','g','w','gm','wm','f',...ANY];
+function act(p,a,v,k){if(k&&k!==moment()&&!ANY.includes(a))return Net.push();if(a=='spk'){heard=performance.now();return}const ph=G.phase,cur=p==G.cur;
  if(a=='new')return ph=='end'||p<0||v===1?lobby():0;
  if(a=='par'&&P4.includes(p)){G.par=G.par?0:1;quips=[];if(!G.par)hush();if(ph=='fun'){endFun();return}return changed()}
  if(a=='emo')return ph!='lobby'&&react(p,v);
@@ -422,7 +440,7 @@ function act(p,a,v,k){if(k&&k!==moment()&&!ANY.includes(a))return Net.push();con
  if(ph=='fun'){if(a=='f')return funAns(p,v);if(a=='fskip'&&G.fun.st!=2&&(cur||G.cur==G.bot))return endFun();return}
  if(ph=='drop'){const n=G.drop[p],d=G.ds[p];if(!n)return;if(a=='xm'&&isR(v)&&d[v]){d[v]--;return changed()}if(a=='x'&&isR(v)&&sum(d)<n&&d[v]<G.res[p][v]){d[v]++;return changed()}if(a=='clr'){G.ds[p]=Z();return changed()}
   if(a=='ok'&&sum(d)==n){let j=0;R5.forEach(k=>{G.res[p][k]-=d[k];for(let i=0;i<d[k];i++)send(k,PP(p),BANK,j++)});G.drop[p]=0;if(!sum(G.drop)){G.msg='';return begin('cat')}changed()}return}
- if(ph=='offer'){if(a=='no'){if(cur){tell('cancel');return to('main')}if(G.ans[p])return;G.ans[p]=1;if(others(G.cur).every(q=>G.ans[q])){tell('nodeal');joke('nodeal',G.cur,p,.9);return to('main')}return changed()}if(a=='yes'&&!cur){const{g,w}=G.offer,q=G.cur;if(R5.some(k=>G.res[p][k]<w[k]||G.res[q][k]<g[k]))return;let j=0;R5.forEach(k=>{G.res[q][k]+=w[k]-g[k];G.res[p][k]+=g[k]-w[k];for(let i=0;i<g[k];i++)send(k,PP(q),PP(p),j++,p);for(let i=0;i<w[k];i++)send(k,PP(p),PP(q),j++,q)});SND.coin();G.tr={g:Z(),w:Z()};G.st.deal[q]++;G.st.deal[p]++;tell('deal',{n:NAME[q],o:NAME[p]});joke('deal',q,p,1,1);tune([660,990]);to('main')}return}
+ if(ph=='offer'){if(a=='no'){if(cur){tell('cancel');return to('main')}if(G.ans[p])return;G.ans[p]=1;if(others(G.cur).every(q=>G.ans[q])){tell('nodeal');joke('nodeal',G.cur,p,.9);return to('main')}return changed()}if(a=='yes'&&!cur){const{g,w}=G.offer,q=G.cur;if(R5.some(k=>G.res[p][k]<w[k]||G.res[q][k]<g[k]))return;let j=0;R5.forEach(k=>{G.res[q][k]+=w[k]-g[k];G.res[p][k]+=g[k]-w[k];for(let i=0;i<g[k];i++)send(k,PP(q),PP(p),j++,p);for(let i=0;i<w[k];i++)send(k,PP(p),PP(q),j++,q)});SND.coin();G.tr={g:Z(),w:Z()};G.st.deal[q]++;G.st.deal[p]++;tell('deal',{n:NAME[q],o:NAME[p]});joke('deal',q,p,.7);tune([660,990]);to('main')}return}
  if(!cur)return;
  if(a=='dev')return isR(v)&&playCard(p,v);
  if(ph=='roll'&&a=='roll')return roll();
@@ -493,7 +511,8 @@ function deltas(p){const n=performance.now(),r=G.res[p],w=was[p];if(w&&w.s==seq)
 /* a new development card turns itself over once, picture and explanation included */
 function fresher(p){const d=G.dev[p],h=hadDev[p];if(h&&h.s==seq&&G.phase!='end'&&p!=G.bot)d.forEach((n,k)=>{if(n>h.d[k]){look[p]=k;flip[p]=performance.now()}});hadDev[p]={d:[...d],s:seq}}
 const stand=full=>`<div class="stand">${G.on.slice().sort((a,b)=>full?points(b)-points(a):open(b)-open(a)).map(i=>`<div class="${(full?i==G.win:i==G.cur)?'on':''}"><s style="background:${CC[i]}"></s>${NAME[i]}<span>${full?'':total(i)==1?'קלף אחד':total(i)+' קלפים'}</span><b>${full?points(i):open(i)}</b>${full?`<em>${bdText(i)}</em>`:''}</div>`).join('')}</div>`;
-const coco=()=>`<div class="coco"><img src="/img/p_parrot0.webp" alt=""><p><b>קפטן קוקו</b> מנחה את הערב. פעם בכמה תורות הוא עוצר לאתגר לכולם, סתם בשביל הצחוקים.</p>${B('par','',G.par?'להשתיק את קוקו':'להחזיר את קוקו')}</div>`;
+const coco=()=>`<div class="coco"><img src="/img/p_parrot0.webp" alt=""><p><b>קפטן קוקו</b> מנחה את הערב. פעם בכמה תורות הוא עוצר לאתגר לכולם, סתם בשביל הצחוקים.</p>${B('hear','','לשמוע את קוקו מכאן')}${B('par','',G.par?'להשתיק את קוקו':'להחזיר את קוקו')}</div>`;
+const hearHere=b=>{unl=1;b.textContent=utter('אני קפטן קוקו, ואני נשמע מצוין!')?'שומעים? אם לא, מגבירים':'אין כאן קול בעברית'};
 function funUI(p){const f=G.fun,by=p==G.cur,g=stage(f),n=Net.now();if(g=='soon'||g=='res'||f.st==2)return'';if(f.a[p]>=0)return'';
  const skip=by||G.cur==G.bot?B('fskip','','לדלג על האתגר'):'',bar=`<i class="fbar"><b style="animation-duration:${f.end-f.at}ms;animation-delay:${f.at-n}ms"></b></i>`;
  if(f.k==0)return B('f',0,g=='go'?'עכשיו!':'מחכים…',`tap ${g=='go'?'now2':''}`);
@@ -528,31 +547,34 @@ function phones(){const mk=moment();if(mk!==freshK){freshK=mk;freshAt=performanc
 /* everything a phone can throw on the TV: all the emoji, ready lines, or free text (the phone's own keyboard has emoji too).
    It lives outside the player's page, which is redrawn on every move, so typing and scrolling are never cut off */
 let rx=-1,rxTab='',rxSent=0;const LK=Object.keys(TXT.LINES);let recent=[];try{recent=JSON.parse(localStorage.getItem('island_emo'))||[]}catch(e){}if(!Array.isArray(recent))recent=[];recent=recent.filter(x=>typeof x=='string').slice(0,32);
+/* what this phone wrote by itself, newest first */
+let mine=[];try{mine=JSON.parse(localStorage.getItem('island_mine'))||[]}catch(e){}if(!Array.isArray(mine))mine=[];mine=mine.filter(x=>typeof x=='string').slice(0,40);
 const he=s=>s.replace(/[&<>"]/g,m=>`&#${m.charCodeAt(0)};`);
 function openRx(p,kind){rx=p;rxTab=kind=='say'?'l0':recent.length?'r':'0';$('rx').style.cssText=`--c:${CC[p]};--t:${p==2?'#1d1712':'#fff'}`;$('rxc').innerHTML=coco();$('rx').hidden=false;$('rxt').value='';drawRx(1)}
 function closeRx(){rx=-1;$('rx').hidden=true;$('rxt').blur()}
-function drawRx(top){const say=rxTab[0]=='l',T=say?LK.map((n,i)=>['l'+i,n,n]):[...(recent.length?[['r','🕘','אחרונים']]:[]),...EMOJI.map(([i,n],k)=>[k+'',i,n])];
+function drawRx(top){const say=rxTab[0]=='l',T=say?[...(mine.length?[['lm','שלי','משפטים שכתבת']]:[]),...LK.map((n,i)=>['l'+i,n,n])]:[...(recent.length?[['r','🕘','אחרונים']]:[]),...EMOJI.map(([i,n],k)=>[k+'',i,n])];
  $('rxm').innerHTML=[['emoji','אימוג׳ים',!say],['say','משפטים',say]].map(([k,n,on])=>`<button data-x="${k}" aria-pressed="${on}">${n}</button>`).join('');
  $('rxtabs').className=say?'w':'';$('rxtabs').innerHTML=T.map(([k,s,n])=>`<button data-tab="${k}" aria-label="${n}" aria-pressed="${k==rxTab}">${s}</button>`).join('');
- const L=say?TXT.LINES[LK[+rxTab[1]]]:rxTab=='r'?recent:EMOJI[+rxTab][2].split(' ');$('rxg').className=say?'w':'';$('rxg').innerHTML=L.map(s=>`<button data-s="${he(s)}">${he(s)}</button>`).join('');$('rxc').hidden=!say;if(top)$('rxg').scrollTop=0}
+ if(say)$('rxtabs').querySelector('[aria-pressed=true]')?.scrollIntoView({inline:'center',block:'nearest'});const L=rxTab=='lm'?mine:say?TXT.LINES[LK[+rxTab[1]]]:rxTab=='r'?recent:EMOJI[+rxTab][2].split(' ');$('rxg').className=say?'w':'';$('rxg').innerHTML=L.map(s=>`<button data-s="${he(s)}">${he(s)}</button>`).join('');$('rxc').hidden=!say;if(top)$('rxg').scrollTop=0}
 function throwIt(s){s=tidy(s);const n=performance.now();if(!s||rx<0||n-rxSent<360)return false;rxSent=n;if(isEmo(s)&&chars(s).length==1){recent=[s,...recent.filter(x=>x!=s)].slice(0,32);try{localStorage.setItem('island_emo',JSON.stringify(recent))}catch(e){}}
  go(rx,'emo',s);try{navigator.vibrate?.(12)}catch(e){}return true}
 $('rx').addEventListener('click',e=>{if(e.target.id=='rx')return closeRx();const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(b.id=='rxx')return closeRx();if(d.a=='par')return go(rx,'par','');
+ if(b.id=='rxx')return closeRx();if(d.a=='hear')return hearHere(b);if(d.a=='par')return go(rx,'par','');
  if(d.x){rxTab=d.x=='say'?'l0':recent.length?'r':'0';return drawRx(1)}if(d.tab){rxTab=d.tab;return drawRx(1)}
  if(d.s&&throwIt(d.s)){b.classList.remove('sent');void b.offsetWidth;b.classList.add('sent');if(rxTab[0]=='l')closeRx()}});
-$('rxf').onsubmit=e=>{e.preventDefault();if(throwIt($('rxt').value))$('rxt').value=''};
+$('rxf').onsubmit=e=>{e.preventDefault();const v=tidy($('rxt').value);if(!throwIt(v))return;$('rxt').value='';if(!isEmo(v)&&!LK.some(k=>TXT.LINES[k].includes(v))){mine=[v,...mine.filter(x=>x!=v)].slice(0,40);try{localStorage.setItem('island_mine',JSON.stringify(mine))}catch(e){}if(rxTab[0]=='l')drawRx()}};
 addEventListener('keydown',e=>{if(e.key=='Escape'&&rx>=0)closeRx()});
 /* the number fills the phone for a moment after every throw; the winner's phone rains confetti */
 let boomed=null,boomT=0,rained=0;
 function boom(){const me=Net.me();if(G.phase=='end'&&me==G.win&&rained!=G.turn){rained=G.turn;const r=$('rain');r.innerHTML=Array.from({length:70},()=>`<i style="left:${rnd(100)}%;background:${[CC[me],'#c9a24a','#ffe08a','#fff'][rnd(4)]};animation-duration:${2.4+rnd(30)/10}s;animation-delay:${-rnd(40)/10}s"></i>`).join('');r.hidden=false;setTimeout(()=>r.hidden=true,15e3);try{navigator.vibrate?.([200,80,200,80,500])}catch(e){}}
  const n=G.rid,first=boomed===null;if(n===boomed)return;boomed=n;if(first||!n||!G.on.includes(me))return;const el=$('boom'),s=sum(G.dice);el.hidden=true;void el.offsetWidth;el.className=s==7?'r':'';el.innerHTML=`<b>${s}</b>`;el.hidden=false;clearTimeout(boomT);boomT=setTimeout(()=>el.hidden=true,1900)}
-function changed(){acted=performance.now();phones();funTick();Net.push();save();botGo()}
+let rang='';const ring4=()=>{const k=seq+'-'+G.turn;if(k!==rang&&(G.phase=='roll'||G.phase=='place'&&inSetup())){rang=k;const p=G.cur;later(120,()=>SND.turn(p))}};
+function changed(){acted=performance.now();safe(ring4)();phones();funTick();Net.push();save();botGo()}
 const save=()=>{if(!Net.isPhone())try{localStorage.setItem('island3',JSON.stringify({G,nm:NAME}))}catch(e){}};
 const go=(p,a,v)=>{const k=moment();if(k!==freshK){freshK=k;freshAt=performance.now()}if(!TAPS.includes(a)&&!DIRS[a]&&performance.now()-freshAt<400)return;Net.isPhone()?Net.act(a,v,k):act(p,a,v,k)};let freshK='',freshAt=0;
 let acted=0;
 document.addEventListener('click',e=>{const n=e.target.closest('#lob [data-n]');if(n)return act(-1,'go',+n.dataset.n);const b=e.target.closest('.sc button');if(!b)return;const d=b.dataset,p=+b.closest('.sc').id[1];
- if(d.l=='say'||d.l=='emoji')return openRx(p,d.l);if(d.a=='emo'){try{navigator.vibrate?.(12)}catch(e){}return go(p,'emo',d.v)}
+ if(d.a=='hear')return hearHere(b);if(d.l=='say'||d.l=='emoji')return openRx(p,d.l);if(d.a=='emo'){try{navigator.vibrate?.(12)}catch(e){}return go(p,'emo',d.v)}
  if(d.l){if(d.l=='use')go(p,'dev',look[p]);look[p]=/^\d$/.test(d.l)?+d.l:-1;return phones()}
  if(DIRS[d.a]&&e.detail)return; // arrows already answered on press
  const f=G.fun;if(d.a=='f'&&(f?.k==0||f?.k==9)){const v=Math.round(Net.now()-f.go);return go(p,'f',v<0?-1:v)}
@@ -566,11 +588,13 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest('.sc'))e.prevent
 let called=null,wake=null,pc,unl=0;
 const awake=()=>{if(Net.isPhone()&&!document.hidden&&navigator.wakeLock&&!wake)navigator.wakeLock.request('screen').then(w=>{wake=w;w.addEventListener('release',()=>wake=null)}).catch(()=>{})};
 document.addEventListener('visibilitychange',awake);
-document.addEventListener('pointerdown',()=>{awake();if(Net.isPhone())try{pc=pc||new (self.AudioContext||self.webkitAudioContext)();pc.resume();if(!unl&&self.speechSynthesis){unl=1;speechSynthesis.speak(new SpeechSynthesisUtterance(' '))}}catch(e){}});
+document.addEventListener('pointerdown',()=>{awake();if(Net.isPhone())try{pc=pc||new (self.AudioContext||self.webkitAudioContext)();pc.resume()}catch(e){}});
+document.addEventListener('click',()=>{if(Net.isPhone())try{pc=pc||new (self.AudioContext||self.webkitAudioContext)();pc.resume()}catch(e){}});
+document.addEventListener('click',e=>{if(unl||!Net.isPhone()||!self.speechSynthesis||e.target.closest('[data-a=hear]'))return;unl=1;try{pc?.resume();const u=new SpeechSynthesisUtterance('קוקו');u.lang='he-IL';u.volume=0;speechSynthesis.speak(u)}catch(e){}});
 function call(){const p=Net.me();if(p<0)return;const k=!G.on.includes(p)||['lobby','end'].includes(G.phase)?'':G.phase=='offer'&&p!=G.cur?(G.ans[p]?'':'offer'+G.oid):G.phase=='drop'?(G.drop[p]?'drop'+G.turn:''):G.phase=='fun'?(stage(G.fun)=='soon'?'':'offun'+G.turn+(stage(G.fun)=='go'?'go':'')):p==G.cur?'turn'+G.turn:'';
  if(k===called)return;const first=called===null;called=k;if(!k||first)return;try{navigator.vibrate?.(k[0]=='o'?[120,70,120,70,120]:[260,110,260])}catch(e){}
  const el=$('s'+p);el.classList.remove('hey');void el.offsetWidth;el.classList.add('hey');
- if(pc)try{(k[0]=='o'?[880,1175]:[660,880]).forEach((f,i)=>{const o=pc.createOscillator(),g=pc.createGain(),n=pc.currentTime+i*.16;o.frequency.value=f;g.gain.setValueAtTime(.12,n);g.gain.exponentialRampToValueAtTime(.0001,n+.3);o.connect(g).connect(pc.destination);o.start(n);o.stop(n+.3)})}catch(e){}}
+ if(pc)try{pc.resume();(k[0]=='o'?[880,1175]:k[0]=='d'?[440,330]:[[659,784,988,1319],[330,330,494],[1568,1175,1568],[392,523,392,587]][p]).forEach((f,i)=>{const o=pc.createOscillator(),g=pc.createGain(),n=pc.currentTime+.03+i*.15;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.45,n);g.gain.exponentialRampToValueAtTime(.0001,n+.3);o.connect(g).connect(pc.destination);o.start(n);o.stop(n+.3)})}catch(e){}}
 const PT=(x,y)=>[x,y];
 cv.onclick=e=>{if(G.phase!='place'||G.bot==G.cur)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;G.sel=spots(G.mode,G.cur).reduce((a,b)=>{const A=at(G.mode,a),C=at(G.mode,b);const[ax,ay]=PT(A.x,A.y),[bx,by]=PT(C.x,C.y);return Math.hypot(ax-x,ay-y)<=Math.hypot(bx-x,by-y)?a:b})};
 let sure=0;$('new').onclick=()=>{if(sure||['end','lobby'].includes(G.phase)){sure=0;$('new').textContent='משחק חדש';return Net.isPhone()?Net.act('new',1):act(-1,'new')}sure=1;$('new').textContent='בטוח?';setTimeout(()=>{sure=0;$('new').textContent='משחק חדש'},3000)};
@@ -611,6 +635,14 @@ function drawToss(n){const a=(n-toss.at)/1000,D=TOSS/1000;if(a>D+1.9){toss=null;
  if(a>D){const z=pop((a-D)/.32),s=sum(toss.v);c.save();c.translate(640,470);c.scale(z,z);c.shadowColor='#000b';c.shadowBlur=34*K;c.shadowOffsetY=10*K;ell(c,0,0,110,108,'#e9dcc0');c.shadowColor='transparent';disc(c,0,0,236,s,s==7);c.restore()}
  c.globalAlpha=1}
 const wrap=(s,w)=>{const l=[''];for(const x of s.split(' ')){const y=l[l.length-1];if(y&&c.measureText(y+' '+x).width>w)l.push(x);else l[l.length-1]=y?y+' '+x:x}return l};
+/* a development card on the TV: bought, it stays face down and secret. Played, it turns over, with its picture and what it does */
+let shown=null;const TOLD=['האביר מזיז את השודד ולוקח קלף','','שני כבישים בחינם','שני קלפים מהבנק, לבחירה','בוחרים סוג קלף, וכולם מוסרים אותו'];
+function drawShown(n){if(!shown)return;const{d,p}=shown,a=(n-shown.at)/1000,L=d<0?1.9:4.2;if(a>L||G.phase=='end'||G.phase=='lobby'){shown=null;return}
+ const z=pop(a/.35)*clamp((L-a)/.25),f=d<0?0:clamp((a-.35)/.5),open=f>.5,w=d<0?210:300,h=d<0?290:430;c.save();c.globalAlpha=.45*clamp(a/.3)*clamp((L-a)/.3);c.fillStyle='#0c4a66';c.fillRect(0,0,W,H);c.globalAlpha=1;c.translate(640,370);c.scale(z*Math.max(.03,Math.abs(1-2*f)),z);
+ c.shadowColor='#0008';c.shadowBlur=26*K;box(c,-w/2-7,-h/2-7,w+14,h+14,24,open?CC[p]:'#c9a24a');c.shadowColor='transparent';c.shadowBlur=0;
+ if(open){box(c,-w/2,-h/2,w,h,19,'#fbf8f1');c.save();c.beginPath();c.roundRect(-w/2,-h/2,w,h,19);c.clip();const m=PIC['d_'+d];if(m){const k=w/m.width,ph=250;c.beginPath();c.rect(-w/2,-h/2,w,ph);c.clip();c.drawImage(m,-w/2,-h/2-(m.height*k-ph)/2,w,m.height*k)}c.restore();txt(c,DEV[d],0,72,46,'#1d1712');fit(TOLD[d],0,130,w-34,2,24,'#5a4f43','Rubik,system-ui,sans-serif',500);lab(c,NAME[p],0,185,22,p==2?'#1d1712':CC[p],'center')}
+ else{box(c,-w/2,-h/2,w,h,19,'#12304a');const m=PIC.p_crown;if(m)c.drawImage(m,-w*.3,-w*.22,w*.6,w*.45)}
+ c.restore();if(d<0){c.save();c.globalAlpha=clamp(a/.3)*clamp((L-a)/.3);txt(c,`${NAME[p]}: קלף פיתוח סודי`,640,560,40);c.restore()}}
 /* text in a box that shrinks until it fits */
 function fit(s,x,y,w,lines,z,col,fam="'Frank Ruhl Libre',Rubik,serif",wt=700){let l;for(;;z--){c.font=`${wt} ${z}px ${fam}`;l=wrap(s,w);if(l.length<=lines&&l.every(q=>c.measureText(q).width<=w)||z<16)break}c.direction='rtl';c.textAlign='center';c.textBaseline='middle';c.fillStyle=col;l.forEach((q,i)=>c.fillText(q,x,y+(i-(l.length-1)/2)*z*1.12));return l.length*z*1.12}
 function parrotAt(n,x,y,h,r=0){const on=n<talk,m=PIC['p_parrot'+(on&&Math.floor(n/95)%2?1:0)];if(!m)return;const w=h*.69;c.save();c.translate(x,y);c.rotate(r+(on?Math.sin(t*10)*.045:Math.sin(t*1.5)*.02));const j=on?Math.abs(Math.sin(t*8))*h*.03:0;c.drawImage(m,-w/2,-h*.8-j,w,h);c.restore()}
@@ -678,7 +710,7 @@ let slow=0,seenF=0,lite=false;function lighter(){lite=true;K=1;cv.width=W;cv.hei
 function frame(n){requestAnimationFrame(frame);if(!lite&&last&&!Net.isPhone()&&!document.hidden){const g=n-last;if(g<1000){seenF++;if(g>45)slow++;if(seenF>=150){if(slow>75)lighter();seenF=slow=0}}}
  try{paint(n)}catch(e){console.error(e);for(let i=0;i<20;i++)c.restore();c.globalAlpha=1;c.shadowColor='transparent'}}
 function paint(n){const d=Math.min(.05,(n-last)/1000||0);last=n;t+=d;if(Net.isPhone())return;n=performance.now();c.setTransform(K,0,0,K,0,0);watch(n);const cur=G.cur,air=G.phase=='wait'||toss&&n-toss.at<TOSS+1900,aim=G.phase=='place'&&G.sel>=0&&!air;
- if(!['end','lobby','wait','fun'].includes(G.phase)&&G.bot!=cur&&n-acted>32e3&&n-idleAt>32e3){idleAt=n;joke('idle',cur,cur)}
+ if(!['end','lobby','wait','fun'].includes(G.phase)&&G.bot!=cur&&n-acted>75e3&&n-idleAt>75e3){idleAt=n;joke('idle',cur,cur)}
  c.drawImage(base,0,0,W,H);water();
  hexes.forEach((h,i)=>{if(glow[i]>0&&!(toss&&n-toss.at<TOSS+1200)){glow[i]-=d;lift(i,clamp(1-glow[i]/1.6))}});
  E.forEach((e,i)=>{if(G.eo[i]<0)return;const[dy]=fall('e',i,n);if(born.e[i])ring(e.x,e.y,born.e[i],n,LINE[G.eo[i]]);c.save();c.translate(0,dy);stick(c,V[e.a],V[e.b],G.eo[i]);c.restore()});
@@ -704,6 +736,7 @@ function paint(n){const d=Math.min(.05,(n-last)/1000||0);last=n;t+=d;if(Net.isPh
  const fresh=G.msg&&n-sayAt<4200,say=['end','lobby','fun'].includes(G.phase)?'':fresh?G.msg:TITLE();
  if(say){if(say!=barWas){barWas=say;barAt=n}const z0=.9+.1*pop((n-barAt)/350);c.font="700 34px 'Frank Ruhl Libre',Rubik,serif";const w0=c.measureText(say).width,z=Math.min(34,34*715/w0),w=w0*z/34+86;c.save();c.translate(640,34);c.scale(z0,z0);c.shadowColor='#000a';c.shadowBlur=16*K;c.shadowOffsetY=4*K;box(c,-w/2,-27,w,54,27,fresh?'#fbf8f1':'#0a2433f2');c.shadowColor='transparent';c.strokeStyle='#c9a24a';c.lineWidth=2.2;c.beginPath();c.roundRect(-w/2,-27,w,54,27);c.stroke();ell(c,w/2-27,0,10,10,'#fff');ell(c,w/2-27,0,8.3,8.3,CC[cur]);c.font=`700 ${z}px 'Frank Ruhl Libre',Rubik,serif`;c.direction='rtl';c.textAlign='right';c.textBaseline='middle';c.fillStyle=fresh?'#1d1712':'#fff';c.fillText(say,w/2-47,2);c.restore()}
  if(toss)drawToss(n);
+ drawShown(n);
  if(G.par&&!['lobby','end','fun'].includes(G.phase))drawParrot(n);
  if(G.phase=='fun'&&G.fun){drawFun(n);drawFly(0)}
  if(G.phase=='end')drawEnd(n,d);

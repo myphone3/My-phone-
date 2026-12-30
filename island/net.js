@@ -41,7 +41,9 @@ const Net = (() => {
   }
   let was = '', beat = 0;
   /* the TV has no Hebrew voice: let one phone that has one do the talking */
-  const sayOn = s => { const p = P4.find(i => linked(i) && hears[i]); if (role !== 'tv' || p === undefined) return false; send('say', { p, id: ids[p], s }); return true; };
+  const sayOn = s => { const p = P4.find(i => linked(i) && hears[i] && now() > deaf[i]); if (role !== 'tv' || p === undefined) return false; talker = p; send('say', { p, id: ids[p], s }); return true; };
+  /* that phone promised to talk and nothing was heard: skip it for two minutes */
+  let talker = -1; const deaf = [0, 0, 0, 0], dumb = () => { if (talker >= 0) deaf[talker] = now() + 12e4; };
   function status() {
     let s = '';
     if (role === 'tv') s = 'קוד \u2066' + code.slice(0, 3) + ' ' + code.slice(3) + '\u2069 · ' + (P4.filter(linked).map(i => hooks.names()[i]).join(', ') || 'מחכים לשחקנים') + P4.filter(i => hooks.plays(i) && !linked(i)).map(i => ' · ' + hooks.names()[i] + ': הטלפון מנותק').join('');
@@ -75,5 +77,5 @@ const Net = (() => {
     setInterval(() => { if (role === 'tv') push(); else if (me() >= 0) { act('hi'); if (++beat % 3 === 0) ping(); } const k = P4.filter(linked).join(); if (role === 'tv' && k !== was) { was = k; hooks.role(role); } status(); }, 1500);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && me() >= 0) act('hi'); });
   }
-  return { now: () => now() + off, sayOn, any: () => seen.some(Boolean), seats: () => P4.filter(linked), start, push, act, send, me, get role() { return role; }, isPhone: () => me() >= 0 };
+  return { now: () => now() + off, sayOn, dumb, any: () => seen.some(Boolean), seats: () => P4.filter(linked), start, push, act, send, me, get role() { return role; }, isPhone: () => me() >= 0 };
 })();
