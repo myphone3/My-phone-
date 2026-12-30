@@ -220,7 +220,7 @@ const check=(s,bad)=>{const at=performance.now(),q=seq;later(2600,()=>{if(heard<
 function hush(){talk=0;shut();try{self.CocoTTS?.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
 /* Coco's own recorded voice (voice/*.mp3, listed in voice.js): heard from the TV itself, whatever voices the TV has. The name of a player is a recording of its own, played before the line */
 const vid=s=>{let h=2166136261;for(const x of s.replace(/[^א-ת0-9a-z]+/gi,' ').trim())h=Math.imul(h^x.charCodeAt(0),16777619);return(h>>>0).toString(36)};
-const clips=new Map,clip=id=>{let c=clips.get(id);if(!c){c=fetch('/voice/'+id+'.mp3?2').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(b=>ac.decodeAudioData(b));c.catch(()=>clips.delete(id));clips.set(id,c);if(clips.size>40)clips.delete(clips.keys().next().value)}return c};
+const clips=new Map,clip=id=>{let c=clips.get(id);if(!c){c=fetch('/voice/'+id+'.mp3?3').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(b=>ac.decodeAudioData(b));c.catch(()=>clips.delete(id));clips.set(id,c);if(clips.size>40)clips.delete(clips.keys().next().value)}return c};
 let playing=[],sayNo=0;const shut=()=>{sayNo++;playing.forEach(x=>{try{x.stop()}catch(e){}});playing=[]};
 /* s: the text, or a list of parts in order. False when a part was never recorded */
 function record(s){if(Net.isPhone()||typeof VOICE=='undefined')return false;const l=(Array.isArray(s)?s:[s]).filter(Boolean),ids=[];for(const x of l){const i=vid(x);if(VOICE.includes(i))ids.push(i);else if(!NAME.includes(x))return false}if(!ids.length)return false;
