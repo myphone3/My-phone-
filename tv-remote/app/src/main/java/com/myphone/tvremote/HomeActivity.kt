@@ -138,14 +138,37 @@ class HomeActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // בשניות הראשונות של ההדלקה האחסון של האפליקציות עוד נעול, ואנדרואיד מציג רק מסך בית שיודע לעלות ככה.
+        // אם לא היינו כזה - היה מופיע מסך היצרן. לכן מציגים רקע שלנו, ונטענים במלואנו ברגע שהאחסון נפתח.
+        if (getSystemService(android.os.UserManager::class.java)?.isUserUnlocked == false) {
+            locked = true
+            setContentView(View(this).apply {
+                background = GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(Color.parseColor("#F79AC0"), Color.parseColor("#B794F6"), Color.parseColor("#6D5BD0")),
+                )
+            })
+            main.post(waitUnlock)
+            return
+        }
         // מסך הבית רץ בתהליך נפרד (קל לסגור כשצריך זיכרון) - רק מעירים את השלט, שרץ בתהליך הראשי
         setContentView(buildScreen())
         // אחרי שהמסך כבר מוצג, כדי שלא יתחרו על המעבד בהדלקה
         main.postDelayed({ RemoteService.wake(this) }, 1500)
     }
 
+    private var locked = false
+    private val waitUnlock = object : Runnable {
+        override fun run() {
+            if (isFinishing || isDestroyed) return
+            if (getSystemService(android.os.UserManager::class.java)?.isUserUnlocked != false) recreate()
+            else main.postDelayed(this, 200)
+        }
+    }
+
     override fun onResume() {
         super.onResume()
+        if (locked) return
         Speed.auto(this)
         watchWifi()
         main.post(tick)
@@ -158,6 +181,7 @@ class HomeActivity : Activity() {
     }
 
     override fun onPause() {
+        if (locked) { super.onPause(); return }
         networkCallback?.let { cb -> try { getSystemService(ConnectivityManager::class.java)?.unregisterNetworkCallback(cb) } catch (e: Exception) { } }
         networkCallback = null
         main.removeCallbacks(wifiCheck)
@@ -173,6 +197,7 @@ class HomeActivity : Activity() {
      */
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
+        if (locked) return
         // הטלוויזיה כבתה כשהמסך שלנו פתוח: משאירים אותו מוכן, כדי שבהדלקה יופיע מיד
         if (level == TRIM_MEMORY_UI_HIDDEN && !(getSystemService(POWER_SERVICE) as android.os.PowerManager).isInteractive) return
         if (level >= TRIM_MEMORY_UI_HIDDEN && !hasWindowFocus()) releaseMemory()

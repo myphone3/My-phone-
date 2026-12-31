@@ -25,6 +25,7 @@ object RemoteCore {
         try { PowerWatch.start(app) } catch (t: Throwable) { Log.w("RemoteCore", "power", t) }
         AdbBridge.init(app)
         CursorOverlay.init(app)
+        try { WifiKeeper.start(app) } catch (t: Throwable) { Log.w("RemoteCore", "wifi", t) }
         CloudRelay.start(app)
         // שום תקלה בשיקוף לא תפיל את מסך הבית ואת השלט
         // השיקוף כבד לטעינה: נותנים קודם למסך הבית לעלות

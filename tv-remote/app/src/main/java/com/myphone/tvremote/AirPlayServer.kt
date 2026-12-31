@@ -107,6 +107,7 @@ object AirPlayServer {
         // Full HD או 4K) - ולכן קודם השיקוף היה מטושטש. לוקחים את הגודל הפיזי של המסך, עד 1920x1080.
         val (w, h) = screenSize()
         val fps = chooseFps(w, h)
+        requestedH = h
         val key = File(appContext.filesDir, "airplay_key.pem").absolutePath
         val guard = appContext.getSharedPreferences("airplay_guard", Context.MODE_PRIVATE)
         guard.edit().putBoolean("inflight", true).commit()
@@ -150,7 +151,40 @@ object AirPlayServer {
         }
         onLog("display ${pw}x$ph")
         // מסך HD (1366x768 וכד') מקבל 1280x720; כל מסך גדול יותר מקבל 1920x1080
-        return if (pw >= 1600) 1920 to 1080 else 1280 to 720
+        if (pw < 1600) return 1280 to 720
+        return if (sharpSupported()) 2560 to 1440 else 1920 to 1080
+    }
+
+    private var requestedH = 1080
+
+    /**
+     * סרטון בטלפון עומד תופס רק רצועה קטנה מהתמונה, וההגדלה שלו למסך מלא יוצאת מטושטשת. לכן מבקשים מהאייפון
+     * תמונה גדולה יותר (1440) - אם מפענח החומרה של הטלוויזיה תומך. אם היא לא עומדת בזה בפועל, חוזרים לבד ל-1080.
+     */
+    private fun sharpSupported(): Boolean {
+        if (appContext.getSharedPreferences("airplay_guard", Context.MODE_PRIVATE).getBoolean("sharp_off", false)) return false
+        return try {
+            android.media.MediaCodecList(android.media.MediaCodecList.REGULAR_CODECS).codecInfos.any { info ->
+                !info.isEncoder && info.supportedTypes.any { it.equals(MediaFormat.MIMETYPE_VIDEO_AVC, true) } &&
+                    Build.VERSION.SDK_INT >= 29 && info.isHardwareAccelerated &&
+                    try {
+                        val v = info.getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC).videoCapabilities
+                        v.areSizeAndRateSupported(2560, 1440, 30.0) && v.isSizeSupported(664, 1440)
+                    } catch (e: Exception) { false }
+            }
+        } catch (e: Exception) { false }
+    }
+
+    /** התמונה הגדולה לא עבדה טוב בטלוויזיה הזו: מהשיקוף הבא 1080. מחזיר true אם באמת היה מה להוריד. */
+    private fun sharpFailed(why: String): Boolean {
+        if (requestedH <= 1080) return false
+        val prefs = appContext.getSharedPreferences("airplay_guard", Context.MODE_PRIVATE)
+        if (!prefs.getBoolean("sharp_off", false)) {
+            onLog("back to 1080 ($why)")
+            prefs.edit().putBoolean("sharp_off", true).apply()
+            relaunchAfter = true
+        }
+        return true
     }
 
     /** 60 פריימים בשנייה (תנועה חלקה כמו ב-Apple TV) אם המפענח של הטלוויזיה עומד בזה, אחרת 30. */
@@ -302,6 +336,7 @@ object AirPlayServer {
 
     /** אין דרך להציג תמונה תקינה: מסיימים את השיקוף עם הודעה, במקום להראות קשקוש. */
     private fun giveUp(why: String) {
+        if (why != "cannot decrypt" && why != "screen opened too late") sharpFailed(why)
         onLog("mirroring ended: $why")
         relaunchAfter = true
         Thread({ stop() }, "airplay-giveup").start()
@@ -492,6 +527,7 @@ object AirPlayServer {
         val spsData = sps ?: return onLog("startDecoder: no sps")
         val ppsData = pps ?: return onLog("startDecoder: no pps")
         // קודם עם "השהיה נמוכה"; אם המפענח של הטלוויזיה לא מכיר את זה - בלי
+        var started = false
         for (lowLatency in listOf(true, false)) {
             var codec: MediaCodec? = null
             try {
@@ -508,6 +544,7 @@ object AirPlayServer {
                 codec.setVideoScalingMode(MediaCodec.VIDEO_SCALING_MODE_SCALE_TO_FIT)
                 codec.start()
                 decoder = codec
+                started = true
                 onLog("decoder started ${videoW}x$videoH lowLatency=$lowLatency ${codec.name}")
                 return
             } catch (e: Exception) {
@@ -516,6 +553,7 @@ object AirPlayServer {
                 decoder = null
             }
         }
+        if (!started && requestedH > 1080) giveUp("no decoder for ${videoW}x$videoH")
     }
 
     /** המסך נפתח באמצע: מתחילים מהפריים המלא האחרון ומריצים קדימה עד עכשיו. */
@@ -635,6 +673,7 @@ object AirPlayServer {
 
     /** הטלוויזיה לא עמדה ב-60 פריימים בשנייה - מעכשיו מבקשים 30 (חלק יותר בטלוויזיה חלשה). */
     private fun lowerFpsNextTime() {
+        if (sharpFailed("too slow")) return
         val prefs = appContext.getSharedPreferences("airplay_guard", Context.MODE_PRIVATE)
         if (prefs.getInt("fps", 60) != 30) {
             onLog("switching to 30fps for next sessions")

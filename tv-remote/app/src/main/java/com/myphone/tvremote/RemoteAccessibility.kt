@@ -20,7 +20,9 @@ class RemoteAccessibility : AccessibilityService() {
         super.onServiceConnected()
         instance = this
         // הטלוויזיה עכשיו עלתה: קודם כל המסך שלנו, ורק אחר כך שאר החלקים (שלט, שיקוף, אינטרנט)
-        val booted = android.os.SystemClock.elapsedRealtime() < 180_000
+        // גם אם השירות נסגר בזמן שהטלוויזיה הייתה כבויה ועלה רק אחרי שנדלקה - זו הדלקה לכל דבר
+        val missedWake = PowerWatch.missedWake(this)
+        val booted = android.os.SystemClock.elapsedRealtime() < 180_000 || missedWake
         if (booted) {
             markWake("service connected")
             if (homeTakeover(this)) openOurHome()
@@ -33,7 +35,7 @@ class RemoteAccessibility : AccessibilityService() {
         val handler = android.os.Handler(mainLooper)
         for (delay in listOf(800L, 2500L, 5000L, 9000L, 14000L, 20000L, 30000L, 45000L)) {
             handler.postDelayed({
-                if (isOriginalHome(foregroundPackage(), null, allowAnyClass = true) && !userChose()) {
+                if (isOriginalHome(foregroundPackage() ?: lastPkg, null, allowAnyClass = true) && !userChose()) {
                     lastHomeSwitch = 0
                     openOurHome()
                 }
@@ -51,10 +53,38 @@ class RemoteAccessibility : AccessibilityService() {
         // בדקה שאחרי הדלקה: כל מסך של היצרן נחשב מסך בית (יש טלוויזיות שמראות בהדלקה מסך "פתיחה" אחר),
         // חוץ ממה שבחרתם בעצמכם מתוך מסך הבית שלנו (למשל "טלוויזיה חיה")
         if (sinceWake() < CATCH_MS) note("$pkg/${event.className?.toString()?.substringAfterLast('.')}")
-        if (isOriginalHome(pkg, event.className?.toString(), allowAnyClass = catching())) openOurHome()
+        if (isOriginalHome(pkg, event.className?.toString(), allowAnyClass = catching()) || startupScreen(pkg)) openOurHome()
         if (pkg != null && pkg != "com.android.systemui") lastPkg = pkg
     }
     private var lastPkg: String? = null
+
+    /**
+     * ב-25 השניות הראשונות אחרי הדלקה, כל עוד לא בחרתם כלום: גם מסך של היצרן שהוא לא "מסך בית" רשמי
+     * (למשל מסך פתיחה, או "אין חיבור לרשת") מוחלף. לא נוגעים בטלוויזיה חיה / HDMI, בהודעות מערכת ובהתקנות.
+     * לכל היותר 6 פעמים בכל הדלקה, כדי לא להיכנס ל"מלחמה" עם הטלוויזיה.
+     */
+    private fun startupScreen(pkg: String?): Boolean {
+        if (pkg == null || pkg == packageName || sinceWake() > 25_000 || userChose() || !homeTakeover(this)) return false
+        if (startupWake != wokeAt) { startupWake = wokeAt; startupSwitches = 0 }
+        if (startupSwitches >= 6 || !vendorScreen(pkg)) return false
+        startupSwitches++
+        return true
+    }
+    private var startupWake = -1L
+    private var startupSwitches = 0
+    private val vendorScreens = mutableMapOf<String, Boolean>()
+    private fun vendorScreen(pkg: String): Boolean = vendorScreens.getOrPut(pkg) {
+        try {
+            val system = packageManager.getApplicationInfo(pkg, 0).flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM != 0
+            val protectedPkg = pkg == "android" || listOf("systemui", "permission", "packageinstaller", "setup", "provision", "inputmethod", "keyboard", "bluetooth", "phone")
+                .any { pkg.contains(it, true) }
+            val liveTv = packageManager.queryIntentServices(Intent("android.media.tv.TvInputService").setPackage(pkg), 0).isNotEmpty() ||
+                packageManager.queryIntentActivities(
+                    Intent(Intent.ACTION_VIEW).setDataAndType(android.net.Uri.parse("content://android.media.tv/channel/1"), "vnd.android.cursor.item/channel").setPackage(pkg), 0,
+                ).isNotEmpty()
+            system && !protectedPkg && !liveTv
+        } catch (e: Exception) { false }
+    }
 
     /** אחרי הדלקה, כל עוד לא בחרתם כלום: כל מסך של היצרן מוחלף, גם אם הוא קפץ מעל המסך שלנו */
     private fun catching(): Boolean {
@@ -73,7 +103,7 @@ class RemoteAccessibility : AccessibilityService() {
             val power = getSystemService(POWER_SERVICE) as android.os.PowerManager
             if (!power.isInteractive || !homeTakeover(this@RemoteAccessibility)) return
             val since = sinceWake()
-            val pkg = foregroundPackage()
+            val pkg = foregroundPackage() ?: lastPkg // יש מסכי יצרן ש"לא מספרים" מי הם - הולכים לפי מה שנפתח אחרון
             if (pkg != null && pkg != packageName && pkg in originalHomes(this@RemoteAccessibility) &&
                 (catching() || pureHome(pkg)) &&
                 !AirPlayServer.isActive && !MirrorServer.isActive) openOurHome()
@@ -86,8 +116,10 @@ class RemoteAccessibility : AccessibilityService() {
     private val pure = mutableMapOf<String, Boolean>()
     private fun pureHome(pkg: String) = pure.getOrPut(pkg) {
         try {
+            val homeScreens = packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage(pkg), android.content.pm.PackageManager.MATCH_DISABLED_COMPONENTS)
+                .map { it.activityInfo.name }.toSet()
             listOf(Intent.CATEGORY_LEANBACK_LAUNCHER, Intent.CATEGORY_LAUNCHER).none { c ->
-                packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(c).setPackage(pkg), 0).isNotEmpty()
+                packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(c).setPackage(pkg), 0).any { it.activityInfo.name !in homeScreens }
             } && packageManager.queryIntentServices(Intent("android.media.tv.TvInputService").setPackage(pkg), 0).isEmpty()
         } catch (e: Exception) { false }
     }

@@ -27,36 +27,61 @@ object HomeGuard {
     fun apply() {
         if (!::app.isInitialized || !RemoteAccessibility.homeTakeover(app)) return
         val pkg = app.packageName
-        AdbBridge.shell("cmd package set-home-activity $pkg/$pkg.HomeActivity")
-        val original = RemoteAccessibility.originalHome(app)?.substringBefore('/') ?: return
-        val alreadyHidden = prefs.getString("hidden_original", null) == original
-        if (!alreadyHidden && !safeToHide(original)) {
-            Log.i(TAG, "keeping $original enabled (not a plain launcher)")
-            return
+        // כל מסכי הבית של היצרן, לא רק הראשון: יש טלוויזיות עם אחד להדלקה ואחד רגיל
+        val homes = RemoteAccessibility.originalHomes(app)
+        AdbBridge.script { sh ->
+            val log = StringBuilder()
+            log.append("set-home: ${sh("cmd package set-home-activity $pkg/$pkg.HomeActivity")?.trim()}\n")
+            for (home in homes) {
+                if (!enabled(home)) { log.append("$home: already off\n"); continue }
+                if (!safeToHide(home)) { log.append("$home: kept (has other uses)\n"); continue }
+                // שומרים קודם, כדי שתמיד אפשר יהיה להחזיר
+                prefs.edit().putStringSet("hidden_set", hidden() + home).commit()
+                log.append("$home: ${sh("pm disable-user --user 0 $home")?.trim()?.take(160)}\n")
+            }
+            fun current() = sh("cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME")?.trim()?.lines()?.lastOrNull()
+            var now = current()
+            if (now?.startsWith("$pkg/") != true) {
+                // הבחירה לא "נתפסה": דרך נוספת, תפקיד מסך הבית של אנדרואיד
+                log.append("home is $now -> role: ${sh("cmd role add-role-holder --user 0 android.app.role.HOME $pkg")?.trim()?.take(160)}\n")
+                now = current()
+            }
+            log.append("home=$now")
+            Log.i(TAG, log.toString())
+            prefs.edit().putString("guard_log", log.toString()).apply()
         }
-        prefs.edit().putString("hidden_original", original).apply()
-        AdbBridge.shell("pm disable-user --user 0 $original")
     }
+
+    fun report(): String = if (::app.isInitialized) prefs.getString("guard_log", null).orEmpty() else ""
+
+    private fun hidden(): Set<String> =
+        prefs.getStringSet("hidden_set", emptySet()).orEmpty() + listOfNotNull(prefs.getString("hidden_original", null))
+
+    private fun enabled(pkg: String): Boolean = try {
+        app.packageManager.getApplicationInfo(pkg, PackageManager.MATCH_DISABLED_COMPONENTS).enabled
+    } catch (e: Exception) { false }
 
     /** מחזירים את מסך הבית של היצרן (כפתור "מסך הבית המקורי"). */
     fun restore(original: String?) {
-        val hidden = prefs.getString("hidden_original", null)
-        if (hidden != null && SAFE.matches(hidden)) AdbBridge.shell("pm enable $hidden")
-        prefs.edit().remove("hidden_original").apply()
+        for (pkg in hidden()) if (SAFE.matches(pkg)) AdbBridge.shell("pm enable $pkg")
+        prefs.edit().remove("hidden_original").remove("hidden_set").apply()
         if (original != null && SAFE.matches(original)) AdbBridge.shell("cmd package set-home-activity $original")
     }
 
     private fun safeToHide(pkg: String): Boolean {
         if (!SAFE.matches(pkg) || pkg == app.packageName) return false
         if (pkg in NEVER_HIDE || pkg.startsWith("com.android.systemui")) return false
+        if (pkg.contains("setup", true) || pkg.contains("provision", true)) return false // אשף ההתקנה של הטלוויזיה
         val pm = app.packageManager
         return try {
             // חבילה שמספקת ערוצי טלוויזיה / כניסות HDMI - משאירים
             if (pm.queryIntentServices(Intent("android.media.tv.TvInputService").setPackage(pkg), 0).isNotEmpty()) return false
             // חבילה שיש בה גם אפליקציה שמופיעה ברשימה (למשל "טלוויזיה חיה") - משאירים
+            // (אייקון שפותח את מסך הבית עצמו לא נחשב אפליקציה)
+            val homeScreens = pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage(pkg), PackageManager.MATCH_DISABLED_COMPONENTS).map { it.activityInfo.name }.toSet()
             for (category in listOf(Intent.CATEGORY_LEANBACK_LAUNCHER, Intent.CATEGORY_LAUNCHER)) {
                 val launchers = pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(category).setPackage(pkg), PackageManager.MATCH_DISABLED_COMPONENTS)
-                if (launchers.isNotEmpty()) return false
+                if (launchers.any { it.activityInfo.name !in homeScreens }) return false
             }
             true
         } catch (e: Exception) {

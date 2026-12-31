@@ -109,6 +109,11 @@ object AdbBridge {
 
     fun shell(command: String) = worker.execute { run(command) }
 
+    /** כמה פקודות ברצף ברקע, עם התשובות שלהן. מותר לקרוא גם מתוך ה-thread של ה-ADB עצמו. */
+    fun script(block: ((String) -> String?) -> Unit) = worker.execute {
+        try { block { command -> run(command) } } catch (e: Exception) { Log.w(TAG, "script", e) }
+    }
+
     /** מריץ פקודה ומחכה לתשובה (עד 20 שניות). */
     fun shellSync(command: String): String? = try {
         worker.submit(Callable { run(command) }).get(20, TimeUnit.SECONDS)

@@ -65,4 +65,5 @@ dependencies {
     implementation("dev.mobile:dadb:1.2.10")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("com.google.zxing:core:3.5.3")
+    testImplementation("junit:junit:4.13.2")
 }

@@ -20,6 +20,16 @@ object PowerWatch {
     /** מה היה פתוח כשהטלוויזיה כבתה - אם זה חוזר לבד אחרי ההדלקה, מחליפים למסך הבית שלנו */
     private var beforeOff: String? = null
 
+    private fun prefs(c: Context) = c.getSharedPreferences("power", Context.MODE_PRIVATE)
+
+    /** המסך כבה כשהיינו חיים, ונדלק בלי שראינו (האפליקציה נסגרה בהמתנה) */
+    fun missedWake(c: Context): Boolean {
+        val on = (c.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager).isInteractive
+        if (!on || !prefs(c).getBoolean("off", false)) return false
+        prefs(c).edit().putBoolean("off", false).apply()
+        return true
+    }
+
     fun start(context: Context) {
         if (registered) return
         registered = true
@@ -32,6 +42,7 @@ object PowerWatch {
             override fun onReceive(c: Context, intent: Intent) {
                 when (intent.action) {
                     Intent.ACTION_SCREEN_OFF -> {
+                        prefs(app).edit().putBoolean("off", true).apply()
                         beforeOff = RemoteAccessibility.instance?.foregroundPackage()
                         main.removeCallbacksAndMessages(null)
                         // מכינים את מסך הבית שלנו כבר בכיבוי: בהדלקה הבאה הוא כבר על המסך, מיד ובלי אינטרנט
@@ -53,6 +64,8 @@ object PowerWatch {
     }
 
     private fun onScreenOn(app: Context) {
+        prefs(app).edit().putBoolean("off", false).apply()
+        WifiKeeper.wake()
         // אחרי המתנה הטלוויזיה לפעמים "נעלמת" לאייפון (השידור ברשת נרדם) - מעירים את השיקוף מחדש
         main.postDelayed({ if (!AirPlayServer.isActive) AirPlayServer.restart() }, 4000)
         if (!RemoteAccessibility.homeTakeover(app)) return

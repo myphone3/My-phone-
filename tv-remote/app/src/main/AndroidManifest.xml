@@ -57,6 +57,7 @@
 
         <activity
             android:name=".HomeActivity"
+            android:directBootAware="true"
             android:process=":home"
             android:excludeFromRecents="true"
             android:exported="true"
