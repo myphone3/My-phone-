@@ -55,7 +55,7 @@ class ZoomFinderTest {
     @Test fun parsesSavedNetworks() {
         val out = "Network Id      SSID                         Security type\n" +
             "%-12d %-32s %-4s\n".format(0, "My Home WiFi", "wpa2-psk^") + "%-12d %-32s %-4s\n".format(3, "הבית שלנו", "wpa2-psk/wpa3-sae^")
-        assertEquals(listOf("My Home WiFi", "הבית שלנו"), WifiKeeper.parseSaved(out))
-        assertEquals(emptyList<String>(), WifiKeeper.parseSaved("No networks"))
+        assertEquals(listOf(0 to "My Home WiFi", 3 to "הבית שלנו"), WifiKeeper.parseSaved(out))
+        assertEquals(emptyList<Pair<Int, String>>(), WifiKeeper.parseSaved("No networks"))
     }
 }

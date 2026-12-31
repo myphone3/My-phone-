@@ -24,7 +24,7 @@ import android.widget.TextView
  * הגדלה אוטומטית: מסך של אייפון צר וארוך יותר ממסך טלוויזיה, ולכן סרטון (למשל מטלגרם) מופיע קטן
  * עם פסים שחורים מסביב. פעמיים בשנייה בודקים תמונה קטנה מהשיקוף: אם יש פסים שחורים מסביב לסרטון -
  * מגדילים בדיוק את הסרטון למסך מלא. כשהפסים נעלמים - חוזרים לתמונה המלאה.
- * OK בשלט מחליף בין "הגדלה אוטומטית" ל"תמיד כל המסך של הטלפון".
+ * OK בשלט מחליף: הגדלה אוטומטית / מילוי כל המסך / כל המסך של הטלפון. חץ למעלה ולמטה: בהירות.
  */
 class MirrorActivity : Activity(), MirrorServer.Screen {
 
@@ -39,9 +39,16 @@ class MirrorActivity : Activity(), MirrorServer.Screen {
 
     /** החלק של התמונה שמוצג כרגע על כל המסך (ביחידות של 0..1 מהתמונה). null = כל התמונה */
     private var crop: FloatArray? = null
+    /** החישוב רץ ברקע (copyHandler), כדי שהמסך והשלט יגיבו מיד גם בטלוויזיה חלשה */
     private val finder = ZoomFinder()
-    /** תמיד מתחיל דלוק. OK בשלט מכבה רק לשיקוף הנוכחי - כדי שלחיצה בטעות לא תשאיר את כל השיקופים הבאים קטנים */
-    private var autoZoom = true
+    @Volatile private var zoomRound = 0
+    @Volatile private var sampling = false
+    /** תמיד מתחיל באוטומטי. OK בשלט משנה רק לשיקוף הנוכחי - כדי שלחיצה בטעות לא תשאיר את כל השיקופים הבאים קטנים */
+    private var mode = AUTO
+    private val autoZoom get() = mode != WHOLE
+    /** null = הטלוויזיה לא תומכת, ומציגים ישירות כמו קודם */
+    private var renderer: MirrorRenderer? = null
+    private var brightness = 1
 
     private val copyThread = HandlerThread("mirror-zoom").apply { start() }
     private val copyHandler = Handler(copyThread.looper)
@@ -50,8 +57,11 @@ class MirrorActivity : Activity(), MirrorServer.Screen {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        brightness = getSharedPreferences("mirror", MODE_PRIVATE).getInt("brightness", 1).coerceIn(0, GAMMA.size - 1)
         root = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
         surfaceView = SurfaceView(this)
+        val (outW, outH) = outputSize()
+        surfaceView.holder.setFixedSize(outW, outH)
         root.addView(surfaceView, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT, Gravity.CENTER))
         hint = TextView(this).apply {
             text = "מתחבר לטלפון…"
@@ -75,14 +85,21 @@ class MirrorActivity : Activity(), MirrorServer.Screen {
         surfaceView.holder.addCallback(object : SurfaceHolder.Callback {
             override fun surfaceCreated(holder: SurfaceHolder) {
                 hasSurface = true
-                MirrorServer.attach(holder.surface)
-                AirPlayServer.attach(holder.surface)
+                renderer = MirrorRenderer.create(holder.surface, outW, outH)
+                AirPlayServer.onLog("mirror screen ${root.width}x${root.height} out=${outW}x$outH gl=${renderer != null}")
+                renderer?.setGamma(GAMMA[brightness])
+                val target = renderer?.input ?: holder.surface
+                MirrorServer.attach(target)
+                AirPlayServer.attach(target)
+                layoutVideo()
             }
             override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {}
             override fun surfaceDestroyed(holder: SurfaceHolder) {
                 hasSurface = false
                 MirrorServer.attach(null)
                 AirPlayServer.attach(null)
+                renderer?.release()
+                renderer = null
             }
         })
     }
@@ -108,14 +125,13 @@ class MirrorActivity : Activity(), MirrorServer.Screen {
     override fun onVideoSize(width: Int, height: Int) {
         if (width != videoW || height != videoH) {
             // סיבוב / אפליקציה אחרת - מתחילים בלי הגדלה, והבדיקה הבאה תחליט מחדש
-            crop = null
-            finder.reset()
+            resetZoom()
         }
         videoW = width
         videoH = height
         hint.visibility = View.GONE
-        // המשטח בגודל הווידאו עצמו; המסך מגדיל אותו (חוסך זיכרון ועבודה)
-        if (width > 0 && height > 0) surfaceView.holder.setFixedSize(width, height)
+        // בלי הציור שלנו: המשטח בגודל הווידאו עצמו, והמסך מגדיל אותו
+        if (hasSurface && renderer == null && width > 0 && height > 0) surfaceView.holder.setFixedSize(width, height)
         root.post { layoutVideo() }
     }
 
@@ -131,12 +147,21 @@ class MirrorActivity : Activity(), MirrorServer.Screen {
         val ch = (c[3] - c[1]) * h
         val fit = minOf(sw / cw, sh / ch)
         val fill = maxOf(sw / cw, sh / ch)
-        // סרטון שכמעט מתאים למסך: ממלאים עד הקצה (חותכים לכל היותר 10%) במקום להשאיר מסגרת שחורה דקה
-        val scale = if (crop != null && fit / fill >= 0.9f) fill else fit
+        // סרטון שכמעט מתאים למסך: ממלאים עד הקצה (חותכים לכל היותר 12%) במקום להשאיר מסגרת שחורה דקה.
+        // במצב "מילוי" ממלאים גם כשצריך לחתוך יותר - אבל לא מסך עומד של טלפון, שהיה נשאר ממנו רק פס
+        val keep = fit / fill
+        val scale = if ((crop != null && keep >= 0.88f) || (mode == FILL && keep >= 0.6f)) fill else fit
         val vw = w * scale
         val vh = h * scale
         val cx = (c[0] + c[2]) / 2 * vw
         val cy = (c[1] + c[3]) / 2 * vh
+        renderer?.let { r ->
+            val l = (sw / 2 - cx) / sw
+            val t = (sh / 2 - cy) / sh
+            r.setPlace(l, t, l + vw / sw, t + vh / sh)
+            return
+        }
+        if (!hasSurface) return
         val params = FrameLayout.LayoutParams(vw.toInt(), vh.toInt(), Gravity.TOP or Gravity.LEFT).apply {
             leftMargin = (sw / 2 - cx).toInt()
             topMargin = (sh / 2 - cy).toInt()
@@ -149,18 +174,21 @@ class MirrorActivity : Activity(), MirrorServer.Screen {
     private val checkBars = object : Runnable {
         override fun run() {
             main.postDelayed(this, 500)
-            if (!autoZoom || !hasSurface || videoW <= 0 || videoH <= 0) return
-            val bw = if (videoW >= videoH) 96 else 54
+            if (!autoZoom || !hasSurface || videoW <= 0 || videoH <= 0 || sampling) return
+            val round = zoomRound
+            // מספיק עדין כדי למצוא את הקצה של הסרטון בדיוק, בלי להשאיר פס שחור דק
+            val bw = if (videoW >= videoH) 192 else 120
             val bh = (bw * videoH.toFloat() / videoW).toInt().coerceAtLeast(16)
+            renderer?.let { r ->
+                r.sample(bw, bh) { lit -> sampling = true; copyHandler.post { onSample(lit, bw, bh, round) } }
+                return
+            }
             val bmp = sample?.takeIf { it.width == bw && it.height == bh && !it.isRecycled }
                 ?: Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888).also { sample?.recycle(); sample = it }
-            val forW = videoW
-            val forH = videoH
             try {
                 PixelCopy.request(surfaceView, bmp, { result ->
                     if (result == PixelCopy.SUCCESS) {
-                        val lit = litMask(bmp)
-                        main.post { onSample(lit, bw, bh, forW, forH) }
+                        onSample(litMask(bmp), bw, bh, round)
                     }
                 }, copyHandler)
             } catch (e: Exception) {
@@ -174,16 +202,25 @@ class MirrorActivity : Activity(), MirrorServer.Screen {
         return BooleanArray(px.size) { val p = px[it]; maxOf((p shr 16) and 0xff, (p shr 8) and 0xff, p and 0xff) > 20 }
     }
 
-    private fun onSample(lit: BooleanArray, w: Int, h: Int, forW: Int, forH: Int) {
-        // תמונה שצולמה לפני שהטלפון הסתובב - לא רלוונטית
-        if (isFinishing || !autoZoom || forW != videoW || forH != videoH) return
-        if (finder.feed(lit, w, h)) {
-            crop = finder.crop?.let { c ->
-                val m = 0.003f // קצת פנימה, כדי שלא יישאר קו שחור דק בקצה
-                floatArrayOf(c[0] + m, c[1] + m, c[2] - m, c[3] - m)
+    /** רץ ברקע */
+    private fun onSample(lit: BooleanArray, w: Int, h: Int, round: Int) {
+        try {
+            if (round != zoomRound) return // הטלפון הסתובב או שהמצב השתנה בינתיים
+            if (!finder.feed(lit, w, h)) return
+            val m = 0.003f // קצת פנימה, כדי שלא יישאר קו שחור דק בקצה
+            val next = finder.crop?.let { c -> floatArrayOf(c[0] + m, c[1] + m, c[2] - m, c[3] - m) }
+            main.post {
+                if (round == zoomRound && !isFinishing) { crop = next; layoutVideo() }
             }
-            layoutVideo()
+        } finally {
+            sampling = false
         }
+    }
+
+    private fun resetZoom() {
+        zoomRound++
+        crop = null
+        copyHandler.post { finder.reset() }
     }
 
     // ===== שלט =====
@@ -193,20 +230,44 @@ class MirrorActivity : Activity(), MirrorServer.Screen {
             if (event.repeatCount == 0) toggleZoom()
             return true
         }
+        if (keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+            changeBrightness(if (keyCode == KeyEvent.KEYCODE_DPAD_UP) 1 else -1)
+            return true
+        }
         return super.onKeyDown(keyCode, event)
     }
 
     fun toggleZoom() {
-        autoZoom = !autoZoom
-        if (!autoZoom) {
-            crop = null
-            layoutVideo()
-        }
-        finder.reset()
-        badge.text = if (autoZoom) "הגדלה אוטומטית של סרטונים: פועל" else "הגדלה אוטומטית: כבוי · כל המסך של הטלפון"
+        mode = (mode + 1) % 3
+        resetZoom()
+        layoutVideo()
+        showBadge(when (mode) {
+            AUTO -> "הגדלה אוטומטית של סרטונים"
+            FILL -> "מילוי כל המסך (הקצוות נחתכים קצת)"
+            else -> "כל המסך של הטלפון, בלי הגדלה"
+        })
+    }
+
+    private fun changeBrightness(step: Int) {
+        if (renderer == null) return showBadge("אי אפשר לשנות בהירות בטלוויזיה הזו")
+        brightness = (brightness + step).coerceIn(0, GAMMA.size - 1)
+        getSharedPreferences("mirror", MODE_PRIVATE).edit().putInt("brightness", brightness).apply()
+        renderer?.setGamma(GAMMA[brightness])
+        showBadge("בהירות השיקוף: ${brightness + 1} מתוך ${GAMMA.size}")
+    }
+
+    private fun showBadge(message: String) {
+        badge.text = message
         badge.visibility = View.VISIBLE
         main.removeCallbacks(hideBadge)
         main.postDelayed(hideBadge, 2500)
+    }
+
+    /** גודל הציור: כמו המסך האמיתי, עד Full HD (יותר מזה רק מכביד) */
+    private fun outputSize(): Pair<Int, Int> {
+        @Suppress("DEPRECATION")
+        val m = windowManager.defaultDisplay.mode
+        return if (maxOf(m.physicalWidth, m.physicalHeight) >= 1600) 1920 to 1080 else 1280 to 720
     }
 
     private val hideBadge = Runnable { badge.visibility = View.GONE }
@@ -237,6 +298,11 @@ class MirrorActivity : Activity(), MirrorServer.Screen {
     }
 
     companion object {
+        private const val AUTO = 0
+        private const val FILL = 1
+        private const val WHOLE = 2
+        private val GAMMA = floatArrayOf(1f, 0.85f, 0.73f, 0.63f, 0.54f)
+
         /** המסך הפתוח כרגע - כדי שכפתור "זום" בטלפון יוכל להחליף מצב */
         @Volatile var current: MirrorActivity? = null
             private set

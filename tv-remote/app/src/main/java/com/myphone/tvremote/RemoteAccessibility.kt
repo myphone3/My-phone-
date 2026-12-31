@@ -66,7 +66,7 @@ class RemoteAccessibility : AccessibilityService() {
     private fun startupScreen(pkg: String?): Boolean {
         if (pkg == null || pkg == packageName || sinceWake() > 25_000 || userChose() || !homeTakeover(this)) return false
         if (startupWake != wokeAt) { startupWake = wokeAt; startupSwitches = 0 }
-        if (startupSwitches >= 6 || !vendorScreen(pkg)) return false
+        if (startupSwitches >= 6 || !vendorScreen(pkg) || DirectCast.isCastApp(pkg)) return false
         startupSwitches++
         return true
     }
@@ -143,7 +143,7 @@ class RemoteAccessibility : AccessibilityService() {
     private val homeClasses = mutableMapOf<String, Set<String>>()
 
     private fun openOurHome() {
-        if (AirPlayServer.isActive || MirrorServer.isActive) return // לא קופצים באמצע שיקוף
+        if (AirPlayServer.isActive || MirrorServer.isActive || DirectCast.isCastApp(foregroundPackage())) return // לא קופצים באמצע שיקוף
         val now = android.os.SystemClock.uptimeMillis()
         if (now - lastHomeSwitch < 400) return
         lastHomeSwitch = now

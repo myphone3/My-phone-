@@ -88,7 +88,7 @@ object PowerWatch {
     }
 
     private fun openHome(app: Context) {
-        if (AirPlayServer.isActive || MirrorServer.isActive) return
+        if (AirPlayServer.isActive || MirrorServer.isActive || DirectCast.isCastApp(RemoteAccessibility.instance?.foregroundPackage())) return
         try {
             (RemoteAccessibility.instance ?: app).startActivity(
                 Intent(app, HomeActivity::class.java)

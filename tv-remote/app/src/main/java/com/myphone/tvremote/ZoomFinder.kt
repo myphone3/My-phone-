@@ -33,15 +33,13 @@ class ZoomFinder {
         if (lit.none { it }) return false // הכול שחור - לא לומדים מזה כלום
         recent.addLast(lit)
         while (recent.size > KEEP) recent.removeFirst()
-        val union = BooleanArray(lit.size) { i -> recent.any { it[i] } }
-
         val now = crop
         if (now != null) {
             // רק מה שמחוץ לסרטון קובע
             if (litOutside(lit, now) < OUTSIDE_MAX) { outside = 0; return false }
             if (++outside < RELEASE_AFTER) return false
             // אולי זה פשוט סרטון אחר / גדול יותר: עוברים אליו ישר, בלי לקפוץ קודם לתמונה הקטנה
-            val next = find(union)
+            val next = find(union())
             outside = 0
             candidate = null
             candidateCount = 0
@@ -51,7 +49,7 @@ class ZoomFinder {
             return true
         }
 
-        val found = find(union)
+        val found = find(union())
         if (found == null) { candidate = null; candidateCount = 0; return false }
         if (same(found, candidate)) candidateCount++ else candidateCount = 1
         candidate = found
@@ -61,6 +59,13 @@ class ZoomFinder {
         candidateCount = 0
         outside = 0
         return true
+    }
+
+    /** כל מה שהיה מואר בשניות האחרונות */
+    private fun union(): BooleanArray {
+        val out = BooleanArray(w * h)
+        for (frame in recent) for (i in out.indices) if (frame[i]) out[i] = true
+        return out
     }
 
     /** הגוש המואר הגדול ביותר, אם הוא נראה כמו סרטון: מלבן שוכב ומלא, וכמעט הכול מסביבו שחור. */

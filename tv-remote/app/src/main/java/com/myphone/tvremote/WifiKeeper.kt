@@ -22,7 +22,7 @@ object WifiKeeper {
 
     private var offlineSince = 0L
     private var seen = 0
-    private var lastToggle = 0L
+    private var joins = 0
     private var toggles = 0
     private var enabledOnce = false
     private var weTurnedOff = false
@@ -50,7 +50,7 @@ object WifiKeeper {
     /** הטלוויזיה נדלקה: מחפשים מיד */
     fun wake() {
         val h = handler ?: return
-        h.post { enabledOnce = false; toggles = 0; lastToggle = 0; offlineSince = 0 }
+        h.post { enabledOnce = false; toggles = 0; joins = 0; offlineSince = 0 }
         h.removeCallbacks(loop)
         h.postDelayed(loop, 1500)
     }
@@ -69,9 +69,10 @@ object WifiKeeper {
         if (!(app.getSystemService(Context.POWER_SERVICE) as PowerManager).isInteractive) return 60_000
         if (connected()) {
             if (offlineSince != 0L) note("connected")
-            offlineSince = 0; seen = 0; toggles = 0; weTurnedOff = false
+            offlineSince = 0; seen = 0; toggles = 0; joins = 0; weTurnedOff = false
             return 10_000
         }
+        if (DirectCast.active(app.packageName)) { note("direct cast (Smart View) - not touching wifi"); seen = 0; return 10_000 }
         val now = SystemClock.elapsedRealtime()
         if (offlineSince == 0L) { offlineSince = now; note("offline - searching") }
         if (!AdbBridge.connected) { note("waiting for adb"); AdbBridge.retryQuietly(); return 5000 }
@@ -92,24 +93,29 @@ object WifiKeeper {
         if (connected()) return 1000
         val saved = parseSaved(AdbBridge.shellSync("cmd wifi list-networks"))
         val scan = AdbBridge.shellSync("cmd wifi list-scan-results").orEmpty()
-        val visible = saved.filter { scan.contains(it) }
+        val visible = saved.filter { scan.contains(it.second) }
         note("saved=${saved.size} visible=${visible.size}")
         if (visible.isEmpty()) { seen = 0; return 6000 }
 
-        // רשת שמורה נמצאת לידנו, ובכל זאת אנדרואיד לא מתחבר (קורה אחרי ניתוק או ניסיון שנכשל: הוא "חוסם" אותה לזמן מה).
-        // כיבוי והדלקה של ה-WiFi מאפסים את החסימה. לא עושים את זה כשמסך ההגדרות פתוח.
+        // רשת שמורה נמצאת לידנו, ובכל זאת אנדרואיד לא מתחבר אליה לבד (למשל כי פעם לא היה בה אינטרנט, ואז הוא חוסם
+        // אותה לתמיד). מתחברים אליה בעצמנו, כמו לחיצה עליה בהגדרות. לא כשמסך ההגדרות פתוח - אולי בוחרים שם רשת.
         seen++
-        val gap = if (toggles < 4) 45_000L else 600_000L
-        val inSettings = RemoteAccessibility.instance?.foregroundPackage()?.contains("settings") == true
-        if (seen >= 3 && !inSettings && (lastToggle == 0L || now - lastToggle > gap)) {
-            lastToggle = now
+        if (RemoteAccessibility.instance?.foregroundPackage()?.contains("settings") == true) return 6000
+        if (seen < 2) return 4000
+        val (id, name) = visible[joins++ % visible.size]
+        val result = AdbBridge.shellSync("CLASSPATH=${app.applicationInfo.sourceDir} app_process /system/bin com.myphone.tvremote.WifiAgent $id")
+        note("joining $name: ${result?.trim()?.take(120)}")
+        for (i in 0 until 12) { Thread.sleep(1000); if (connected()) return 500 }
+
+        // גם זה לא עזר כמה פעמים: מפעילים מחדש את ה-WiFi. רק ממסך הבית שלנו - מסך אחר יכול להיות שיקוף שמחכה לטלפון
+        val atHome = RemoteAccessibility.instance?.foregroundPackage() == app.packageName
+        if (joins % 4 == 0 && toggles < 3 && atHome && !DirectCast.active(app.packageName)) {
             toggles++
-            seen = 0
             weTurnedOff = true
-            note("saved network nearby but not joined - restarting wifi ($toggles)")
+            note("restarting wifi ($toggles)")
             AdbBridge.shellSync("cmd wifi set-wifi-enabled disabled; sleep 2; cmd wifi set-wifi-enabled enabled")
         }
-        return 6000
+        return if (joins < 10) 8000 else 60_000 // סיסמה שהשתנתה וכד': לא מציקים לטלוויזיה בלי סוף
     }
 
     private fun connected(): Boolean {
@@ -123,10 +129,10 @@ object WifiKeeper {
     }
 
     /** שורות כמו: "0            My Home WiFi                     wpa2-psk^" */
-    internal fun parseSaved(out: String?): List<String> = out.orEmpty().lines().mapNotNull { line ->
+    internal fun parseSaved(out: String?): List<Pair<Int, String>> = out.orEmpty().lines().mapNotNull { line ->
         val m = ROW.find(line.trimEnd()) ?: return@mapNotNull null
-        m.groupValues[1].trim().removeSurrounding("\"").takeIf { it.isNotEmpty() }
+        m.groupValues[2].trim().removeSurrounding("\"").takeIf { it.isNotEmpty() }?.let { m.groupValues[1].toInt() to it }
     }.distinct()
 
-    private val ROW = Regex("^\\d+\\s+(.+)\\s+\\S+$")
+    private val ROW = Regex("^(\\d+)\\s+(.+)\\s+\\S+$")
 }

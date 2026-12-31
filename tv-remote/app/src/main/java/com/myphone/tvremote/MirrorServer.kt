@@ -214,6 +214,9 @@ object MirrorServer {
                 try {
                     val format = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, width, height)
                     format.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, 2 shl 20)
+                    // הגדרות הווידאו נכנסות כבר בהפעלה. כשנשלחו אחריה, טלוויזיה איטית פספסה אותן - והמסך נשאר שחור
+                    format.setByteBuffer("csd-0", java.nio.ByteBuffer.wrap(c))
+                    if (Build.VERSION.SDK_INT >= 31) format.setInteger(MediaFormat.KEY_ALLOW_FRAME_DROP, 0)
                     if (lowLatency) {
                         if (Build.VERSION.SDK_INT >= 30) format.setInteger(MediaFormat.KEY_LOW_LATENCY, 1)
                         format.setInteger(MediaFormat.KEY_PRIORITY, 0)
@@ -223,7 +226,6 @@ object MirrorServer {
                     codec.start()
                     decoder = codec
                     note("decoder started ${width}x$height lowLatency=$lowLatency ${codec.name}")
-                    feed(c, 0, MediaCodec.BUFFER_FLAG_CODEC_CONFIG)
                     return
                 } catch (e: Exception) {
                     note("decoder failed lowLatency=$lowLatency ${width}x$height: $e")
@@ -240,7 +242,7 @@ object MirrorServer {
         private fun feed(data: ByteArray, pts: Long, flags: Int) {
             val codec = decoder ?: return
             try {
-                val index = codec.dequeueInputBuffer(20_000)
+                val index = codec.dequeueInputBuffer(100_000)
                 if (index >= 0) {
                     val buffer = codec.getInputBuffer(index) ?: return
                     buffer.clear()

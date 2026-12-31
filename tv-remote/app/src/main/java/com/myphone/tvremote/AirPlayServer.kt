@@ -163,6 +163,10 @@ object AirPlayServer {
      */
     private fun sharpSupported(): Boolean {
         if (appContext.getSharedPreferences("airplay_guard", Context.MODE_PRIVATE).getBoolean("sharp_off", false)) return false
+        // תמונה גדולה צריכה גם יותר זיכרון: בטלוויזיה עם מעט זיכרון זה מה שיתקע אותה
+        val mem = android.app.ActivityManager.MemoryInfo()
+        (appContext.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager).getMemoryInfo(mem)
+        if (mem.totalMem < 1700L * 1024 * 1024) return false
         return try {
             android.media.MediaCodecList(android.media.MediaCodecList.REGULAR_CODECS).codecInfos.any { info ->
                 !info.isEncoder && info.supportedTypes.any { it.equals(MediaFormat.MIMETYPE_VIDEO_AVC, true) } &&
@@ -535,6 +539,7 @@ object AirPlayServer {
                 format.setByteBuffer("csd-0", ByteBuffer.wrap(spsData))
                 format.setByteBuffer("csd-1", ByteBuffer.wrap(ppsData))
                 format.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, 2 shl 20)
+                if (Build.VERSION.SDK_INT >= 31) format.setInteger(MediaFormat.KEY_ALLOW_FRAME_DROP, 0)
                 if (lowLatency) {
                     if (Build.VERSION.SDK_INT >= 30) format.setInteger(MediaFormat.KEY_LOW_LATENCY, 1)
                     format.setInteger(MediaFormat.KEY_PRIORITY, 0)
@@ -692,7 +697,8 @@ object AirPlayServer {
             var h = f.getInteger(MediaFormat.KEY_HEIGHT)
             if (f.containsKey("crop-right") && f.containsKey("crop-left")) w = f.getInteger("crop-right") - f.getInteger("crop-left") + 1
             if (f.containsKey("crop-bottom") && f.containsKey("crop-top")) h = f.getInteger("crop-bottom") - f.getInteger("crop-top") + 1
-            onLog("shown size ${w}x$h")
+            fun opt(k: String) = if (f.containsKey(k)) f.getInteger(k) else -1
+            onLog("shown size ${w}x$h range=${opt(MediaFormat.KEY_COLOR_RANGE)} standard=${opt(MediaFormat.KEY_COLOR_STANDARD)} transfer=${opt(MediaFormat.KEY_COLOR_TRANSFER)}")
             shownSize = w to h
             main.post { screen?.onVideoSize(w, h) }
         } catch (e: Exception) { }
