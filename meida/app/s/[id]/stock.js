@@ -2,9 +2,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Sheet from '@/components/Sheet';
 import CoLogo from '@/components/CoLogo';
+import Pic from '@/components/Pic';
 import { SeenLine } from '@/components/Seen';
 import { api, errText } from '@/lib/api';
 import { STOCK_ST, LAB_PARTS, labPart, labDevice, stockSt, norm, timeAgo, waHref } from '@/lib/kb';
+import { useSite, searchSite, siteCompany } from '@/lib/site';
 
 const OPEN = ['out', 'low'];
 const placeOf = (x) => (x.place === 'lab' ? 'lab' : 'shop');
@@ -26,6 +28,61 @@ function QtyPicker({ qty, setQty }) {
       <button className="btn" onClick={() => setQty(Math.min(999, qty + 1))} aria-label="יותר">+</button>
       <button className="btn sm" style={{ marginInlineStart: 6 }} onClick={() => setQty(null)}>בלי כמות</button>
     </div>
+  );
+}
+
+// מוצרים מהאתר שמתאימים למה שהוקלד. רק קוראים מהאתר, לא משנים בו כלום
+function SiteResults({ items, onPick }) {
+  if (!items.length) return null;
+  return (
+    <div className="site-res">
+      <div className="muted small">מהאתר: לחיצה ממלאת שם, חברה ותמונה</div>
+      <div className="sl-list">
+        {items.map((p) => (
+          <button key={p.id} type="button" className="site-r" onClick={() => onPick(p)}>
+            <span className="site-ph"><Pic src={p.img} /></span>
+            <span className="grow"><b>{p.name}</b>{p.brand && <small>{p.brand}</small>}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// חברה מהאתר שעוד לא קיימת באפליקציה — נוצרת עם הלוגו שלה
+async function makeCompany(ctx, fresh) {
+  const t = await api.saveTag(ctx.shopId, { kind: 'company', name: fresh.name, logo_url: fresh.logo });
+  ctx.applyTags([t]);
+  return t.id;
+}
+
+// מוצר שכבר רשום בלי תמונה: בוחרים אותו מהאתר והפרטים מתמלאים
+export function StockSite({ ctx, id }) {
+  const x = ctx.stock.find((y) => y.id === id);
+  const site = useSite();
+  const [q, setQ] = useState(x?.name || '');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const items = useMemo(() => searchSite(site, q, 12), [site, q]);
+  if (!x) return null;
+  async function pick(p) {
+    if (busy) return;
+    setBusy(true); setErr('');
+    try {
+      const c = siteCompany(ctx.companies, p, site);
+      const co = c?.id || (c?.fresh ? await makeCompany(ctx, c.fresh) : '');
+      const r = await api.saveStock(ctx.shopId, { id: x.id, status: x.status, name: p.name, photo: p.img, ...(co ? { company_id: co } : {}) });
+      ctx.apply('stock', r); ctx.toast('הפרטים הושלמו ✓'); ctx.close();
+    } catch (e) { setErr(errText(e)); setBusy(false); }
+  }
+  return (
+    <Sheet onClose={() => !busy && ctx.close()}>
+      <div className="sheet-head"><h2>🌐 השלמה מהאתר</h2><button className="icon-btn" onClick={ctx.close} aria-label="סגירה">✕</button></div>
+      <input className="input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="חיפוש באתר…" />
+      {err && <div className="err">{err}</div>}
+      {busy ? <div className="empty">שומר…</div> : <SiteResults items={items} onPick={pick} />}
+      {!busy && !items.length && <div className="empty">{site.length ? 'לא נמצא באתר. נסו מילה אחרת, למשל רק את הדגם' : 'טוען את המוצרים מהאתר…'}</div>}
+    </Sheet>
   );
 }
 
@@ -141,14 +198,14 @@ export default function StockTab({ ctx }) {
                 <div key={x.id} id={'st-' + x.id} className={'sl-it' + (isOpen ? ' open' : '') + (hl === x.id ? ' hl' : '')}>
                   <div className="sl-r" onClick={() => setOpenId(isOpen ? '' : x.id)}>
                     <span className={'sl-dot ' + st.cls} />
-                    <span className="sl-ic">{x.photo ? <img src={x.photo} alt="" /> : lab ? labPart(x.part).e : '📦'}</span>
+                    <span className="sl-ic">{x.photo ? <Pic src={x.photo} /> : lab ? labPart(x.part).e : '📦'}</span>
                     {lab ? <span className="sl-nm two"><b>{labDevice(x) || x.name}</b>{labDevice(x) && <small>{labPart(x.part).label}</small>}</span> : <span className="sl-nm">{x.name}</span>}
                     {x.qty ? <span className="sl-q">{x.qty}</span> : null}
                     {quick(x)}
                   </div>
                   {isOpen && (
                     <div className="sl-det">
-                      {x.photo && <a href={x.photo} target="_blank" rel="noreferrer"><img className="sl-ph" src={x.photo} alt="" /></a>}
+                      {x.photo && <a href={x.photo} target="_blank" rel="noreferrer"><Pic className="sl-ph" src={x.photo} alt="" /></a>}
                       <div className="sl-kv">
                         <span>מצב</span><b><span className={'pill ' + st.cls}>{st.e} {st.label}</span></b>
                         {co && <><span>חברה</span><b>{co.name}</b></>}
@@ -166,6 +223,7 @@ export default function StockTab({ ctx }) {
                           {x.status !== 'ordered' && <button className="btn sm blue" onClick={() => set(x, 'ordered')}>🔵 {orderedWord(ctx.shop)}</button>}
                           <button className="btn sm ok" onClick={() => ctx.open({ t: 'arrive', id: x.id })}>✓ {stockSt('arrived', ctx.shop).label} למלאי</button>
                           {x.status === 'ordered' && <button className="btn sm" onClick={() => set(x, 'out')}>↩ שוב חסר</button>}
+                          {!lab && !x.photo && <button className="btn sm" onClick={() => ctx.open({ t: 'stocksite', id: x.id })}>🌐 השלמה מהאתר</button>}
                           <button className="btn sm" onClick={() => ctx.open({ t: 'stockedit', id: x.id })}>✏️ עריכה</button>
                           {(x.created_by === ctx.me || ctx.isAdmin) && <button className="btn sm" onClick={() => del(x)}>🗑️ מחיקה</button>}
                         </div>
@@ -173,6 +231,7 @@ export default function StockTab({ ctx }) {
                         <div className="row wrap-row" style={{ gap: 6, marginTop: 8 }}>
                           <button className="btn sm" onClick={() => set(x, 'out')}>↩ שוב חסר</button>
                           <button className="btn sm" onClick={() => ctx.open({ t: 'arrive', id: x.id, already: true })}>🚚 ספק</button>
+                          {!lab && !x.photo && <button className="btn sm" onClick={() => ctx.open({ t: 'stocksite', id: x.id })}>🌐 השלמה מהאתר</button>}
                           <button className="btn sm" onClick={() => ctx.open({ t: 'stockedit', id: x.id })}>✏️ עריכה</button>
                           {(x.created_by === ctx.me || ctx.isAdmin) && <button className="btn sm" onClick={() => del(x)}>🗑️ מחיקה</button>}
                         </div>
@@ -230,7 +289,7 @@ function AgainChips({ ctx, place }) {
     if (busy) return;
     setBusy(x.id);
     try {
-      const r = await api.saveStock(ctx.shopId, { name: x.name, place: placeOf(x), part: x.part, device: x.device || '', company_id: x.company_id || '', status: 'out' });
+      const r = await api.saveStock(ctx.shopId, { name: x.name, place: placeOf(x), part: x.part, device: x.device || '', company_id: x.company_id || '', photo: x.photo || '', status: 'out' });
       ctx.apply('stock', r);
       ctx.notify({ stock: r.id });
       ctx.toast(`✓ ${x.name} — חזר לחסר`);
@@ -517,6 +576,17 @@ function ShopReport({ ctx, name: name0 = '', companyId, fromNote, where, again }
   const [status, setStatus] = useState('out');
   const [co, setCo] = useState(companyId || '');
   const [note, setNote] = useState('');
+  const site = useSite();
+  const [picked, setPicked] = useState(null);
+  const [fresh, setFresh] = useState(null);
+  const found = useMemo(() => (picked ? [] : searchSite(site, name)), [site, name, picked]);
+  const pickSite = (p) => {
+    const c = siteCompany(ctx.companies, p, site);
+    setPicked(p); setName(p.name); setErr('');
+    setFresh(c?.fresh || null);
+    if (c) setCo(c.id || '');
+  };
+  const unpick = () => { setPicked(null); setFresh(null); setCo(companyId || ''); setName(''); };
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const pool = useMemo(() => [...new Set([...ctx.products.map((p) => p.name), ...ctx.stock.filter((x) => placeOf(x) === 'shop').map((x) => x.name)])], [ctx.products, ctx.stock]);
@@ -531,7 +601,9 @@ function ShopReport({ ctx, name: name0 = '', companyId, fromNote, where, again }
     if (!name.trim()) { setErr('איזה מוצר חסר?'); return; }
     setBusy(true); setErr('');
     try {
-      const r = await api.saveStock(ctx.shopId, { name: name.trim(), status, company_id: co, qty: qty || null, note: note.trim() });
+      let coId = co;
+      if (!coId && fresh) { coId = await makeCompany(ctx, fresh); setCo(coId); setFresh(null); }
+      const r = await api.saveStock(ctx.shopId, { name: name.trim(), status, company_id: coId, photo: picked?.img || '', qty: qty || null, note: note.trim() });
       ctx.apply('stock', r);
       ctx.notify({ stock: r.id });
       if (fromNote) { try { ctx.apply('notes', await api.noteSet(ctx.shopId, fromNote, 'done')); } catch {} }
@@ -545,17 +617,29 @@ function ShopReport({ ctx, name: name0 = '', companyId, fromNote, where, again }
       {where}
       {again}
       <label className="lbl">1 · איזה מוצר?</label>
-      <div className="row">
-        <input className="input grow" value={name} onChange={(e) => setName(e.target.value)} placeholder="למשל: מטען 25W" autoFocus={!name0} />
-        <button className="btn" onClick={() => ctx.open({ t: 'barcode', onPick: (code) => { const p = ctx.products.find((x) => x.barcode === code); if (p) pick(p.name); else setName(code); } })} aria-label="סריקה">📷</button>
-      </div>
-      {sugg.length > 0 && <div className="chips wrapped">{sugg.map((n) => <button key={n} className="chip" onClick={() => pick(n)}>{n}</button>)}</div>}
+      {picked ? (
+        <div className="site-sel">
+          <span className="site-ph"><Pic src={picked.img} /></span>
+          <b className="grow">{name}</b>
+          <button className="btn sm" onClick={unpick}>החלפה</button>
+        </div>
+      ) : (
+        <>
+          <div className="row">
+            <input className="input grow" value={name} onChange={(e) => setName(e.target.value)} placeholder="למשל: מטען 25W" autoFocus={!name0} />
+            <button className="btn" onClick={() => ctx.open({ t: 'barcode', onPick: (code) => { const p = ctx.products.find((x) => x.barcode === code); if (p) pick(p.name); else setName(code); } })} aria-label="סריקה">📷</button>
+          </div>
+          <SiteResults items={found} onPick={pickSite} />
+          {sugg.length > 0 && !found.length && <div className="chips wrapped">{sugg.map((n) => <button key={n} className="chip" onClick={() => pick(n)}>{n}</button>)}</div>}
+        </>
+      )}
       <label className="lbl">2 · מה המצב?</label>
       <div className="choices">
         {STOCK_ST.filter((s) => s.k !== 'arrived').map((s0) => { const s = stockSt(s0.k, ctx.shop); return <button key={s.k} className={'choice' + (status === s.k ? ' on' : '')} onClick={() => setStatus(s.k)}>{s.e} {s.label}</button>; })}
       </div>
       <label className="lbl">חברה (לא חובה)</label>
       <div className="chips wrapped" style={{ paddingTop: 0 }}>
+        {fresh && <button className={'chip' + (!co ? ' on' : '')} onClick={() => (co ? setCo('') : setFresh(null))}>{fresh.name} (מהאתר)</button>}
         {ctx.companies.map((c) => <button key={c.id} className={'chip' + (co === c.id ? ' on' : '')} onClick={() => setCo(co === c.id ? '' : c.id)}><CoLogo co={c} size={20} /> {c.name}</button>)}
         <button className="chip add" onClick={() => ctx.open({ t: 'settings', view: 'company' })}>+ חברה חדשה</button>
       </div>

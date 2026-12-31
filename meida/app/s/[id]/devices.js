@@ -1,4 +1,5 @@
 'use client';
+import { picSrc } from '@/lib/pic';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Page from '@/components/Page';
 import Sheet from '@/components/Sheet';
@@ -28,7 +29,7 @@ export function devicesOf(ctx, list) {
   }
   return [...base, ...extra, ...custom].map((d) => {
     const info = ctx.devs.get(devKey(list, d.id)) || null;
-    return { ...d, list, info, pic: info?.photo || d.img };
+    return { ...d, list, info, pic: info?.photo || picSrc(d.img) };
   });
 }
 
@@ -163,7 +164,7 @@ export function DeviceSheet({ ctx, list, id }) {
   const vRef = useRef(null);
   const pRef = useRef(null);
   if (!d) return null;
-  const pic = photo || d.img;
+  const pic = photo || picSrc(d.img);
 
   async function pickPhoto(f) {
     if (!f) return;
