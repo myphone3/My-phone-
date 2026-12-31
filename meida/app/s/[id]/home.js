@@ -123,7 +123,7 @@ export default function HomeView({ ctx }) {
       cats: ctx.categories.filter((c) => norm(c.name).includes(w)),
       cos: ctx.companies.filter((c) => norm(c.name).includes(w)),
       stock: ctx.stock.filter((x) => x.status !== 'arrived' && norm(x.name).includes(w)).slice(0, 6),
-      notes: ctx.notesOpen.filter((x) => norm(`${x.title} ${x.customer} ${x.phone}`).includes(w)).slice(0, 6),
+      notes: ctx.notesOpen.filter((x) => norm(`${x.title} ${x.body || ''} ${x.customer} ${x.phone}`).includes(w)).slice(0, 6),
       devs: searchDevices(ctx, w),
       asks: w.length >= 2 ? asksPool(ctx).filter((a) => !a.deleted_at && norm(`${a.product} ${a.note} ${(a.answers || []).map((x) => x.note).join(' ')}`).includes(w)).slice(0, 6) : [],
     };

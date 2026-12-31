@@ -653,3 +653,8 @@ body { overflow-x: clip; }
 .sl-ph { width: 90px; height: 90px; object-fit: contain; border-radius: 10px; background: #fff; border: 1px solid var(--line); margin-bottom: 8px; }
 .sl-kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin-bottom: 8px; }
 .sl-kv > span { color: var(--muted); }
+
+/* פתקים: כותרת + מקום גדול לפירוט */
+textarea.note-title { min-height: 50px; font-size: 17px; font-weight: 750; resize: none; overflow: hidden; display: block; }
+textarea.note-body { min-height: 240px; font-size: 17px; line-height: 1.6; resize: none; overflow: hidden; display: block; }
+.note-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }

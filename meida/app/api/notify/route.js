@@ -77,7 +77,7 @@ export async function POST(req) {
     } else if (ref === 'note') {
       const x = (load?.notes || []).find((y) => y.id === id);
       if (!x) return Response.json({ sent: 0 });
-      payload = { title: `${NOTE[x.kind] || NOTE.check} מ${x.author_name || 'עובד'}`, body: [x.title, x.customer].filter(Boolean).join(' · ').slice(0, 160), tag: 'note-' + x.id, url: url('notes') };
+      payload = { title: `${NOTE[x.kind] || NOTE.check} מ${x.author_name || 'עובד'}`, body: [x.title, x.customer, x.body].filter(Boolean).join(' · ').slice(0, 160), tag: 'note-' + x.id, url: url('notes') };
     } else if (ref === 'reply') {
       const x = (load?.replies || []).find((y) => y.id === id);
       if (!x) return Response.json({ sent: 0 });

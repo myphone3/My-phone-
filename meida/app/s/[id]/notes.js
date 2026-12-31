@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Sheet from '@/components/Sheet';
 import CoLogo from '@/components/CoLogo';
 import { SeenLine } from '@/components/Seen';
@@ -45,6 +45,7 @@ export default function NotesTab({ ctx }) {
                 </div>
                 <span className={'pill ' + st.cls}>{st.label}</span>
               </div>
+              {x.body && <div className="note-text">{x.body}</div>}
               <SeenLine ctx={ctx} refType="note" row={x} authorId={x.author_id} title={x.title} />
               {x.remind_at && x.status !== 'done' && <div className="remind">⏰ תזכורת: {fmtWhen(x.remind_at)}{x.remind_to === 'me' ? ' (רק לי)' : ''}{x.reminded_at ? ' · נשלחה' : ''}</div>}
               {x.kind === 'want' && x.times >= 3 && x.status !== 'done' && (
@@ -83,16 +84,35 @@ function preset(k) {
   return d.toISOString();
 }
 
+// שדה שגדל עם הטקסט, כדי שיראו תמיד את הכול
+function GrowArea({ value, ...rest }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const fit = () => {
+      const box = el.closest('.sheet');
+      const top = box?.scrollTop;
+      el.style.height = 'auto';
+      el.style.height = `${el.scrollHeight + 2}px`;
+      if (box) box.scrollTop = top;
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [value]);
+  return <textarea ref={ref} value={value} {...rest} />;
+}
+
 export function NoteEditor({ ctx, note }) {
-  const [n, setN] = useState(() => ({ kind: 'check', title: '', customer: '', phone: '', company_id: '', remind_at: '', remind_to: 'all', ...(note || {}) }));
+  const [n, setN] = useState(() => ({ kind: 'check', title: '', body: '', customer: '', phone: '', company_id: '', remind_at: '', remind_to: 'all', ...(note || {}) }));
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const set = (k, v) => setN((x) => ({ ...x, [k]: v }));
   async function save() {
-    if (!n.title.trim()) { setErr(n.kind === 'want' ? 'איזה מוצר ביקשו?' : 'מה צריך לעשות?'); return; }
+    if (!n.title.trim()) { setErr('צריך לכתוב כותרת'); return; }
     setBusy(true); setErr('');
     try {
-      const r = await api.saveNote(ctx.shopId, { id: note?.id, kind: n.kind, title: n.title.trim(), customer: n.customer.trim(), phone: n.phone.trim(), company_id: n.company_id || '', remind_at: n.remind_at || '', remind_to: n.remind_to });
+      const r = await api.saveNote(ctx.shopId, { id: note?.id, kind: n.kind, title: n.title.trim(), body: (n.body || '').trim(), customer: n.customer.trim(), phone: n.phone.trim(), company_id: n.company_id || '', remind_at: n.remind_at || '', remind_to: n.remind_to });
       ctx.apply('notes', r);
       if (!note) ctx.notify({ note: r.id });
       ctx.toast(r.remind_at ? `נשמר ✓ תזכורת: ${fmtWhen(r.remind_at)}` : 'הפתק נשמר ✓');
@@ -106,9 +126,12 @@ export function NoteEditor({ ctx, note }) {
       <div className="muted small">כמו פתק שמדביקים בצד — נשאר עד שמסמנים ✓ טופל</div>
       <label className="lbl">מה זה?</label>
       <div className="choices three">{NOTE_KINDS.map((k) => <button key={k.k} className={'choice' + (n.kind === k.k ? ' on' : '')} onClick={() => set('kind', k.k)}>{k.e} {k.label}</button>)}</div>
-      <label className="lbl">{n.kind === 'want' ? 'איזה מוצר ביקשו?' : 'מה צריך לעשות?'}</label>
-      <input className="input" value={n.title} onChange={(e) => set('title', e.target.value)} autoFocus={!note}
-        placeholder={n.kind === 'want' ? 'למשל: כיסוי ספר ל-S24 FE' : n.kind === 'call' ? 'למשל: להתקשר כשהמכשיר חוזר מהמעבדה' : 'למשל: לבדוק מול סלקום למה הסים לא עובד'} />
+      <label className="lbl" htmlFor="note-title">כותרת</label>
+      <GrowArea id="note-title" className="input note-title" rows={1} maxLength={300} value={n.title} onChange={(e) => set('title', e.target.value.replace(/\n/g, ' '))} autoFocus={!note}
+        onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); document.getElementById('note-body')?.focus(); } }}
+        placeholder={n.kind === 'want' ? 'למשל: כיסוי ספר ל-S24 FE' : n.kind === 'call' ? 'למשל: לחזור ללקוח לגבי תיקון' : 'למשל: לבדוק מול סלקום'} />
+      <label className="lbl" htmlFor="note-body">{n.kind === 'want' ? 'פירוט והערות' : 'מה צריך לעשות? פירוט והערות'}</label>
+      <GrowArea id="note-body" className="input note-body" maxLength={20000} value={n.body || ''} onChange={(e) => set('body', e.target.value)} placeholder="לכתוב כאן הכול, כמה שצריך…" />
       {n.kind !== 'check' && <>
         <label className="lbl">לקוח (לא חובה)</label>
         <div className="row"><input className="input grow" placeholder="שם" value={n.customer} onChange={(e) => set('customer', e.target.value)} /><input className="input grow ltr" inputMode="tel" placeholder="טלפון" value={n.phone} onChange={(e) => set('phone', e.target.value)} /></div>

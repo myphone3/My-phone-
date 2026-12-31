@@ -63,7 +63,7 @@ export default function Finder({ ctx, coId }) {
     const asks = [...am.values()].filter((a) => !a.deleted_at && ok(`${a.product} ${a.note} ${(a.answers || []).map((x) => x.note).join(' ')}`, false))
       .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
     const stock = ctx.stock.filter((x) => !x.deleted_at && ok(`${x.name} ${x.note || ''}`, x.company_id === co && !!co)).sort((a, b) => (a.status === 'arrived') - (b.status === 'arrived') || new Date(b.updated_at) - new Date(a.updated_at));
-    const notes = ctx.notes.filter((x) => !x.deleted_at && ok(`${x.title} ${x.customer || ''}`, x.company_id === co && !!co)).sort((a, b) => (a.status === 'done') - (b.status === 'done') || new Date(b.created_at) - new Date(a.created_at));
+    const notes = ctx.notes.filter((x) => !x.deleted_at && ok(`${x.title} ${x.body || ''} ${x.customer || ''}`, x.company_id === co && !!co)).sort((a, b) => (a.status === 'done') - (b.status === 'done') || new Date(b.created_at) - new Date(a.created_at));
     const products = ctx.products.filter((p) => !p.deleted_at && ok(`${p.name} ${p.barcode || ''}`, p.company_id === co && !!co));
     const posts = ctx.posts.filter((p) => !p.deleted_at && ok(`${p.title || ''} ${p.body || ''}`, false)).slice(0, 30);
     return { info: items, dev, asks, stock, notes, products, posts };
