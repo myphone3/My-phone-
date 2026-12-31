@@ -113,6 +113,21 @@ html.rot{--vw:1vh;--vh:1vw}
 .tch #tut{bottom:auto;top:calc(var(--vh)*10);left:calc(var(--vw)*14);right:calc(var(--vw)*34);font-size:13px}.tch #tut section{flex:0 1 100%;padding:.6em .8em}
 .bars .bar{position:relative;overflow:visible;height:calc(var(--u)*.34)}.bars .bar i{border-radius:9px}.bars .bar:after{position:absolute;left:calc(100% + .5em);top:50%;transform:translateY(-50%);font:800 .68em/1 Heebo,Arial;white-space:nowrap}.bars .hp:after{content:"חיים"}.bars .en:after{content:"כוח"}
 .tch .cmb,.tch #toast{font-size:16px}.tch #title h1{font-size:calc(var(--vh)*20)}
+
+/* words stay in the sky part of the picture, never over the road */
+.hint{bottom:auto!important;top:calc(var(--vh)*15);font-size:1em;padding:.3em .9em}.split .hint{top:calc(var(--vh)*21)}
+#big{top:calc(var(--vh)*9);font-size:calc(var(--u)*2.5);line-height:1.1}#big small{font-size:calc(var(--u)*1.05)}#toast{top:calc(var(--vh)*24);font-size:1.05em}
+#obj{max-width:min(24em,calc(var(--vw)*32));font-size:1em}#obj b{font-size:1.05em}
+#sub{bottom:calc(var(--vh)*2.5);font-size:1em;background:#0b0f1299;padding:.2em .8em;border-radius:.4em;width:auto;max-width:calc(var(--vw)*50)}#sub:empty{display:none}
+#tut{bottom:auto;top:calc(var(--vh)*2.5)}#tut header{display:flex;gap:.7em;justify-content:center;align-items:baseline;margin-bottom:.35em}#tut header b{font-size:calc(var(--u)*1.25)}#tut header span{font-size:.85em}
+#tut section{padding:.4em .8em;gap:.7em;flex:0 1 auto;max-width:calc(var(--vw)*44)}#tut svg{width:2em;height:2em;padding:.3em}#tut p{font-size:1em;line-height:1.25;margin:0}#tut strong{font-size:.8em}#tut section i{margin-top:.25em}
+.tch #tut{top:calc(var(--vh)*2.5);left:calc(var(--vw)*2);right:auto;width:calc(var(--vw)*50);font-size:13px}.tch #tut header{justify-content:flex-start}.tch #tut .tc{padding:0;justify-content:flex-end}.tch #tut section{max-width:none;flex:1}.tch #tut strong{display:none}
+.tch #sub{bottom:auto;top:calc(var(--vh)*24);left:47%;width:auto;max-width:calc(var(--vw)*34);font-size:12.5px}.tch .hint{top:calc(var(--vh)*3);left:56%;font-size:13px}.tch #big{top:calc(var(--vh)*24);font-size:24px;left:0;right:calc(var(--vw)*8)}.tch #toast{top:calc(var(--vh)*13);left:56%;font-size:14px}
+.cine #sub{bottom:calc(var(--vh)*12.5)!important;top:auto!important;left:50%!important;font-size:1.2em}
+
+.ret b{position:absolute;left:0;top:0;width:.34em;height:.34em;border-radius:50%;background:#ff4a2e;transform:translate(-50%,-50%);box-shadow:0 0 0 .09em #fff,0 0 .3em #000}.ret.idle em{display:none}.ret.on{color:#ff6a45}.ret.foc{color:#f0b64a}.ret.tg{color:#ffd27a}
+#toast{background:#0b0f1299;padding:.2em .8em;border-radius:.4em}
+.split #sub{bottom:auto;top:calc(var(--vh)*16)}.intut #toast{display:none}.ret:not(.on) s{display:none}
 </style>
 </head>
 <body>

@@ -1,20 +1,20 @@
-// Builds the light models in arcade/khamsin/a/l from the full ones in arcade/khamsin/a. Run: npm i meshoptimizer && node khamsin-light.mjs (from arcade/tools). After a change, raise KEEP in game.js.
+// Builds the light models in arcade/khamsin/a/l2 from the full ones in arcade/khamsin/a. Run: npm i meshoptimizer && node khamsin-light.mjs (from arcade/tools). After a change, raise KEEP in game.js.
 import fs from 'fs';import {MeshoptSimplifier as S} from 'meshoptimizer';await S.ready;
-const A=new URL('../khamsin/a/',import.meta.url).pathname,O=A+'l/';fs.mkdirSync(O,{recursive:true});
+const A=new URL('../khamsin/a/',import.meta.url).pathname,O=A+'l2/';fs.mkdirSync(O,{recursive:true});
 const rd=f=>{const b=fs.readFileSync(A+f);return b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)};
 class W{constructor(){this.p=[];this.n=0}add(t){while(this.n%4){this.p.push(Buffer.alloc(1));this.n++}const o=this.n,b=Buffer.from(t.buffer.slice(t.byteOffset,t.byteOffset+t.byteLength));this.p.push(b);this.n+=b.length;return o}out(){return Buffer.concat(this.p)}}
 // simplify keeps original vertices; normals and uv take part in the error
-function simp(pos,n,I,target,nor,uv,err){if(I.length<=target)return I;let at=new Float32Array(n*5);for(let i=0;i<n;i++){for(let k=0;k<3;k++)at[i*5+k]=nor?nor[i*4+k]/127:0;for(let k=0;k<2;k++)at[i*5+3+k]=uv?uv[i*2+k]/65535:0}
- let r=I;for(const [e,fl] of [[err||.03,[]],[.06,['Prune','Permissive']],[.15,['Prune','Permissive']],[.4,['Prune','Permissive']]]){if(r.length<=target*1.25)break;const q=S.simplifyWithAttributes(I,pos,3,at,5,[.25,.25,.25,1,1],null,target,e,fl)[0];if(q.length<r.length&&q.length>target*.4)r=q}
- if(r.length>target*1.6&&target<2500){const q=S.simplifySloppy(I,pos,3,null,target,.2)[0];if(q.length>target*.4)r=q}return new Uint32Array(r)}
+function simp(pos,n,I,target,nor,uv,err,fine){if(I.length<=target)return I;let at=new Float32Array(n*5);for(let i=0;i<n;i++){for(let k=0;k<3;k++)at[i*5+k]=nor?nor[i*4+k]/127:0;for(let k=0;k<2;k++)at[i*5+3+k]=uv?uv[i*2+k]/65535:0}
+ let r=I;for(const [e,fl] of fine?(fine==2?[[.0012,[]],[.003,[]]]:[[.01,[]],[.03,[]],[.06,['Prune']],[.12,['Prune']]]):[[err||.03,[]],[.06,['Prune','Permissive']],[.15,['Prune','Permissive']],[.4,['Prune','Permissive']]]){if(r.length<=target*1.25)break;const q=S.simplifyWithAttributes(I,pos,3,at,5,fine?[.5,.5,.5,3,3]:[.25,.25,.25,1,1],null,target,e,fl)[0];if(q.length<r.length&&q.length>target*.4)r=q}
+ if(!fine&&r.length>target*1.6&&target<2500){const q=S.simplifySloppy(I,pos,3,null,target,.2)[0];if(q.length>target*.4)r=q}return new Uint32Array(r)}
 function compact(I,n){const m=new Int32Array(n).fill(-1),L=[];const J=new Uint16Array(I.length);I.forEach((v,i)=>{if(m[v]<0){m[v]=L.length;L.push(v)}J[i]=m[v]});return[J,L]}
 const sub=(a,L,k)=>{const r=new a.constructor(L.length*k);L.forEach((v,i)=>{for(let j=0;j<k;j++)r[i*k+j]=a[v*k+j]});return r};
 let T0=0,T1=0;
-function part(b,m,tgt,w){const P=new Int16Array(b,m.P,m.n*3),N=new Int8Array(b,m.N,m.n*4),U=new Uint16Array(b,m.U,m.n*2),I=new Uint32Array(new Uint16Array(b,m.I,m.i));const f=new Float32Array(m.n*3);for(let i=0;i<f.length;i++)f[i]=P[i]*m.s;
- const R=simp(f,m.n,I,Math.min(I.length,tgt*3),N,U);const[J,L]=compact(R,m.n);T0+=I.length/3;T1+=J.length/3;return{P:w.add(sub(P,L,3)),N:w.add(sub(N,L,4)),U:w.add(sub(U,L,2)),I:w.add(J),n:L.length,i:J.length,s:m.s}}
-const CAR={p:2600,q:620,g:320,h:110,k:110,w:300,d:400,b:40};
+function part(b,m,tgt,w,fine){const P=new Int16Array(b,m.P,m.n*3),N=new Int8Array(b,m.N,m.n*4),U=new Uint16Array(b,m.U,m.n*2),I=new Uint32Array(new Uint16Array(b,m.I,m.i));const f=new Float32Array(m.n*3);for(let i=0;i<f.length;i++)f[i]=P[i]*m.s;
+ const R=simp(f,m.n,I,Math.min(I.length,tgt*3),N,U,0,fine);const[J,L]=compact(R,m.n);T0+=I.length/3;T1+=J.length/3;return{P:w.add(sub(P,L,3)),N:w.add(sub(N,L,4)),U:w.add(sub(U,L,2)),I:w.add(J),n:L.length,i:J.length,s:m.s}}
+const CAR={p:5200,q:900,g:420,h:220,k:260,w:620,d:700,b:40};
 const seen=new Set(Object.keys(JSON.parse(fs.readFileSync(A+'veh3.json'))));
-for(const f of['veh3','veh','veh2']){const J=JSON.parse(fs.readFileSync(A+f+'.json')),b=rd(f+'.bin'),w=new W();for(const t in J){if(f!='veh3'&&seen.has(t)){delete J[t];continue}for(const k in J[t].m){const m=J[t].m[k];if(m)J[t].m[k]=part(b,m,(t=='bus'||t=='truck')&&k=='p'?3200:CAR[k]||400,w)}
+for(const f of['veh3','veh','veh2']){const J=JSON.parse(fs.readFileSync(A+f+'.json')),b=rd(f+'.bin'),w=new W();for(const t in J){if(f!='veh3'&&seen.has(t)){delete J[t];continue}for(const k in J[t].m){const m=J[t].m[k];if(m)J[t].m[k]=part(b,m,(t=='police'||t=='taxi')&&k=='p'?6000:(t=='bus'||t=='truck')&&k=='p'?4600:CAR[k]||400,w,k=='q'?0:k=='p'?2:1)}
   // cars without a far shape get one
   if(!J[t].m.q&&J[t].m.p){J[t].m.q=part(b,JSON.parse(fs.readFileSync(A+f+'.json'))[t].m.p,620,w)}}
  fs.writeFileSync(O+f+'.json',JSON.stringify(J));fs.writeFileSync(O+f+'.bin',w.out());console.log(f,Object.entries(J).map(([t,o])=>t+':'+['p','q','w','g'].map(k=>o.m[k]?o.m[k].i/3:0).join('/')).join(' '),w.n)}
