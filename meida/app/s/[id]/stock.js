@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Sheet from '@/components/Sheet';
 import CoLogo from '@/components/CoLogo';
 import Pic from '@/components/Pic';
+import DrawPic from '@/components/DrawPic';
 import { SeenLine } from '@/components/Seen';
 import { api, errText } from '@/lib/api';
 import { STOCK_ST, LAB_PARTS, labPart, labDevice, stockSt, norm, timeAgo, waHref } from '@/lib/kb';
@@ -40,7 +41,7 @@ function SiteResults({ items, onPick }) {
       <div className="sl-list">
         {items.map((p) => (
           <button key={p.id} type="button" className="site-r" onClick={() => onPick(p)}>
-            <span className="site-ph"><Pic src={p.img} /></span>
+            <span className="site-ph"><Pic src={p.img} alt={<DrawPic name={p.name} />} /></span>
             <span className="grow"><b>{p.name}</b>{p.brand && <small>{p.brand}</small>}</span>
           </button>
         ))}
@@ -198,14 +199,14 @@ export default function StockTab({ ctx }) {
                 <div key={x.id} id={'st-' + x.id} className={'sl-it' + (isOpen ? ' open' : '') + (hl === x.id ? ' hl' : '')}>
                   <div className="sl-r" onClick={() => setOpenId(isOpen ? '' : x.id)}>
                     <span className={'sl-dot ' + st.cls} />
-                    <span className="sl-ic">{x.photo ? <Pic src={x.photo} /> : lab ? labPart(x.part).e : '📦'}</span>
+                    <span className="sl-ic"><Pic src={x.photo} alt={<DrawPic name={x.name} part={x.part} />} /></span>
                     {lab ? <span className="sl-nm two"><b>{labDevice(x) || x.name}</b>{labDevice(x) && <small>{labPart(x.part).label}</small>}</span> : <span className="sl-nm">{x.name}</span>}
                     {x.qty ? <span className="sl-q">{x.qty}</span> : null}
                     {quick(x)}
                   </div>
                   {isOpen && (
                     <div className="sl-det">
-                      {x.photo && <a href={x.photo} target="_blank" rel="noreferrer"><Pic className="sl-ph" src={x.photo} alt="" /></a>}
+                      {x.photo ? <a href={x.photo} target="_blank" rel="noreferrer"><Pic className="sl-ph" src={x.photo} alt={<span className="sl-ph draw"><DrawPic name={x.name} part={x.part} /></span>} /></a> : <div className="sl-ph draw"><DrawPic name={x.name} part={x.part} /></div>}
                       <div className="sl-kv">
                         <span>מצב</span><b><span className={'pill ' + st.cls}>{st.e} {st.label}</span></b>
                         {co && <><span>חברה</span><b>{co.name}</b></>}
@@ -619,7 +620,7 @@ function ShopReport({ ctx, name: name0 = '', companyId, fromNote, where, again }
       <label className="lbl">1 · איזה מוצר?</label>
       {picked ? (
         <div className="site-sel">
-          <span className="site-ph"><Pic src={picked.img} /></span>
+          <span className="site-ph"><Pic src={picked.img} alt={<DrawPic name={picked.name} />} /></span>
           <b className="grow">{name}</b>
           <button className="btn sm" onClick={unpick}>החלפה</button>
         </div>

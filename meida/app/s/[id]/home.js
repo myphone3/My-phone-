@@ -1,4 +1,6 @@
 'use client';
+import Pic from '@/components/Pic';
+import DrawPic from '@/components/DrawPic';
 import { useMemo, useState, useEffect, useRef } from 'react';
 import { queryWords, score, imeiInfo, norm, copyText, untilLabel, today, ils, stockSt, noteKind, NOTE_ST, askKind, fmtWhen } from '@/lib/kb';
 
@@ -233,7 +235,7 @@ export default function HomeView({ ctx }) {
             );
           })}</div></>}
           {res.stock.length > 0 && <><div className="h2">📦 מלאי</div><div className="list">{res.stock.map((x) => (
-            <button key={x.id} className="card it" onClick={() => ctx.openStock(x.place)}><div className="ic">📦</div><div className="grow"><div className="t">{x.name}</div><div className="s">{coName(x.company_id)}</div></div><span className={'pill ' + stockSt(x.status, ctx.shop).cls}>{stockSt(x.status, ctx.shop).label}</span></button>
+            <button key={x.id} className="card it" onClick={() => ctx.openStock(x.place)}><div className="ic draw"><Pic src={x.photo} alt={<DrawPic name={x.name} part={x.part} />} /></div><div className="grow"><div className="t">{x.name}</div><div className="s">{coName(x.company_id)}</div></div><span className={'pill ' + stockSt(x.status, ctx.shop).cls}>{stockSt(x.status, ctx.shop).label}</span></button>
           ))}</div></>}
           {none && (
             <div className="empty">
